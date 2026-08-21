@@ -21,7 +21,7 @@ function bootstraptest(tdat::TestData; B::Int64=1_000, teststatfunc::Function=(t
 		try
 			verbose && print("\rRunning bootstrap #$(i) / $(B)...  ")
 			gts = simulatecoalescent(rootedH0, tdat.ngt, 1);
-			Q = gt2CFs(gts);
+			Q = gts2CFs(gts);
 
 			# Re-construct H1
 			# LL = SNaQ.computeloss(H1eqns, SNaQ.gatherparams(H1copy), Q);

@@ -23,7 +23,7 @@ function oneshotToHmax(ntaxa::Int, trueh::Int, hmax::Int, ngt::Int, mint::Float6
     
     truenet = generateNetRestricted(ntaxa, trueh, SNaQ.tcgidentifiable, seed; mint=mint)
     gts = simulatecoalescent(truenet, ngt, 1);
-    oCFs = gt2CFs(gts);
+    oCFs = gts2CFs(gts);
     hypdats = Vector{HypothesisData}()
 
     for nhyb = 0:hmax
@@ -84,7 +84,7 @@ function getHypothData(startnet::HybridNetwork, oCFs::Matrix{Float64}, gts::Vect
         push!(ls, (oCFs[j, 3] == 0.0 ? 0.0 : oCFs[j, 3] * log(eCFs[j, 3])))
     end
 
-    H = computeHessian(startnet, eqns, gt2CFs(gts));
+    H = computeHessian(startnet, eqns, gts2CFs(gts));
     return HypothesisData(startnet, eCFs, SNaQscore(startnet), J, H, ls)
 end
 
@@ -153,7 +153,7 @@ function hyptestdata(truthspace::String, inferH1space::String, inferH0space::Str
         end
     end
 
-    oCFs = gt2CFs(gts)
+    oCFs = gts2CFs(gts)
     oCFs = max.(1e-12, oCFs)
 
     # Both searches have `nhyb` as max hybs because any further restrictions should be

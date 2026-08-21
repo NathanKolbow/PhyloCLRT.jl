@@ -7,7 +7,7 @@ in place, then returns `CL + tr(J * H⁻¹)` where CL is the composite log-likel
 J is the variability matrix, and H is the negative Hessian.
 """
 function CLICstatistic(net::HybridNetwork, gts::Vector{HybridNetwork})
-    gtcfs = gt2CFs(gts);
+    gtcfs = gts2CFs(gts);
     eqns = SNaQ.findquartetequations(net)[1];
     cl = SNaQ.fitnumericalparameters!(net, eqns, gtcfs; maxeval=Int(1e8))
     params1 = SNaQ.gatherparams(net);

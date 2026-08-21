@@ -1,14 +1,14 @@
 
 function compute_Jacobian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, gts::Vector{HybridNetwork}; preopt::Bool=false)
-	#gtcfs = gt2CFs(gts);
+	#gtcfs = gts2CFs(gts);
 	if preopt
-		SNaQ.fitnumericalparameters!(net, eqns, gt2CFs(gts); maxeval=Int(1e8))
+		SNaQ.fitnumericalparameters!(net, eqns, gts2CFs(gts); maxeval=Int(1e8))
 	end
 	
 	params1 = SNaQ.gatherparams(net)
 	J = zeros(length(params1), length(params1));
 	for k in eachindex(gts)
-		gtcf = gt2CFs([gts[k]])
+		gtcf = gts2CFs([gts[k]])
 		J .+= compute_Jacobian_1gt(net, eqns, gtcf)
 	end
 	return J ./ (length(gts) - 1)

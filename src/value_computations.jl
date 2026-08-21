@@ -151,7 +151,7 @@ Hybrid γ parameters from `findquartetequations` are in logit space; they are ma
 """
 function computeGHJ(net::HybridNetwork, gts::Vector{HybridNetwork})
     eqns, _, params, _ = findquartetequations(net);
-    qcf = max.(gt2CFs(gts), 1e-12)
+    qcf = max.(gts2CFs(gts), 1e-12)
     SNaQ.fitnumericalparameters!(net, eqns, qcf)
     n::Int = length(gts)
 

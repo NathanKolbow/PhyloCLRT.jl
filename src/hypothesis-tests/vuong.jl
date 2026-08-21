@@ -34,7 +34,7 @@ function Vuongoverlapping(dat::TestData; α::Float64=0.01)
     H1gradientstorage = zeros(length(paramsH1));
     H0gradientstorage = zeros(length(paramsH0));
     for gt in gts
-        gtcf = gt2CFs([gt])
+        gtcf = gts2CFs([gt])
         # for j in eachindex(eqnsH0)
         #     H1gradientstorage .= 0.0
         #     H0gradientstorage .= 0.0
@@ -80,8 +80,8 @@ function Vuongoverlapping(dat::TestData; α::Float64=0.01)
     H0_losses = zeros(length(gts))
     H1_losses = zeros(length(gts))
     for (igt, gt) in enumerate(gts)
-        H0_losses[igt] = SNaQ.computeloss(eqnsH0, paramsH0, gt2CFs([gt]))
-        H1_losses[igt] = SNaQ.computeloss(eqnsH1, paramsH1, gt2CFs([gt]))
+        H0_losses[igt] = SNaQ.computeloss(eqnsH0, paramsH0, gts2CFs([gt]))
+        H1_losses[igt] = SNaQ.computeloss(eqnsH1, paramsH1, gts2CFs([gt]))
     end
 
     n = length(gts)

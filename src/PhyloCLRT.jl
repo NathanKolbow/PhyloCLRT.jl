@@ -1,9 +1,5 @@
 module PhyloCLRT
 
-	function __init__()
-		@warn "This package overwrites the behavior of the function `displayedtrees` in PhyloNetworks.jl. The result returned is still correct, but will contain more trees than strictly necessary."
-	end
-
 	# remove: Plots, StatsPlots, (other plotting things e.g. PlotlyJS)
 
 	using PhyloNetworks, SNaQ, PhyloCoalSimulations, Random, StatsBase, LinearAlgebra, Distributions, Zygote, DataFrames,

@@ -61,7 +61,7 @@ function ZygoteGradient(eqns::Vector{SNaQ.QuartetData}, obsCF::Matrix{Float64}, 
 end
 function ZygoteGradient(net::HybridNetwork, gts::Vector{HybridNetwork})
     eqs, _, params, _ = SNaQ.findquartetequations(net);
-    q = gt2CFs(gts);
+    q = gts2CFs(gts);
     return ZygoteGradient(eqs, q, params)
 end
 ZygoteGradient(net::HybridNetwork, obsCF::Matrix{Float64}, θ) = ZygoteGradient(SNaQ.findquartetequations(net)[1], obsCF, θ)
@@ -78,7 +78,7 @@ function ZygoteHessian(eqns::Vector{SNaQ.QuartetData}, obsCF::Matrix{Float64}, �
 end
 function ZygoteHessian(net::HybridNetwork, gts::Vector{HybridNetwork})
     eqs, _, params, _ = SNaQ.findquartetequations(net);
-    q = gt2CFs(gts);
+    q = gts2CFs(gts);
     return ZygoteHessian(eqs, q, params)
 end
 ZygoteHessian(net::HybridNetwork, obsCF::Matrix{Float64}, θ) = ZygoteHessian(SNaQ.findquartetequations(net)[1], obsCF, θ)
@@ -96,7 +96,7 @@ function ZygoteJacobian(eqns::Vector{SNaQ.QuartetData}, obsCF::Matrix{Float64}, 
 end
 function ZygoteJacobian(net::HybridNetwork, gts::Vector{HybridNetwork})
     eqs, _, params, _ = SNaQ.findquartetequations(net);
-    q = gt2CFs(gts);
+    q = gts2CFs(gts);
     return ZygoteJacobian(eqs, q, params)
 end
 ZygoteJacobian(net::HybridNetwork, obsCF::Matrix{Float64}, θ) = ZygoteJacobian(SNaQ.findquartetequations(net)[1], obsCF, θ)

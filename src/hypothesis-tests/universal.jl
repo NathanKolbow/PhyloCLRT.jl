@@ -25,8 +25,8 @@ function universalTest1run(tdat::TestData)::Float64
     randI = sample(20:(size(tdat.oCFs, 1)-20))
     gt0 = sample(1:length(gts), Int64(floor(length(gts) / 2.0)), replace=false)
     gt1 = setdiff(1:length(gts), gt0)
-    Q0 = gt2CFs(gts[gt0]);
-    Q1 = gt2CFs(gts[gt1]);
+    Q0 = gts2CFs(gts[gt0]);
+    Q1 = gts2CFs(gts[gt1]);
 
     H1net = SNaQ.deepcopynetwork(tdat.H1.topology);
     H0net = SNaQ.deepcopynetwork(H1net);

@@ -300,7 +300,7 @@ function get_displayed_trees_and_hybrid_combinations(net::HybridNetwork)
 	γs = [getparentedgeminor(H).gamma for H in Hs];
 	Hmaj = trues(length(Hs))
 	
-	dtres = displayedtrees(net, -1.0; nofuse=true, unroot=false, multgammas=true, keeporiginalroot=true)
+	dtres = alldisplayedtrees(net, -1.0; nofuse=true, unroot=false, multgammas=true, keeporiginalroot=true)
 	length(dtres) == 2^length(Hs) || error("Expected $(2^length(Hs)) displayed trees, found $(length(dtres)) instead $(writenewick(net; round=true)).")
 
 	probs = zeros(2^length(Hs))

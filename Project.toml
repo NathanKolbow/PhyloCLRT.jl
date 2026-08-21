@@ -16,7 +16,6 @@ InPhyNet = "7d272db0-e1ce-47ab-9b64-d0002ca9962f"
 Integrals = "de52edbc-65ea-441a-8357-d3a637375a31"
 JLD2 = "033835bb-8acc-5ee8-8aae-3f567f8a3819"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
-MathematicaParser = "f24d1c0c-627f-4ac5-bb9c-1e46b515dd5f"
 NLopt = "76087f3c-5699-56af-9a33-bf431cd00edd"
 Parsers = "69de0a69-1ddd-5017-9359-2bf0b02dc9f0"
 PhyloCoalSimulations = "53f7b83a-06b5-4910-9a21-1896bf762ade"
@@ -39,6 +38,9 @@ SymPy = "24249f21-da20-56a4-8eb1-6a02cf4ae2e6"
 TidierPlots = "337ecbd1-5042-4e2a-ae6f-ca776f97570a"
 Trapz = "592b5752-818d-11e9-1e9a-2b8ca4a44cd1"
 Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
+
+[extras]
+MathematicaParser = "f24d1c0c-627f-4ac5-bb9c-1e46b515dd5f"
 
 [sources]
 SNaQ = {rev = "treechild-galled", url = "https://github.com/JuliaPhylo/SNaQ.jl"}

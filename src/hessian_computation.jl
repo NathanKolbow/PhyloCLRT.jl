@@ -1,6 +1,7 @@
 const EMPTY_INT_VEC::Vector{Int} = Vector{Int}([]);
 
-function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs::Matrix{Float64})
+function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs::Matrix{Float64}, ρ::Float64=1.0)
+    α = rhotoalpha(ρ)
     params = SNaQ.gatherparams(net)
     np = length(params)
     H = zeros(np, np)
@@ -9,13 +10,13 @@ function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs
         hs = zeros(np, np, 3)
         rh = ones(np, np, 3)
         bv = falses(np)
-        computeHessianRecur!(qeqn.eqn, params, hs, bv, Inf, rh)
+        computeHessianRecur!(qeqn.eqn, params, hs, bv, α, rh)
 
         # eCF gradient deCF/dθᵢ (direct γ parameterisation)
         g = zeros(np, 3)
         rg = ones(np, 3)
         bv2 = falses(np)
-        eCF1, eCF2 = SNaQ.computeexpectedCFandgradientrecur!(qeqn.eqn, params, g, bv2, Inf, rg)
+        eCF1, eCF2 = SNaQ.computeexpectedCFandgradientrecur!(qeqn.eqn, params, g, bv2, α, rg)
         eCFs_q = max.([eCF1, eCF2, 1.0 - eCF1 - eCF2], 1e-5)
 
         # -∂²CL/∂θᵢ∂θⱼ = Σ_{q,k} oCF·(d·d/eCF² - d²/eCF)

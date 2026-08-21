@@ -3,7 +3,7 @@ module PhyloCLRT
 	# remove: Plots, StatsPlots, (other plotting things e.g. PlotlyJS)
 
 	using PhyloNetworks, SNaQ, PhyloCoalSimulations, Random, StatsBase, LinearAlgebra, Distributions, Zygote, DataFrames,
-		CSV, RCall, DataFramesMeta, MathematicaParser, Plots, StatsPlots, HypothesisTests,
+		CSV, RCall, DataFramesMeta, Plots, StatsPlots, HypothesisTests,
 		QuadGK, Printf, InPhyNet, NLopt, Roots, JLD2
 	
 	import PhyloNetworks: Node, Edge

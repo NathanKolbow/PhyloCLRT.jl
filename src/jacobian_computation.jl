@@ -1,5 +1,5 @@
 
-function compute_Jacobian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, gts::Vector{HybridNetwork}, ρ::Float64=1.0; preopt::Bool=false)
+function compute_Jacobian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, gts::Vector{HybridNetwork}, ρ::Float64=0.0; preopt::Bool=false)
 	#gtcfs = gts2CFs(gts);
 	if preopt
 		SNaQ.fitnumericalparameters!(net, eqns, gts2CFs(gts), ρ; maxeval=Int(1e8))
@@ -16,7 +16,7 @@ end
 
 
 
-function compute_Jacobian_1gt(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs::Matrix{Float64}, ρ::Float64=1.0)
+function compute_Jacobian_1gt(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs::Matrix{Float64}, ρ::Float64=0.0)
 	params1 = SNaQ.gatherparams(net)
 	J = zeros(length(params1), length(params1));
     gradientstorage = zeros(length(params1))

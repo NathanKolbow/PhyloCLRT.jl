@@ -1,6 +1,6 @@
 const EMPTY_INT_VEC::Vector{Int} = Vector{Int}([]);
 
-function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs::Matrix{Float64}, ρ::Float64=1.0)
+function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs::Matrix{Float64}, ρ::Float64=0.0)
     α = rhotoalpha(ρ)
     params = SNaQ.gatherparams(net)
     np = length(params)

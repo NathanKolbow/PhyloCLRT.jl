@@ -45,9 +45,6 @@ MathematicaParser = "f24d1c0c-627f-4ac5-bb9c-1e46b515dd5f"
 [sources]
 SNaQ = {rev = "treechild-galled", url = "https://github.com/JuliaPhylo/SNaQ.jl"}
 
-[sources.extras]
-MathematicaParser = {url = "https://github.com/NathanKolbow/MathematicaParser.jl"}
-
 [compat]
 CSV = "0.10.16"
 DataFrames = "1.8.2"

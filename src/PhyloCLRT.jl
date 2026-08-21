@@ -16,6 +16,8 @@ module PhyloCLRT
 	import Plots: plot, plot!
 	import StatsPlots: histogram, density, histogram!, density!
 	
+	include("displayedtrees.jl")
+
 	include("zygote_calcs.jl")
 	include("value_computations.jl")
 	include("jacobian_computation.jl")

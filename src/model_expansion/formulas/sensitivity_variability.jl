@@ -1,0 +1,461 @@
+
+function d2γ(wrt1::Node, wrt2::Node, gammas::Vector{Tuple{Node, Bool}})::Float64
+	wrt1 == wrt2 && return 0.0
+	deriv::Float64 = 1.0
+	for (H, major) in gammas
+		if H == wrt1 || H == wrt2
+			deriv *= major ? -1.0 : 1.0
+		else
+			deriv *= major ? getparentedge(H).gamma : getparentedgeminor(H).gamma
+		end
+	end
+	return deriv
+end
+
+function dγ(wrt::Node, gammas::Vector{Tuple{Node, Bool}})::Float64
+	deriv::Float64 = 1.0
+	for (H, major) in gammas
+		if H != wrt
+			deriv *= major ? getparentedge(H).gamma : getparentedgeminor(H).gamma
+		else
+			deriv *= major ? -1.0 : 1.0
+		end
+	end
+	return deriv
+end
+
+function dγ(d::MyDist, j::Int64, t::Float64, wrt::Node, gammas::Vector{Tuple{Node, Bool}}, numbermap::Dict)::Float64
+	return dγ(wrt, gammas) * f(d, j, t, numbermap)
+end
+
+function df(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Vector{Float64}
+	grad = zeros(nparam);
+	t1 = sumt(d.t1_edges, numbermap);
+	t2 = sumt(d.t2_edges, numbermap);
+
+	# Deriv wrt edges
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		grad[iparam] += p(gammavec) * (d.even ?
+			df_ab_cd_dt1(j == d.whichmajor, t, t1, t2) :
+			df_ab_c_d_dt1(j == d.whichmajor, t, t1, t2))
+	end
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		grad[iparam] += p(gammavec) * (d.even ?
+			df_ab_cd_dt2(j == d.whichmajor, t, t1, t2) :
+			df_ab_c_d_dt2(j == d.whichmajor, t, t1, t2))
+	end
+	length(gammavec) == 0 && return grad
+
+	# Deriv wrt gammas
+	for (H, _) in gammavec
+		if !haskey(numbermap, H.number)
+			@info "numbermap missing $(H.number)"
+		end
+		iH = numbermap[H.number][2]
+		grad[iH] = dγ(d, j, t, H, gammavec, numbermap)
+	end
+	return grad
+end
+
+function df(d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64}
+	nmap = d.numbermap;
+	nparam = length(nmap)
+
+	grad = zeros(nparam);
+	for i in eachindex(d.dists)
+		dist = d.dists[i]
+		gammavec = length(d.gammas) == 0 ? [] : d.gammas[i]
+		grad .+= df(dist, j, t, gammavec, nparam, nmap)
+	end
+	return grad
+end
+
+function dlogf(d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64}
+	return df(d, j, t) ./ f(d, j, t)
+end
+
+function d2f(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Matrix{Float64}
+	∇ = zeros(nparam, nparam);
+	t1 = sumt(d.t1_edges, numbermap);
+	t2 = sumt(d.t2_edges, numbermap);
+
+	# dt1dt1
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t1_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				d2f_ab_cd_dt1dt1(j == d.whichmajor, t, t1, t2) :
+				d2f_ab_c_d_dt1dt1(j == d.whichmajor, t, t1, t2))
+		end
+	end
+
+	# dt1dt2
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t2_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				d2f_ab_cd_dt1dt2(j == d.whichmajor, t, t1, t2) :
+				d2f_ab_c_d_dt1dt2(j == d.whichmajor, t, t1, t2))
+		end
+	end
+
+	# dt2dt1
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t1_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				d2f_ab_cd_dt2dt1(j == d.whichmajor, t, t1, t2) :
+				d2f_ab_c_d_dt2dt1(j == d.whichmajor, t, t1, t2))
+		end
+	end
+
+	# dt2dt2
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t2_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				d2f_ab_cd_dt2dt2(j == d.whichmajor, t, t1, t2) :
+				d2f_ab_c_d_dt2dt2(j == d.whichmajor, t, t1, t2))
+		end
+	end
+	length(gammavec) == 0 && return ∇
+
+	# We compute second order gradients as simple functions of the derivative of the γ portion
+	# of the density and the regular first order gradients wrt the edges. We can do this b/c
+	# there is NEVER crossover between γ and t variables, they are only ever combined via
+	# trivial products
+
+	order1grads = df(d, j, t, gammavec, nparam, numbermap)	# used in the loops below
+	# dγt1 / dt1dγ
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		for (H, _) in gammavec
+			iH = numbermap[H.number][2]
+			iterval = dγ(H, gammavec) * order1grads[iparam] / p(gammavec)	# divide by p here because dγ is NOT THE DERIVATIVE
+																# OF THE FULL DENSITY, ONLY the portion including γ,
+																# and order1grads are the derivatives of the FULL
+																# DENSITY including γ and t values. So, we need to
+																# divide the order1grads portion by the gamma product,
+																# which is why we divide by p
+			∇[iparam, iH] += iterval
+			∇[iH, iparam] += iterval
+		end
+	end
+
+	# dγt2 / dt2dγ
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		for (H, _) in gammavec
+			iH = numbermap[H.number][2]
+			iterval = dγ(H, gammavec) * order1grads[iparam] / p(gammavec)	# divide by p here because dγ is NOT THE DERIVATIVE
+																# OF THE FULL DENSITY, ONLY the portion including γ,
+																# and order1grads are the derivatives of the FULL
+																# DENSITY including γ and t values. So, we need to
+																# divide the order1grads portion by the gamma product,
+																# which is why we divide by p
+			∇[iparam, iH] += iterval
+			∇[iH, iparam] += iterval
+		end
+	end
+
+	# dγdγ
+	fval = f(d, j, t, numbermap)
+	for i = 1:(length(gammavec)-1)
+		H1 = gammavec[i][1]
+		iH1 = numbermap[H1.number][2]
+		for j = (i+1):length(gammavec)
+			H2 = gammavec[j][1]
+			iH2 = numbermap[H2.number][2]
+			iterval = d2γ(H1, H2, gammavec) * fval
+			∇[iH1, iH2] += iterval
+			∇[iH2, iH1] += iterval
+		end
+	end
+	return ∇
+end
+
+function d2f(d::MyDistConcat, j::Int64, t::Float64)::Matrix{Float64}
+	numbermap = d.numbermap;
+	nparam = length(numbermap);
+	∇ = zeros(nparam, nparam);
+
+	# Hessians for edges and γs
+	for i in eachindex(d.dists)
+		dist = d.dists[i]
+		gammavec = length(d.gammas) == 0 ? [] : d.gammas[i]
+		∇ .+= d2f(dist, j, t, gammavec, nparam, numbermap)
+	end
+	return ∇
+end
+
+function logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Float64
+	LL::Float64 = 0.0
+	for iq in axes(tD, 1)
+		d = ds[iq];
+		for j = 1:3
+			for t in tD[iq, j]
+				fval = f(d, j, t)
+				if fval < 0.0
+					@show d, j, t, fval
+					error("Found f(d, j, t) < 0 which should not be possible.")
+				end
+				LL += fval == 0.0 ? 0.0 : log(fval)
+			end
+		end
+	end
+	return LL
+end
+
+function ∇logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Vector{Float64}
+	numbermap = ds[1].numbermap
+	npar = length(numbermap)
+
+	∇LL::Vector{Float64} = zeros(npar)
+	for iq in axes(tD, 1)
+		d = ds[iq];
+		for j = 1:3
+			for t in tD[iq, j]
+				∇LL .+= dlogf(d, j, t)
+			end
+		end
+	end
+	return ∇LL
+end
+
+function ∇2logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Matrix{Float64}
+	numbermap = ds[1].numbermap
+	npar = length(numbermap)
+	
+	∇2LL::Matrix{Float64} = zeros(npar, npar)
+	for iq in axes(tD, 1)
+		d = ds[iq];
+		for j = 1:3
+			for t in tD[iq, j]
+				fval = f(d, j, t)
+				g = dlogf(d, j, t)
+				H = d2f(d, j, t)
+
+				∇2LL += H ./ fval .- g*g'
+			end
+		end
+	end
+	return ∇2LL
+end
+
+function sensitivity(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matrix{Float64}
+	numbermap = ds[1].numbermap;
+	npar = length(numbermap)
+	H = zeros(npar, npar)
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		H .+= ∇2logf(ds, tD)
+	end
+	return H ./ length(gts)
+end
+
+function variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matrix{Float64}
+	numbermap = ds[1].numbermap;
+	npar = length(numbermap);
+	J = zeros(npar, npar);
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		grad = ∇logf(ds, tD)
+		J .+= grad * grad'
+	end
+	return J ./ length(gts)
+end
+
+
+################### FUNCTIONS FOR WHEN MARGINALIZING ACROSS ALL QUARTETS ###################
+function logf(d::MyDistMarginalizedAllQuartets, t::Float64)::Float64
+	fval::Float64 = 0.0
+	for mdm in d.mdms
+		fval += f(mdm, t)
+	end
+	return log(fval) - log(length(d.mdms))
+end
+
+function ∇logf(d::MyDistMarginalizedAllQuartets, t::Float64)::Vector{Float64}
+	npar = length(d.mdms[1].mdc.numbermap);
+	∇LL::Vector{Float64} = zeros(npar)
+	for mdm in d.mdms
+		∇LL += df(mdm.mdc, 1, t)
+		∇LL += df(mdm.mdc, 2, t)
+		∇LL += df(mdm.mdc, 3, t)
+	end
+	sumfvals::Float64 = 0.0
+	for mdm in d.mdms
+		sumfvals += f(mdm, t)
+	end
+	return ∇LL / sumfvals
+end
+
+function ∇2logf(d::MyDistMarginalizedAllQuartets, t::Float64)::Matrix{Float64}
+	npar = length(d.mdms[1].mdc.numbermap);
+	sumd2fs::Matrix{Float64} = zeros(npar, npar);
+	for mdm in d.mdms
+		sumd2fs += d2f(mdm.mdc, 1, t)
+		sumd2fs += d2f(mdm.mdc, 2, t)
+		sumd2fs += d2f(mdm.mdc, 3, t)
+	end
+	sumfs::Float64 = 0.0
+	for mdm in d.mdms
+		sumfs += f(mdm, t)
+	end
+	g = ∇logf(d, t)
+	return sumd2fs ./ sumfs .- g*g'
+end
+
+function logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Float64
+	sumlogf::Vector{Float64} = zeros(Threads.maxthreadid())
+	Threads.@threads :static for t in ts
+		sumlogf[Threads.threadid()] += logf(d, t)
+	end
+	return sum(sumlogf)
+end
+
+function ∇logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Vector{Float64}
+	sum∇logf::Matrix{Float64} = zeros(Threads.maxthreadid(), length(d.mdms[1].mdc.numbermap))
+	Threads.@threads :static for t in ts
+		sum∇logf[Threads.threadid(), :] += ∇logf(d, t)
+	end
+	return sum(sum∇logf; dims=1)[1,:]
+end
+
+function ∇2logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Matrix{Float64}
+	npar = length(d.mdms[1].mdc.numbermap);
+	∇2LL::Array{Float64} = zeros(Threads.maxthreadid(), npar, npar)
+	Threads.@threads :static for t in ts
+		∇2LL[Threads.threadid(), :, :] .+= ∇2logf(d, t)
+	end
+
+	sum∇2LL::Matrix{Float64} = Matrix{Float64}(∇2LL[1, :, :])
+	for i = 2:Threads.maxthreadid()
+		sum∇2LL .+= ∇2LL[i, :, :]
+	end
+	return sum∇2LL
+end
+
+function sensitivity(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork})::Matrix{Float64}
+	numbermap = d.mdms[1].mdc.numbermap;
+	npar = length(numbermap)
+	H = zeros(npar, npar)
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		H .+= ∇2logf(d, reduce(vcat, tD))
+	end
+	return H ./ length(gts)
+end
+
+function variability(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork})::Matrix{Float64}
+	numbermap = d.mdms[1].mdc.numbermap;
+	npar = length(numbermap);
+	J = zeros(npar, npar);
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		grad = ∇logf(d, reduce(vcat, tD))
+		J .+= grad * grad'
+	end
+	return J ./ length(gts)
+end
+################### FUNCTIONS FOR WHEN MARGINALIZING ACROSS ALL QUARTETS ###################
+
+
+################### FUNCTIONS FOR WHEN MARGINALIZING WITHIN QUARTETS ###################
+function logf(d::MyDistMarginalized, t::Float64)::Float64
+	return log(f(d, t))
+end
+
+function ∇logf(d::MyDistMarginalized, t::Float64)::Vector{Float64}
+	∇LL::Vector{Float64} = df(d.mdc, 1, t) +
+		df(d.mdc, 2, t) +
+		df(d.mdc, 3, t)
+	sumfvals::Float64 = f(d, t)
+	return ∇LL / sumfvals
+end
+
+function ∇2logf(d::MyDistMarginalized, t::Float64)::Matrix{Float64}
+	sumd2fs::Matrix{Float64} = d2f(d.mdc, 1, t) +
+		d2f(d.mdc, 2, t) +
+		d2f(d.mdc, 3, t)
+	g = ∇logf(d, t)
+	return sumd2fs ./ f(d, t) .- g*g'
+end
+
+function logf(d::MyDistMarginalized, ts::Vector{Float64})::Float64
+	sumlogf::Vector{Float64} = zeros(Threads.maxthreadid())
+	Threads.@threads :static for t in ts
+		sumlogf[Threads.threadid()] += logf(d, t)
+	end
+	return sum(sumlogf)
+end
+
+function ∇logf(d::MyDistMarginalized, ts::Vector{Float64})::Vector{Float64}
+	sum∇logf::Matrix{Float64} = zeros(length(d.mdc.numbermap), Threads.maxthreadid())
+	Threads.@threads :static for t in ts
+		@views sum∇logf[:, Threads.threadid()] .+= ∇logf(d, t)
+	end
+	return vec(sum(sum∇logf; dims=2))
+end
+
+function ∇2logf(d::MyDistMarginalized, ts::Vector{Float64})::Matrix{Float64}
+	npar = length(d.mdc.numbermap);
+	∇2LL::Array{Float64} = zeros(Threads.maxthreadid(), npar, npar)
+	Threads.@threads :static for t in ts
+		∇2LL[Threads.threadid(), :, :] .+= ∇2logf(d, t)
+	end
+
+	sum∇2LL::Matrix{Float64} = Matrix{Float64}(∇2LL[1, :, :])
+	for i = 2:Threads.maxthreadid()
+		sum∇2LL .+= ∇2LL[i, :, :]
+	end
+	return sum∇2LL
+end
+
+function logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64})::Float64
+	return sum(1:length(ds)) do i
+		logf(ds[i], ts[i,:])
+	end
+end
+
+function ∇logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64})::Vector{Float64}
+	return sum(1:length(ds)) do i
+		∇logf(ds[i], ts[i, :])
+	end
+end
+
+function ∇2logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64})::Matrix{Float64}
+	return sum(1:length(ds)) do i
+		∇2logf(ds[i], ts[i, :])
+	end
+end
+
+function sensitivity(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork})::Matrix{Float64}
+	numbermap = ds[1].mdc.numbermap;
+	npar = length(numbermap)
+	H = zeros(npar, npar)
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		H .+= ∇2logf(ds, marginalize_tD(tD))
+	end
+	return H ./ length(gts)
+end
+
+function variability(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork})::Matrix{Float64}
+	numbermap = ds[1].mdc.numbermap;
+	npar = length(numbermap);
+	J = zeros(npar, npar);
+	for gt in gts
+		tD = marginalize_tD(t_distribution(HybridNetwork[gt]));
+		grad = ∇logf(ds, tD)
+		J .+= grad * grad'
+	end
+	return J ./ length(gts)
+end
+################### FUNCTIONS FOR WHEN MARGINALIZING WITHIN QUARTETS ###################

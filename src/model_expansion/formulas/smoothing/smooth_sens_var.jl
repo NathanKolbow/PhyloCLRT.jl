@@ -1,0 +1,592 @@
+
+for f in readdir(joinpath(@__DIR__, "julia_functions/"); join=true)
+	include(f)
+end
+
+smooth_f(d::MyDist, q::Int64, t::Float64, eps::Float64, numbermap::Dict)::Float64 = d.even ?
+	smooth_f_ab_cd(q == d.whichmajor, t, sumt(d.t1_edges, numbermap), sumt(d.t2_edges, numbermap), eps) :
+	smooth_f_ab_c_d(q == d.whichmajor, t, sumt(d.t1_edges, numbermap), sumt(d.t2_edges, numbermap), eps)
+function smooth_f(d::MyDistConcat, j::Int64, t::Real, eps::Float64)::Float64
+	val::Float64 = 0.0
+	for i in eachindex(d.dists)
+		dist = d.dists[i]
+		probdist = length(d.gammas) == 0 ? 1.0 : p(d.gammas[i])
+
+		t1 = sumt(dist.t1_edges, d.numbermap)
+		t2 = sumt(dist.t2_edges, d.numbermap)
+		val += probdist * (dist.even ? smooth_f_ab_cd(j == dist.whichmajor, t, t1, t2, eps) : smooth_f_ab_c_d(j == dist.whichmajor, t, t1, t2, eps))	
+	end
+	return val
+end
+smooth_f(mdm::MyDistMarginalized, t::Float64, eps::Float64) = return smooth_f(mdm.mdc, 1, t, eps) + smooth_f(mdm.mdc, 2, t, eps) + smooth_f(mdm.mdc, 3, t, eps)
+smooth_f(mdmaq::MyDistMarginalizedAllQuartets, t::Float64, eps::Float64) = sum(smooth_f(mdm, t, eps) for mdm in mdmaq.mdms) / length(mdmaq.mdms)
+
+# Helper functions for a default eps value #
+
+# smooth_d2f_ab_c_d_dt1dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_c_d_dt1dt1(ismajor, t, t1, t2, 0.1);
+# smooth_d2f_ab_c_d_dt1dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_c_d_dt1dt2(ismajor, t, t1, t2, 0.1);
+# smooth_d2f_ab_c_d_dt2dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_c_d_dt2dt1(ismajor, t, t1, t2, 0.1);
+# smooth_d2f_ab_c_d_dt2dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_c_d_dt2dt2(ismajor, t, t1, t2, 0.1);
+# smooth_d2f_ab_cd_dt1dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_cd_dt1dt1(ismajor, t, t1, t2, 0.1);
+# smooth_d2f_ab_cd_dt1dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_cd_dt1dt2(ismajor, t, t1, t2, 0.1);
+# smooth_d2f_ab_cd_dt2dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_cd_dt2dt1(ismajor, t, t1, t2, 0.1);
+# smooth_d2f_ab_cd_dt2dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_d2f_ab_cd_dt2dt2(ismajor, t, t1, t2, 0.1);
+# smooth_df_ab_c_d_dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_df_ab_c_d_dt1(ismajor, t, t1, t2, 0.1);
+# smooth_df_ab_c_d_dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_df_ab_c_d_dt2(ismajor, t, t1, t2, 0.1);
+# smooth_df_ab_cd_dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_df_ab_cd_dt1(ismajor, t, t1, t2, 0.1);
+# smooth_df_ab_cd_dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_df_ab_cd_dt2(ismajor, t, t1, t2, 0.1);
+# smooth_f_ab_c_d(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_f_ab_c_d(ismajor, t, t1, t2, 0.1);
+# smooth_f_ab_cd(ismajor::Bool, t::Float64, t1::Float64, t2::Float64) = smooth_f_ab_cd(ismajor, t, t1, t2, 0.1);
+
+# Helper functions for a default eps value #
+
+function smooth_d2γ(wrt1::Node, wrt2::Node, gammas::Vector{Tuple{Node, Bool}})::Float64
+	wrt1 == wrt2 && return 0.0
+	deriv::Float64 = 1.0
+	for (H, major) in gammas
+		if H == wrt1 || H == wrt2
+			deriv *= major ? -1.0 : 1.0
+		else
+			deriv *= major ? getparentedge(H).gamma : getparentedgeminor(H).gamma
+		end
+	end
+	return deriv
+end
+
+function smooth_dγ(wrt::Node, gammas::Vector{Tuple{Node, Bool}})::Float64
+	deriv::Float64 = 1.0
+	for (H, major) in gammas
+		if H != wrt
+			deriv *= major ? getparentedge(H).gamma : getparentedgeminor(H).gamma
+		else
+			deriv *= major ? -1.0 : 1.0
+		end
+	end
+	return deriv
+end
+
+function smooth_dγ(d::MyDist, j::Int64, t::Float64, eps::Float64, wrt::Node, gammas::Vector{Tuple{Node, Bool}}, numbermap::Dict)::Float64
+	return smooth_dγ(wrt, gammas) * smooth_f(d, j, t, eps, numbermap)
+end
+
+function smooth_df(d::MyDist, j::Int64, t::Float64, eps::Float64, gammavec, nparam::Int64, numbermap::Dict)::Vector{Float64}
+	grad = zeros(nparam);
+	t1 = sumt(d.t1_edges, numbermap);
+	t2 = sumt(d.t2_edges, numbermap);
+
+	# Deriv wrt edges
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		grad[iparam] += p(gammavec) * (d.even ?
+			smooth_df_ab_cd_dt1(j == d.whichmajor, t, t1, t2, eps) :
+			smooth_df_ab_c_d_dt1(j == d.whichmajor, t, t1, t2, eps))
+	end
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		grad[iparam] += p(gammavec) * (d.even ?
+			smooth_df_ab_cd_dt2(j == d.whichmajor, t, t1, t2, eps) :
+			smooth_df_ab_c_d_dt2(j == d.whichmajor, t, t1, t2, eps))
+	end
+	length(gammavec) == 0 && return grad
+
+	# Deriv wrt gammas
+	for (H, _) in gammavec
+		if !haskey(numbermap, H.number)
+			@info "numbermap missing $(H.number)"
+		end
+		iH = numbermap[H.number][2]
+		grad[iH] = smooth_dγ(d, j, t, eps, H, gammavec, numbermap)
+	end
+	return grad
+end
+
+function smooth_df(d::MyDistConcat, j::Int64, t::Float64, eps::Float64)::Vector{Float64}
+	nmap = d.numbermap;
+	nparam = length(nmap)
+
+	grad = zeros(nparam);
+	for i in eachindex(d.dists)
+		dist = d.dists[i]
+		gammavec = length(d.gammas) == 0 ? [] : d.gammas[i]
+		grad .+= smooth_df(dist, j, t, eps, gammavec, nparam, nmap)
+	end
+	return grad
+end
+
+function smooth_dlogf(d::MyDistConcat, j::Int64, t::Float64, eps::Float64)::Vector{Float64}
+	return smooth_df(d, j, t, eps) ./ smooth_f(d, j, t, eps)
+end
+
+function smooth_d2f(d::MyDist, j::Int64, t::Float64, eps::Float64, gammavec, nparam::Int64, numbermap::Dict)::Matrix{Float64}
+	∇ = zeros(nparam, nparam);
+	t1 = sumt(d.t1_edges, numbermap);
+	t2 = sumt(d.t2_edges, numbermap);
+
+	# dt1dt1
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t1_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				smooth_d2f_ab_cd_dt1dt1(j == d.whichmajor, t, t1, t2, eps) :
+				smooth_d2f_ab_c_d_dt1dt1(j == d.whichmajor, t, t1, t2, eps))
+		end
+	end
+
+	# dt1dt2
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t2_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				smooth_d2f_ab_cd_dt1dt2(j == d.whichmajor, t, t1, t2, eps) :
+				smooth_d2f_ab_c_d_dt1dt2(j == d.whichmajor, t, t1, t2, eps))
+		end
+	end
+
+	# dt2dt1
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t1_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				smooth_d2f_ab_cd_dt2dt1(j == d.whichmajor, t, t1, t2, eps) :
+				smooth_d2f_ab_c_d_dt2dt1(j == d.whichmajor, t, t1, t2, eps))
+		end
+	end
+
+	# dt2dt2
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		for tnum2 in d.t2_edges
+			jparam = numbermap[tnum2][2]
+			∇[iparam, jparam] += p(gammavec) * (d.even ?
+				smooth_d2f_ab_cd_dt2dt2(j == d.whichmajor, t, t1, t2, eps) :
+				smooth_d2f_ab_c_d_dt2dt2(j == d.whichmajor, t, t1, t2, eps))
+		end
+	end
+	length(gammavec) == 0 && return ∇
+
+	# We compute second order gradients as simple functions of the derivative of the γ portion
+	# of the density and the regular first order gradients wrt the edges. We can do this b/c
+	# there is NEVER crossover between γ and t variables, they are only ever combined via
+	# trivial products
+
+	order1grads = smooth_df(d, j, t, eps, gammavec, nparam, numbermap)	# used in the loops below
+	# dγt1 / dt1dγ
+	for tnum in d.t1_edges
+		iparam = numbermap[tnum][2]
+		for (H, _) in gammavec
+			iH = numbermap[H.number][2]
+			iterval = smooth_dγ(H, gammavec) * order1grads[iparam] / p(gammavec)	# divide by p here because dγ is NOT THE DERIVATIVE
+																# OF THE FULL DENSITY, ONLY the portion including γ,
+																# and order1grads are the derivatives of the FULL
+																# DENSITY including γ and t values. So, we need to
+																# divide the order1grads portion by the gamma product,
+																# which is why we divide by p
+			∇[iparam, iH] += iterval
+			∇[iH, iparam] += iterval
+		end
+	end
+
+	# dγt2 / dt2dγ
+	for tnum in d.t2_edges
+		iparam = numbermap[tnum][2]
+		for (H, _) in gammavec
+			iH = numbermap[H.number][2]
+			iterval = smooth_dγ(H, gammavec) * order1grads[iparam] / p(gammavec)	# divide by p here because dγ is NOT THE DERIVATIVE
+																# OF THE FULL DENSITY, ONLY the portion including γ,
+																# and order1grads are the derivatives of the FULL
+																# DENSITY including γ and t values. So, we need to
+																# divide the order1grads portion by the gamma product,
+																# which is why we divide by p
+			∇[iparam, iH] += iterval
+			∇[iH, iparam] += iterval
+		end
+	end
+
+	# dγdγ
+	fval = smooth_f(d, j, t, eps, numbermap)
+	for i = 1:(length(gammavec)-1)
+		H1 = gammavec[i][1]
+		iH1 = numbermap[H1.number][2]
+		for j = (i+1):length(gammavec)
+			H2 = gammavec[j][1]
+			iH2 = numbermap[H2.number][2]
+			iterval = smooth_d2γ(H1, H2, gammavec) * fval
+			∇[iH1, iH2] += iterval
+			∇[iH2, iH1] += iterval
+		end
+	end
+	return ∇
+end
+
+function smooth_d2f(d::MyDistConcat, j::Int64, t::Float64, eps::Float64)::Matrix{Float64}
+	numbermap = d.numbermap;
+	nparam = length(numbermap);
+	∇ = zeros(nparam, nparam);
+
+	# Hessians for edges and γs
+	for i in eachindex(d.dists)
+		dist = d.dists[i]
+		gammavec = length(d.gammas) == 0 ? [] : d.gammas[i]
+		∇ .+= smooth_d2f(dist, j, t, eps, gammavec, nparam, numbermap)
+	end
+	return ∇
+end
+
+function smooth_logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, eps::Float64)::Float64
+	LL::Float64 = 0.0
+	for iq in axes(tD, 1)
+		d = ds[iq];
+		for j = 1:3
+			for t in tD[iq, j]
+				fval = smooth_f(d, j, t, eps)
+				if fval < 0.0
+					@info "Index"
+					@show d, j, t, fval
+					error("""
+					Found f(ds[$iq], $j, t) = $(round(fval, digits=4)) < 0 which should not be possible.
+						t = $t
+					""")
+				end
+				LL += fval == 0.0 ? 0.0 : log(fval)
+			end
+		end
+	end
+	return LL
+end
+
+function smooth_∇logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, eps::Float64)::Vector{Float64}
+	numbermap = ds[1].numbermap
+	npar = length(numbermap)
+
+	∇LL::Vector{Float64} = zeros(npar)
+	for iq in axes(tD, 1)
+		d = ds[iq];
+		for j = 1:3
+			for t in tD[iq, j]
+				∇LL .+= smooth_dlogf(d, j, t, eps)
+			end
+		end
+	end
+	return ∇LL
+end
+
+function smooth_∇2logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, eps::Float64)::Matrix{Float64}
+	numbermap = ds[1].numbermap
+	npar = length(numbermap)
+	
+	∇2LL::Matrix{Float64} = zeros(npar, npar)
+	for iq in axes(tD, 1)
+		d = ds[iq];
+		for j = 1:3
+			for t in tD[iq, j]
+				fval = smooth_f(d, j, t, eps)
+				g = smooth_dlogf(d, j, t, eps)
+				H = smooth_d2f(d, j, t, eps)
+
+				∇2LL += H ./ fval .- g*g'
+			end
+		end
+	end
+	return ∇2LL
+end
+
+function smooth_sensitivity(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+	numbermap = ds[1].numbermap;
+	npar = length(numbermap)
+	H = zeros(npar, npar)
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		H .+= smooth_∇2logf(ds, tD, eps)
+	end
+	return H ./ length(gts)
+end
+
+function smooth_variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+	numbermap = ds[1].numbermap;
+	npar = length(numbermap);
+	J = zeros(npar, npar);
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		grad = smooth_∇logf(ds, tD, eps)
+		J .+= grad * grad'
+	end
+	return J ./ length(gts)	# was  .* (length(gts) - 1) / length(gts)
+end
+
+
+################### FUNCTIONS FOR WHEN MARGINALIZING ACROSS ALL QUARTETS ###################
+function smooth_logf(d::MyDistMarginalizedAllQuartets, t::Float64, eps::Float64)::Float64
+	fval::Float64 = 0.0
+	for mdm in d.mdms
+		fval += smooth_f(mdm, t, eps)
+	end
+	return log(fval) - log(length(d.mdms))
+end
+
+function smooth_∇logf(d::MyDistMarginalizedAllQuartets, t::Float64, eps::Float64)::Vector{Float64}
+	npar = length(d.mdms[1].mdc.numbermap);
+	∇LL::Vector{Float64} = zeros(npar)
+	for mdm in d.mdms
+		∇LL += smooth_df(mdm.mdc, 1, t, eps)
+		∇LL += smooth_df(mdm.mdc, 2, t, eps)
+		∇LL += smooth_df(mdm.mdc, 3, t, eps)
+	end
+	sumfvals::Float64 = 0.0
+	for mdm in d.mdms
+		sumfvals += smooth_f(mdm, t, eps)
+	end
+	return ∇LL / sumfvals
+end
+
+function smooth_∇2logf(d::MyDistMarginalizedAllQuartets, t::Float64, eps::Float64)::Matrix{Float64}
+	npar = length(d.mdms[1].mdc.numbermap);
+	sumd2fs::Matrix{Float64} = zeros(npar, npar);
+	for mdm in d.mdms
+		sumd2fs += smooth_d2f(mdm.mdc, 1, t, eps)
+		sumd2fs += smooth_d2f(mdm.mdc, 2, t, eps)
+		sumd2fs += smooth_d2f(mdm.mdc, 3, t, eps)
+	end
+	sumfs::Float64 = 0.0
+	for mdm in d.mdms
+		sumfs += smooth_f(mdm, t, eps)
+	end
+	g = smooth_∇logf(d, t, eps)
+	return sumd2fs ./ sumfs .- g*g'
+end
+
+function smooth_logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64}, eps::Float64)::Float64
+	sumlogf::Vector{Float64} = zeros(Threads.maxthreadid())
+	Threads.@threads :static for t in ts
+		sumlogf[Threads.threadid()] += smooth_logf(d, t, eps)
+	end
+	return sum(sumlogf)
+end
+
+function smooth_∇logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64}, eps::Float64)::Vector{Float64}
+	sum∇logf::Matrix{Float64} = zeros(Threads.maxthreadid(), length(d.mdms[1].mdc.numbermap))
+	Threads.@threads :static for t in ts
+		sum∇logf[Threads.threadid(), :] += smooth_∇logf(d, t, eps)
+	end
+	return sum(sum∇logf; dims=1)[1,:]
+end
+
+function smooth_∇2logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64}, eps::Float64)::Matrix{Float64}
+	npar = length(d.mdms[1].mdc.numbermap);
+	∇2LL::Array{Float64} = zeros(Threads.maxthreadid(), npar, npar)
+	Threads.@threads :static for t in ts
+		∇2LL[Threads.threadid(), :, :] .+= smooth_∇2logf(d, t, eps)
+	end
+
+	sum∇2LL::Matrix{Float64} = Matrix{Float64}(∇2LL[1, :, :])
+	for i = 2:Threads.maxthreadid()
+		sum∇2LL .+= ∇2LL[i, :, :]
+	end
+	return sum∇2LL
+end
+
+function smooth_sensitivity(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+	numbermap = d.mdms[1].mdc.numbermap;
+	npar = length(numbermap)
+	H = zeros(npar, npar)
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		H .+= smooth_∇2logf(d, reduce(vcat, tD), eps)
+	end
+	return H ./ length(gts)
+end
+
+function smooth_variability(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+	numbermap = d.mdms[1].mdc.numbermap;
+	npar = length(numbermap);
+	J = zeros(npar, npar);
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		grad = smooth_∇logf(d, reduce(vcat, tD), eps)
+		J .+= grad * grad'
+	end
+	return J ./ length(gts)	# was  .* (length(gts) - 1) / length(gts)
+end
+################### FUNCTIONS FOR WHEN MARGINALIZING ACROSS ALL QUARTETS ###################
+
+
+################### FUNCTIONS FOR WHEN MARGINALIZING WITHIN QUARTETS ###################
+function smooth_logf(d::MyDistMarginalized, t::Float64, eps::Float64)::Float64
+	return log(smooth_f(d, t, eps))
+end
+
+function smooth_∇logf(d::MyDistMarginalized, t::Float64, eps::Float64)::Vector{Float64}
+	∇LL::Vector{Float64} = smooth_df(d.mdc, 1, t, eps) +
+		smooth_df(d.mdc, 2, t, eps) +
+		smooth_df(d.mdc, 3, t, eps)
+	sumfvals::Float64 = smooth_f(d, t, eps)
+	return ∇LL / sumfvals
+end
+
+function smooth_∇2logf(d::MyDistMarginalized, t::Float64, eps::Float64)::Matrix{Float64}
+	sumd2fs::Matrix{Float64} = smooth_d2f(d.mdc, 1, t, eps) +
+		smooth_d2f(d.mdc, 2, t, eps) +
+		smooth_d2f(d.mdc, 3, t, eps)
+	g = smooth_∇logf(d, t, eps)
+	return sumd2fs ./ smooth_f(d, t, eps) .- g*g'
+end
+
+function smooth_logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64)::Float64
+	sumlogf::Vector{Float64} = zeros(Threads.maxthreadid())
+	Threads.@threads :static for t in ts
+		sumlogf[Threads.threadid()] += smooth_logf(d, t, eps)
+	end
+	return sum(sumlogf)
+end
+
+function smooth_∇logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64)::Vector{Float64}
+	sum∇logf::Matrix{Float64} = zeros(Threads.maxthreadid(), length(d.mdc.numbermap))
+	Threads.@threads :static for t in ts
+		sum∇logf[Threads.threadid(), :] += smooth_∇logf(d, t, eps)
+	end
+	return sum(sum∇logf; dims=1)[1,:]
+end
+
+function smooth_∇2logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64)::Matrix{Float64}
+	npar = length(d.mdc.numbermap);
+	∇2LL::Array{Float64} = zeros(Threads.maxthreadid(), npar, npar)
+	Threads.@threads :static for t in ts
+		∇2LL[Threads.threadid(), :, :] .+= smooth_∇2logf(d, t, eps)
+	end
+
+	sum∇2LL::Matrix{Float64} = Matrix{Float64}(∇2LL[1, :, :])
+	for i = 2:Threads.maxthreadid()
+		sum∇2LL .+= ∇2LL[i, :, :]
+	end
+	return sum∇2LL
+end
+
+function smooth_logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64)::Float64
+	return sum(1:length(ds)) do i
+		smooth_logf(ds[i], ts[i,:], eps)
+	end
+end
+
+function smooth_∇logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64)::Vector{Float64}
+	return sum(1:length(ds)) do i
+		smooth_∇logf(ds[i], ts[i, :], eps)
+	end
+end
+
+function smooth_∇2logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64)::Matrix{Float64}
+	return sum(1:length(ds)) do i
+		smooth_∇2logf(ds[i], ts[i, :], eps)
+	end
+end
+
+function smooth_sensitivity(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+	numbermap = ds[1].mdc.numbermap;
+	npar = length(numbermap)
+	H = zeros(npar, npar)
+	for gt in gts
+		tD = t_distribution(HybridNetwork[gt]);
+		H .+= smooth_∇2logf(ds, marginalize_tD(tD), eps)
+	end
+	return H ./ length(gts)
+end
+
+function smooth_variability(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+	numbermap = ds[1].mdc.numbermap;
+	npar = length(numbermap);
+	J = zeros(npar, npar);
+	for gt in gts
+		tD = marginalize_tD(t_distribution(HybridNetwork[gt]));
+		grad = smooth_∇logf(ds, tD, eps)
+		J .+= grad * grad'
+	end
+	return J ./ length(gts)	# was  .* (length(gts) - 1) / length(gts)
+end
+################### FUNCTIONS FOR WHEN MARGINALIZING WITHIN QUARTETS ###################
+
+
+
+# include("../../simulate_bls.jl")
+# Random.seed!(0);
+# NGT = 100;		# increasing NGT smooths out the derivatives
+
+# net = readnewick("(((a,c))#H1:::0.5,((b,#H2:::0.5),(((i,#H1:::0.5),j),(((k,e))#H2:::0.5,l))));");
+# for E in net.edge E.length = 0.1 end
+# mt = majortree(net);
+# gts = simulatecoalescent(net, NGT, 1; inheritancecorrelation=1.0); tD = t_distribution(gts);
+# # gts = simulatecoalescent(mt, NGT, 1; inheritancecorrelation=1.0); tD = t_distribution(gts);
+
+# mts = marginalize_tD(tD);
+# ts = reduce(vcat, tD);
+
+# # optimize_parameters∇!(net, tD; maxeval=1000)
+# # optimize_parameters∇!(mt, tD)
+
+# # SNaQ.gatherparams(net)
+# # SNaQ.gatherparams(mt)
+
+# # mixds
+# H1ds = gather_mixture_distributions(net);
+# H0ds = gather_mixture_distributions(mt);
+# var0 = smooth_variability(H0ds, gts, 0.1);
+# var1 = smooth_variability(H1ds, gts, 0.1)
+# hess1 = smooth_∇2logf(H1ds, tD, 0.1)
+# hess0 = smooth_∇2logf(H0ds, tD, 0.1);
+# grad1 = smooth_∇logf(H1ds, tD, 0.1)
+# logf1 = smooth_logf(H1ds, tD, 0.1);
+# logf0 = smooth_logf(H0ds, tD, 0.1);
+
+
+
+# # mdms
+# H1ds = MyDistMarginalized.(gather_mixture_distributions(net));
+# H0ds = MyDistMarginalized.(gather_mixture_distributions(mt));
+# var0 = smooth_variability(H0ds, gts);
+# var1 = smooth_variability(H1ds, gts);
+# hess1 = smooth_∇2logf(H1ds, mts);
+# hess0 = smooth_∇2logf(H0ds, mts);
+# grad1 = smooth_∇logf(H1ds, mts);
+# logf1 = smooth_logf(H1ds, mts);
+# logf0 = smooth_logf(H0ds, mts);
+
+# # # # # mdmaq
+# # # # H1ds = MyDistMarginalizedAllQuartets(MyDistMarginalized.(gather_mixture_distributions(net)));
+# # # # H0ds = MyDistMarginalizedAllQuartets(MyDistMarginalized.(gather_mixture_distributions(mt)));
+# # # # var0 = smooth_variability(H0ds, gts)
+# # # # var1 = smooth_variability(H1ds, gts)
+# # # # hess1 = smooth_∇2logf(H1ds, ts)
+# # # # hess0 = smooth_∇2logf(H0ds, ts)
+# # # # grad1 = smooth_∇logf(H1ds, ts)
+# # # # logf1 = smooth_logf(H1ds, ts)
+# # # # logf0 = smooth_logf(H0ds, ts)
+
+# # SNaQ.gatherparams(net)
+# # idx1 = setdiff(1:14, 12);
+# # SNaQ.gatherparams(mt)
+# # idx0 = setdiff(1:6, [2, 5, 6]);
+
+# # rvar1 = var1[idx1, idx1];
+# # rhess1 = hess1[idx1, idx1];
+# # rgrad1 = grad1[idx1];
+# # rvar0 = var0[idx0, idx0];
+# # rhess0 = hess0[idx0, idx0];
+# # cLRI_expandedmodel(rvar1, rhess1, rgrad1, logf1, logf0)
+# # cLRtest(rvar1, rhess1, logf1, logf0)
+# # cwP_expandedmodel(net, rvar1, rhess1, logf1, logf0)
+# # cw_expandedmodel(rvar1, rhess1, logf1, logf0)
+
+
+# # # 1.697299687023
+# cLRI_expandedmodel(var1, hess1, grad1, logf1, logf0)
+# cLRtest(var1, hess1, logf1, logf0)
+# cwP_expandedmodel(net, var1, hess1, logf1, logf0)
+# cw_expandedmodel(var1, hess1, logf1, logf0)
+# CLICstatistic_expandedmodel(var1, hess1, logf1), CLICstatistic_expandedmodel(var0, hess0, logf0), CLICstatistic_expandedmodel(var1, hess1, logf1) < CLICstatistic_expandedmodel(var0, hess0, logf0)
+
+
+# include("../../free_adjustments.jl")
+
+# adjusted_tests(net, mt, gts; model=:joint);
+# adjusted_tests(net, mt, gts; model=:marginal);
+

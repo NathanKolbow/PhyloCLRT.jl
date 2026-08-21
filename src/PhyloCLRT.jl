@@ -11,9 +11,8 @@ module PhyloCLRT
 		QuadGK, Printf, InPhyNet, NLopt, Roots, JLD2
 
 	import PhyloNetworks: Node, Edge, displayedtrees!, isTree, displayednetworks!
-	import SNaQ: QuartetData, RecursiveCFEquation,
-		semidirect_network!, findquartetequations, computeexpectedCFs,
-		tcgidentifiable, multisearch
+	import SNaQ: QuartetData, RecursiveCFEquation, tcgidentifiable, multisearch,
+		semidirect_network!, findquartetequations, computeexpectedCFs
 	import Plots: plot, plot!
 	import StatsPlots: histogram, density, histogram!, density!
 	
@@ -53,7 +52,10 @@ module PhyloCLRT
 	include("bootstrapping/bootstrapping.jl")
 	include("bootstrapping/bootstrapping-simple.jl")
 
-	export # Distributions
+	export # Densities and such
+		logf, ∇logf, sensitivity, variability,
+		smooth_logf, smooth_∇logf, smooth_sensitivity, smooth_variability,
+		# Distributions
 		MyDist, MyDistConcat, MyDistMarginalized, MyDistMarginalizedAllQuartets,
 		# Key utility functions
 		gts2DCF, gts2CFs, t_distribution, marginalize_tD,

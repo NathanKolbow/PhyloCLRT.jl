@@ -26,7 +26,7 @@ function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs
             p1 = hs[i,j,k] / eCFs_q[k]
             p2 = g[i,k]*g[j,k] / eCFs_q[k]^2
             sub = oCF * (p1 - p2)
-            H[i,j] -= sub
+            H[i,j] += sub
         end
     end
     return H

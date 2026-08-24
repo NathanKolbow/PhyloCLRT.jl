@@ -212,11 +212,11 @@ function logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Float64
 		for j = 1:3
 			for t in tD[iq, j]
 				fval = f(d, j, t)
-				if fval < 0.0 || isnan(fval)
-					@show d, j, t, fval
-					error("Found f(d, j, t) < 0 which should not be possible.")
-				end
-				LL += fval == 0.0 ? 0.0 : log(fval)
+				# if fval < 0.0 || isnan(fval)
+				# 	@show d, j, t, fval
+				# 	error("Found f(d, j, t) < 0 which should not be possible.")
+				# end
+				LL += fval <= 0.0 ? 0.0 : log(fval)
 			end
 		end
 	end

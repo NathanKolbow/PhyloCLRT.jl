@@ -26,6 +26,6 @@ function compute_Jacobian_1gt(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}
         if any(isnan.(gradientstorage)) error("NaN in gradient: quartet $j") end
         J .+= gradientstorage * gradientstorage'
     end
-	return J
+	return J / size(oCFs, 1)
 end
 

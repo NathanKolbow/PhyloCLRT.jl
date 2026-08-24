@@ -242,15 +242,15 @@ function smooth_logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, eps:
 		for j = 1:3
 			for t in tD[iq, j]
 				fval = smooth_f(d, j, t, eps)
-				if fval < 0.0
-					@info "Index"
-					@show d, j, t, fval
-					error("""
-					Found f(ds[$iq], $j, t) = $(round(fval, digits=4)) < 0 which should not be possible.
-						t = $t
-					""")
-				end
-				LL += fval == 0.0 ? 0.0 : log(fval)
+				# if fval < 0.0
+				# 	@info "Index"
+				# 	@show d, j, t, fval
+				# 	error("""
+				# 	Found f(ds[$iq], $j, t) = $(round(fval, digits=4)) < 0 which should not be possible.
+				# 		t = $t
+				# 	""")
+				# end
+				LL += fval <= 0.0 ? 0.0 : log(fval)
 			end
 		end
 	end

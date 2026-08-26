@@ -1,5 +1,7 @@
 
 function fT(t::Float64, t1::Float64, t2::Float64)::Float64
+	(t1 == 0.0 || t2 == 0.0) && return 0.0	# can't coalesce in time 0
+
 	m = min(t1, t2)
 	M = max(t1, t2)
 	c = (1-exp(-m))*(1-exp(-M))
@@ -18,7 +20,7 @@ function fT(t::Float64, t1::Float64, t2::Float64)::Float64
 end
 
 function fZ(z::Float64, t::Float64)::Float64
-	return if z < 0
+	return if z < 0 || t == 0.0
 		0.0
 	elseif z <= t
 		3exp(-t)/(4*(1-exp(-t)))*(exp(z)-exp(-3z))
@@ -28,7 +30,7 @@ function fZ(z::Float64, t::Float64)::Float64
 end
 
 function fZ2E1(z::Float64, t::Float64)::Float64
-	return if z < 0
+	return if z < 0 || t == 0.0
 		0.0
 	elseif z <= t
 		exp(-3z)*(3-8exp(5z/2)+5exp(4z)) / (20*(-1+exp(t)))
@@ -64,7 +66,9 @@ end
 
 
 function fZplust2(z::Float64, t1::Float64, t2::Float64)::Float64
-	return if t2 <= z <= t1 + t2
+	return if t1 == 0.0
+		0.0
+	elseif t2 <= z <= t1 + t2
 		3exp(-t1)*(-exp(-3*(z-t2))+exp(-t2+z))/(4*(1-exp(-t1)))
 	elseif z > t1 + t2
 		3exp(-t1)*(-exp(-3*(-t2+z))+exp(4t1-3*(z-t2)))/(4*(1-exp(-t1)))
@@ -75,7 +79,9 @@ end
 
 
 function fZ2E1plust2(z::Float64, t1::Float64, t2::Float64)::Float64
-	return if t2 <= z <= t1 + t2
+	return if t1 == 0.0
+		0.0
+	elseif t2 <= z <= t1 + t2
 		exp(-3*(z-t2))*(3-8*exp(5/2*(z-t2))+5*exp(4*(z-t2))) / (20*(exp(t1)-1))
 	elseif z > t1 + t2
 		return exp(-3*(z-t2))*(8*exp(5/2*(z-t2))*(-1+exp(3t1/2))/(exp(t1)-1)-3*(1+exp(t1))*(1+exp(2t1)))/20
@@ -86,7 +92,7 @@ end
 
 
 function fZrooted(z::Float64, t2::Float64)::Float64
-	return if z < 0
+	return if z < 0 || t2 == 0.0
 		0.0
 	elseif z > t2
 		3/5*exp(-3z)*(-1+exp(5t2))*(-1+coth(t2))
@@ -97,7 +103,7 @@ end
 
 
 function fZrooted2E1(z::Float64, t2::Float64)::Float64
-	return if z < 0.0
+	return if z < 0.0 || t2 == 0.0
 		0.0
 	elseif z <= t2
 		3/25*exp(-3z)*(-1+exp(5z/2))^2 * (-1+coth(t2))

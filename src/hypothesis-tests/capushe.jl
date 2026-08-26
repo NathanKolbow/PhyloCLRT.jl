@@ -38,7 +38,7 @@ function Djumpbestmodel(logliks::Vector{Float64}, hs::Vector{Int64}, ngt::Int64)
 		library(capushe)
 		library(tidyverse)
 		df <- data.frame(name = paste0(hs), penshape = hs+1, complexity = hs+1, contrast = -logliks) %>%
-			uncount(10)
+			uncount(50)
 		cap <- capushe(df, ngt)
 		djumpmodel <- cap@Djump@model
 	"""

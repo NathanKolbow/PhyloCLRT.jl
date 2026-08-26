@@ -57,7 +57,7 @@ end
 
 
 function fT_3to1(t::Float64, t2::Float64)::Float64
-	return if t < 0 || t > t2
+	return if t < 0 || t > t2 || t2 == 0.0
 		0.0
 	else
 		(exp(-t) - exp(2t-3t2)) / (1 + exp(-3t2)/2 - 3/2*exp(-t2))
@@ -114,7 +114,7 @@ end
 
 
 function fA(t::Float64, t1::Float64, t2::Float64)::Float64
-	return if t < 0 || t > t1+t2
+	return if t <= 0 || t > t1+t2
 		0.0
 	elseif t <= t1 && t <= t2
 		exp(t2)*sinh(t) / ((-1+exp(t1))*(-1+exp(t2)))

@@ -1,4 +1,4 @@
-import Plots: plot
+import Plots: plot, plot!
 
 function getlogf(d::MyDistConcat, q::Int64, t::Float64)::Float64
 	fval = PhyloCLRT.f(d, q, t)

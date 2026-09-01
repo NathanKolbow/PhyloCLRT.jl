@@ -4,7 +4,7 @@ from phylozoo.viz import plot
 from phylozoo.viz.sdnetwork import SDNetStyle
 from os import chdir
 
-chdir("src/model_expansion/checks/volatile-fig-net-gts")
+chdir("misc-figures/volatility/volatile-fig-net-gts")
 
 net = DirectedPhyNetwork.load("net.enewick")
 tres = [SemiDirectedPhyNetwork.load("gt" + str(i+1) + ".enewick") for i in range(5)]

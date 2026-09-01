@@ -35,3 +35,4 @@ summaryTreesQuartets.txt
 
 # Generated data
 data/saves/
+*.csv

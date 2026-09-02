@@ -83,17 +83,6 @@ function Distributions.cdf(d::MyDistConcatQ, x::Real)::Float64
 	return totalcdf / fQ(d.mdc, d.whichQ)
 end
 
-# function oldcdf(d::MyDistConcatQ, x::Real)::Float64
-# 	probQ_dist = [p(gtup) * fQ(dist, d.whichQ, d.mdc.numbermap) for (dist, gtup) in zip(d.mdc.dists, d.mdc.gammas)]
-# 	probQ_dist = [p / sum(probQ_dist) for p in probQ_dist]
-
-# 	integrand(v::Real) = fTQ(d.mdc, d.whichQ, v)
-# 	return quadgk(integrand, 0.0, x)[1]
-# end
-
-
-
-
 function f(d::MyDistConcat, j::Int64, t::Real)::Float64
 	val::Float64 = 0.0
 	for i in eachindex(d.dists)

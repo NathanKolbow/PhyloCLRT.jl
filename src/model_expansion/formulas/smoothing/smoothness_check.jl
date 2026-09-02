@@ -16,7 +16,6 @@ end
 
 
 using Plots, StatsPlots
-plotlyjs();
 
 ismajor = true;
 t = 1.5;

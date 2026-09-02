@@ -17,8 +17,8 @@ module PhyloCLRT
 	include("hessian_computation.jl")
 	include("hessian_reparam.jl")
 
-	include("data/data_structs.jl")
-	include("data/data_generation.jl")
+	#include("data/data_structs.jl")
+	#include("data/data_generation.jl")
 	
 	include("hypothesis-tests.jl")
 	include("hypothesis-tests/capushe.jl")

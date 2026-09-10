@@ -50,7 +50,7 @@ Recursive computation of the Hessian of the composite log-likelihood over a
 
     if eqn.division_H == -1
 
-        exp_sum = eqn.coal_edges == EMPTY_INT_VEC ? 1 : exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]))
+        exp_sum = eqn.coal_edges == EMPTY_INT_VEC ? 1 : exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]; init=0.0))
 
         # Hessian computation
         @inbounds @simd for param1_idx = 1:length(params)
@@ -92,7 +92,7 @@ Recursive computation of the Hessian of the composite log-likelihood over a
         eqn_eCF2::Float64 = 0.0
         before = copy(params_seen)
 
-        early_coal_exp_sum::Float64 = exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]))
+        early_coal_exp_sum::Float64 = exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]; init=0.0))
         if eqn.can_coalesce_here
             # eCF contribution
             if eqn.which_coal == 1

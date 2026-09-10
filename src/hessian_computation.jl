@@ -29,7 +29,7 @@ function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs
             H[i,j] += sub
         end
     end
-    return H
+    return H / length(eqns)
 end
 
 """

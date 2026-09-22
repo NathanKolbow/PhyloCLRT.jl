@@ -5,6 +5,7 @@ function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs
     params = SNaQ.gatherparams(net)
     np = length(params)
     H = zeros(np, np)
+    rg = SNaQ.RunningGradient(np)   # left reset by the recursion, so reused across quartets
     for (q, qeqn) in enumerate(eqns)
         # eCF Hessian d²eCF/dθᵢdθⱼ (direct γ parameterisation)
         hs = zeros(np, np, 3)
@@ -14,9 +15,7 @@ function computeHessian(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs
 
         # eCF gradient deCF/dθᵢ (direct γ parameterisation)
         g = zeros(np, 3)
-        rg = ones(np, 3)
-        bv2 = falses(np)
-        eCF1, eCF2 = SNaQ.computeexpectedCFandgradientrecur!(qeqn.eqn, params, g, bv2, α, rg)
+        eCF1, eCF2 = SNaQ.computeexpectedCFandgradientrecur!(qeqn.eqn, params, g, rg, α)
         eCFs_q = max.([eCF1, eCF2, 1.0 - eCF1 - eCF2], 1e-5)
 
         # -∂²CL/∂θᵢ∂θⱼ = Σ_{q,k} oCF·(d·d/eCF² - d²/eCF)
@@ -47,22 +46,24 @@ Recursive computation of the Hessian of the composite log-likelihood over a
     α::Float64,
     running_hessian::Array{Float64})::Tuple{Float64, Float64}
 
+    # Dense membership mask of `eqn.coal_edges`; SNaQ builds it lazily and memoizes it
+    coal_mask::BitVector = SNaQ.coalmask(eqn)
 
     if eqn.division_H == -1
 
-        exp_sum = eqn.coal_edges == EMPTY_INT_VEC ? 1 : exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]; init=0.0))
+        exp_sum = exp(-SNaQ.coalbranchsum(eqn, params))
 
         # Hessian computation
         @inbounds @simd for param1_idx = 1:length(params)
             @inbounds @simd for param2_idx = 1:length(params)
-                if eqn.coal_mask[param1_idx] && eqn.coal_mask[param2_idx]
+                if coal_mask[param1_idx] && coal_mask[param2_idx]
                     # Take derivative of this w/ respect to both
                     # We are taking the derivative w.r.t. two edge lengths, so it doesn't
                     # actually matter if param1_idx == param2_idx, the deriv is the same either way
                     @inbounds @simd for k = 1:3
                         hessian_storage[param1_idx, param2_idx, k] += running_hessian[param1_idx, param2_idx, k] * ((eqn.which_coal == k) ? -2/3*exp_sum : 1/3*exp_sum)
                     end
-                elseif (eqn.coal_mask[param1_idx] && params_seen[param2_idx]) || (params_seen[param1_idx] && eqn.coal_mask[param2_idx])
+                elseif (coal_mask[param1_idx] && params_seen[param2_idx]) || (params_seen[param1_idx] && coal_mask[param2_idx])
                     # Take derivative w.r.t. a single edge length parameter
                     # doesn't matter which is which, the deriv is the same
                     @inbounds @simd for k = 1:3
@@ -92,7 +93,7 @@ Recursive computation of the Hessian of the composite log-likelihood over a
         eqn_eCF2::Float64 = 0.0
         before = copy(params_seen)
 
-        early_coal_exp_sum::Float64 = exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]; init=0.0))
+        early_coal_exp_sum::Float64 = exp(-SNaQ.coalbranchsum(eqn, params))
         if eqn.can_coalesce_here
             # eCF contribution
             if eqn.which_coal == 1
@@ -104,9 +105,9 @@ Recursive computation of the Hessian of the composite log-likelihood over a
             # Hessian computation
             @inbounds @simd for param1_idx = 1:length(params)
                 @inbounds @simd for param2_idx = 1:length(params)
-                    if eqn.coal_mask[param1_idx] && eqn.coal_mask[param2_idx]
+                    if coal_mask[param1_idx] && coal_mask[param2_idx]
                         hessian_storage[param1_idx, param2_idx, eqn.which_coal] += running_hessian[param1_idx, param2_idx, eqn.which_coal] .* (.-early_coal_exp_sum)
-                    elseif (eqn.coal_mask[param1_idx] && params_seen[param2_idx]) || (params_seen[param1_idx] && eqn.coal_mask[param2_idx])
+                    elseif (coal_mask[param1_idx] && params_seen[param2_idx]) || (params_seen[param1_idx] && coal_mask[param2_idx])
                         hessian_storage[param1_idx, param2_idx, eqn.which_coal] += running_hessian[param1_idx, param2_idx, eqn.which_coal] .* early_coal_exp_sum
                     elseif params_seen[param1_idx] && params_seen[param2_idx]
                         hessian_storage[param1_idx, param2_idx, eqn.which_coal] += running_hessian[param1_idx, param2_idx, eqn.which_coal] .* (1 - early_coal_exp_sum)
@@ -114,7 +115,7 @@ Recursive computation of the Hessian of the composite log-likelihood over a
                 end
             end
             # Have to update the params_seen after the Hessian computation now 
-            for param_idx in findall(eqn.coal_mask)
+            for param_idx in findall(coal_mask)
                 params_seen[param_idx] = true
             end
         end

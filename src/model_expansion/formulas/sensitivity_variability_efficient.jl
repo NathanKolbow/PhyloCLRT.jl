@@ -278,7 +278,7 @@ function logf(d::MyDistMarginalizedAllQuartets, t::Float64)::Float64
 	for mdm in d.mdms
 		fval += f(mdm, t)
 	end
-	return log(fval) - log(length(d.mdms))
+	return (fval <= 0.0 ? 0.0 : log(fval)) - log(length(d.mdms))
 end
 
 function ∇logf!(∇LL::Vector{Float64}, d::MyDistMarginalizedAllQuartets, t::Float64)

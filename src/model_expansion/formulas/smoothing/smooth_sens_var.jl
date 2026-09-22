@@ -323,7 +323,7 @@ function smooth_logf(d::MyDistMarginalizedAllQuartets, t::Float64, eps::Float64)
 	for mdm in d.mdms
 		fval += smooth_f(mdm, t, eps)
 	end
-	return log(fval) - log(length(d.mdms))
+	return (fval <= 0.0 ? 0.0 : log(fval)) - log(length(d.mdms))
 end
 
 function smooth_∇logf(d::MyDistMarginalizedAllQuartets, t::Float64, eps::Float64)::Vector{Float64}
@@ -414,7 +414,8 @@ end
 
 ################### FUNCTIONS FOR WHEN MARGINALIZING WITHIN QUARTETS ###################
 function smooth_logf(d::MyDistMarginalized, t::Float64, eps::Float64)::Float64
-	return log(smooth_f(d, t, eps))
+	smooth_fval = smooth_f(d, t, eps)
+	return smooth_fval <= 0.0 ? 0.0 : log(smooth_fval)
 end
 
 function smooth_∇logf(d::MyDistMarginalized, t::Float64, eps::Float64)::Vector{Float64}

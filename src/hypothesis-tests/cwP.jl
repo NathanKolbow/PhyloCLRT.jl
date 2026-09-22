@@ -45,7 +45,7 @@ function trueCLL(net::HybridNetwork, oCFs::Matrix{Float64}, ngt::Int64)
 
 	for i in axes(ecfs, 1)
 		for q = 1:3
-			oCFs[i, q] == 0 && continue
+			oCFs[i, q] <= 0 && continue
 			loss += log(ecfs[i, q]) * oCFs[i, q]
 		end
 	end

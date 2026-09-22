@@ -640,7 +640,8 @@ function loglik(net::HybridNetwork, tD::Matrix{Vector{Float64}})
 
 			for t in tD[i,j]
 				# LL += log(EPQ) + log(f(distns[i], j, t))
-				LL += log(f(distns[i], j, t))
+				fval = f(distns[i], j, t)
+				LL += fval <= 0.0 ? 0.0 : log(fval)
 			end
 		end
 	end

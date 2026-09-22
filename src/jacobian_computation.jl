@@ -18,14 +18,13 @@ end
 
 function compute_Jacobian_1gt(net::HybridNetwork, eqns::Vector{SNaQ.QuartetData}, oCFs::Matrix{Float64}, ρ::Float64=0.0)
 	params1 = SNaQ.gatherparams(net)
-	J = zeros(length(params1), length(params1));
+	# Gradient of this gene tree's whole composite log-likelihood (summed over quartets). Its outer
+	# product keeps the covariance between quartets of the same gene tree, which the variability
+	# matrix of a composite likelihood must include.
     gradientstorage = zeros(length(params1))
-    for j in axes(oCFs, 1)
-        gradientstorage .= 0.0
-        SNaQ.computelossandgradient!(Vector{QuartetData}([eqns[j]]), params1, gradientstorage, oCFs[[j],:], rhotoalpha(ρ))
-        if any(isnan.(gradientstorage)) error("NaN in gradient: quartet $j") end
-        J .+= gradientstorage * gradientstorage'
-    end
-	return J / size(oCFs, 1)
+    SNaQ.computelossandgradient!(eqns, params1, gradientstorage, oCFs, rhotoalpha(ρ))
+    if any(isnan.(gradientstorage)) error("NaN in gradient") end
+	# 1/#quartets matches the scaling of `computeHessian`
+	return (gradientstorage * gradientstorage') / size(oCFs, 1)
 end
 

@@ -548,7 +548,7 @@ function optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork},
 		end
 		for E in curr.edge
 			E.length = getchild(E).leaf ? -1 : max(E.length, 1.0)
-			E.gamma = E.hybrid ? max(0.1, min(0.9, E.gamma)) : -1
+			E.gamma = E.hybrid ? max(0.1, min(0.9, E.gamma)) : 1.0
 		end
 		try
 			LL = optimize_parameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)

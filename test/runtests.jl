@@ -5,6 +5,7 @@ using Random, LinearAlgebra, Distributions
 include("helpers.jl")
 
 @testset "PhyloCLRT" begin
+    @testset "Densities, derivatives, and CDFs" begin include("test_densities.jl") end
     @testset "Observed CFs" begin include("test_cfs.jl") end
     @testset "Hessian" begin include("test_hessian.jl") end
     @testset "Jacobian" begin include("test_jacobian.jl") end

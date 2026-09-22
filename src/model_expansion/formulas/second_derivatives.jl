@@ -448,20 +448,20 @@ end
 d2f_ab_c_d_dt2dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64 = d2f_ab_c_d_dt1dt2(ismajor, t, t1, t2)
 
 function d2fTQ_ab_cd_dt1dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64
-	# Always 0 in Wolfram
-	num = (ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2)) * df_ab_cd_dt1(ismajor, t, t1, t2) -
-		f_ab_cd(ismajor, t, t1, t2) * (ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2))
-	denom = (ismajor ? 1-2/3*exp(-t1-t2) : 1/3*exp(-t1-t2))^2
-	dnum = (
-		(ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2)) * d2f_ab_cd_dt1dt1(ismajor, t, t1, t2) +
-		(ismajor ? -2/3*exp(-t1-t2) : 1/3*exp(-t1-t2)) * df_ab_cd_dt1(ismajor, t, t1, t2)
-	) - (
-		df_ab_cd_dt1(ismajor, t, t1, t2) * (ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2)) +
-		f_ab_cd(ismajor, t, t1, t2) * (ismajor ? -2/3*exp(-t1-t2) : 1/3*exp(-t1-t2))
-	)
-	ddenom = 2*(ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2))*(ismajor ? 1-2/3*exp(-t1-t2) : 1/3*exp(-t1-t2))
+	# fTQ = num1/denom with denom = c*exp(-t1-t2) (up to the ismajor-dependent constant/offset), so
+	# d(denom)/dt1 = ddenom and d(ddenom)/dt1 = -ddenom; using g = denom*dnum1 - num1*ddenom (the
+	# numerator of dfTQ_ab_cd_dt1) this makes g' = denom*d2num1 + num1*ddenom, with the ddenom*dnum1
+	# cross-terms cancelling.
+	num1 = f_ab_cd(ismajor, t, t1, t2)
+	dnum1 = df_ab_cd_dt1(ismajor, t, t1, t2)
+	d2num1 = d2f_ab_cd_dt1dt1(ismajor, t, t1, t2)
+	denom = ismajor ? 1-2/3*exp(-t1-t2) : 1/3*exp(-t1-t2)
+	ddenom = ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2)
 
-	return (denom*dnum - num*ddenom) / denom^2
+	g = denom*dnum1 - num1*ddenom
+	gprime = denom*d2num1 + num1*ddenom
+
+	return (gprime*denom - 2*g*ddenom) / denom^3
 end
 function d2fTQ_ab_cd_dt2dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64
 	# Always 0 in Wolfram
@@ -496,38 +496,22 @@ function d2fTQ_ab_cd_dt1dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)
 
 	return (denom*dnum - num*ddenom) / denom^2
 end
-function d2fTQ_ab_cd_dt2dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64
-	# Always 0 in Wolfram
-	num = (ismajor ? 1-2/3*exp(-t1-t2) : 1/3*exp(-t1-t2)) * df_ab_cd_dt2(ismajor, t, t1, t2) -
-		f_ab_cd(ismajor, t, t1, t2) * (ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2))
-	denom = (ismajor ? 1-2/3*exp(-t1-t2) : 1/3*exp(-t1-t2))^2
-	dnum = (
-		(ismajor ? 1-2/3*exp(-t1-t2) : 1/3*exp(-t1-t2)) * d2f_ab_cd_dt2dt1(ismajor, t, t1, t2) +
-		(ismajor ? 2/3exp(-t1-t2) : -1/3exp(-t1-t2)) * df_ab_cd_dt2(ismajor, t, t1, t2)
-	) -
-	(
-		f_ab_cd(ismajor, t, t1, t2) * (ismajor ? -2/3exp(-t1-t2) : 1/3exp(-t1-t2)) +
-		df_ab_cd_dt1(ismajor, t, t1, t2) * (ismajor ? 2/3*exp(-t1-t2) : -1/3*exp(-t1-t2))
-	)
-	ddenom = 2*(ismajor ? 2/3exp(-t1-t2) : -1/3exp(-t1-t2))*(ismajor ? 1-2/3*exp(-t1-t2) : 1/3*exp(-t1-t2))
-
-	return (denom*dnum - num*ddenom) / denom^2
-end
+d2fTQ_ab_cd_dt2dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64 =
+	d2fTQ_ab_cd_dt1dt2(ismajor, t, t1, t2)
 
 function d2fTQ_ab_c_d_dt1dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64
-	num = (ismajor ? 1-2/3*exp(-t1) : 1/3*exp(-t1)) * df_ab_c_d_dt1(ismajor, t, t1, t2) -
-		f_ab_c_d(ismajor, t, t1, t2) * (ismajor ? 2/3*exp(-t1) : -1/3*exp(-t1))
-	denom = (ismajor ? 1-2/3*exp(-t1) : 1/3*exp(-t1))^2
-	dnum = (
-		(ismajor ? 1-2/3*exp(-t1) : 1/3*exp(-t1)) * d2f_ab_c_d_dt1dt1(ismajor, t, t1, t2) +
-		(ismajor ? 2/3exp(-t1) : -1/3exp(-t1)) * df_ab_c_d_dt1(ismajor, t, t1, t2)
-	) - (
-		f_ab_c_d(ismajor, t, t1, t2) * (ismajor ? -2/3exp(-t1) : 1/3exp(-t1)) +
-		df_ab_c_d_dt1(ismajor, t, t1, t2) * (ismajor ? 2/3*exp(-t1) : -1/3*exp(-t1))
-	)
-	ddenom = 2*(ismajor ? 2/3*exp(-t1) : -1/3*exp(-t1))*(ismajor ? 1-2/3*exp(-t1) : 1/3*exp(-t1))
+	# See the derivation note on d2fTQ_ab_cd_dt1dt1; denom here is c*exp(-t1), so the same
+	# ddenom' = -ddenom identity applies.
+	num1 = f_ab_c_d(ismajor, t, t1, t2)
+	dnum1 = df_ab_c_d_dt1(ismajor, t, t1, t2)
+	d2num1 = d2f_ab_c_d_dt1dt1(ismajor, t, t1, t2)
+	denom = ismajor ? 1-2/3*exp(-t1) : 1/3*exp(-t1)
+	ddenom = ismajor ? 2/3*exp(-t1) : -1/3*exp(-t1)
 
-	return (denom*dnum - num*ddenom) / denom^2
+	g = denom*dnum1 - num1*ddenom
+	gprime = denom*d2num1 + num1*ddenom
+
+	return (gprime*denom - 2*g*ddenom) / denom^3
 end
 function d2fTQ_ab_c_d_dt2dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64
 	return d2f_ab_c_d_dt2dt2(ismajor, t, t1, t2) / (ismajor ? 1-2/3*exp(-t1) : 1/3*exp(-t1))
@@ -540,11 +524,5 @@ function d2fTQ_ab_c_d_dt1dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64
 
 	return dnum / denom
 end
-function d2fTQ_ab_c_d_dt2dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64
-	num = df_ab_c_d_dt2(ismajor, t, t1, t2)
-	denom = ismajor ? 1-2/3*exp(-t1) : 1/3*exp(-t1)
-	dnum = d2f_ab_c_d_dt2dt1(ismajor, t, t1, t2)
-	ddenom = ismajor ? 2/3exp(-t1) : -1/3exp(-t1)
-
-	return (denom*dnum - num*ddenom) / denom^2
-end
+d2fTQ_ab_c_d_dt2dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64 =
+	d2fTQ_ab_c_d_dt1dt2(ismajor, t, t1, t2)

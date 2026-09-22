@@ -1,21 +1,10 @@
-# Tests for the closed-form densities, their derivatives, second derivatives, and CDFs
-# in `src/model_expansion/formulas/{densities,first_derivatives,second_derivatives,density_integrals}.jl`.
-#
-# These functions are internal (not exported), so they're accessed as `PhyloCLRT.fname`.
-# Rather than hand-deriving each formula, every derivative/second-derivative is checked
-# against a central finite difference of the function one level down (density -> first
-# derivative -> second derivative -> ... and cdf -> density), and every cdf is checked
-# against a numerical (trapezoidal) integral of its density. Sample points are drawn away
-# from the piecewise "knots" (e.g. t == t1, t == t1+t2) since the functions are only
-# piecewise-smooth and finite differences are meaningless exactly at a kink.
-
 import PhyloCLRT
 
 Random.seed!(20240601)
 
 # --- sampling helpers -------------------------------------------------------
 
-"""Draw x in [lo, hi] such that |x - a| > gap for every a in `avoid`."""
+# draw x in [lo, hi] with |x - a| > gap for every a in avoid
 function rand_gap(lo::Float64, hi::Float64, avoid::Vector{Float64}, gap::Float64)
 	for _ = 1:10_000
 		x = lo + rand() * (hi - lo)
@@ -24,10 +13,8 @@ function rand_gap(lo::Float64, hi::Float64, avoid::Vector{Float64}, gap::Float64
 	error("could not find a point respecting all gaps")
 end
 
-"""
-Sample `n` triples (t, t1, t2) away from the knots t1, t2, t1+t2, min(t1,t2), max(t1,t2)
-(and away from t1 == t2), suitable for testing any of the 3-argument (t, t1, t2) densities.
-"""
+# n triples (t, t1, t2), kept away from the knots t1, t2, t1+t2, min(t1,t2), max(t1,t2)
+# (and t1 == t2), for the 3-argument (t, t1, t2) densities
 function sample_t_t1_t2(n::Int; tmax=3.0, gap=0.05)
 	out = Tuple{Float64,Float64,Float64}[]
 	while length(out) < n
@@ -39,7 +26,7 @@ function sample_t_t1_t2(n::Int; tmax=3.0, gap=0.05)
 	return out
 end
 
-"""Sample `n` pairs (x, t) away from the knot x == t, for the 2-argument densities."""
+# n pairs (x, t), kept away from the knot x == t, for the 2-argument densities
 function sample_x_t(n::Int; tmax=3.0, gap=0.05)
 	out = Tuple{Float64,Float64}[]
 	while length(out) < n
@@ -65,7 +52,7 @@ end
 
 # --- generic checkers --------------------------------------------------------
 
-"""Check `dfun(t,t1,t2) ≈ d/dt1 basefun(t,t1,t2)` and `≈ d/dt2` over `TRIPLES`."""
+# dt1fun/dt2fun vs. finite differences of basefun wrt t1/t2, over TRIPLES
 function check_t1t2_derivs(basefun, dt1fun, dt2fun; samples=TRIPLES, rtol=1e-3, atol=1e-5)
 	for (t, t1, t2) in samples
 		@test dt1fun(t, t1, t2) ≈ fd(x -> basefun(t, x, t2), t1) rtol = rtol atol = atol
@@ -73,7 +60,7 @@ function check_t1t2_derivs(basefun, dt1fun, dt2fun; samples=TRIPLES, rtol=1e-3, 
 	end
 end
 
-"""Same as above, but for functions taking a leading `ismajor::Bool`."""
+# same as check_t1t2_derivs, for functions with a leading ismajor::Bool arg
 function check_t1t2_derivs_ismajor(basefun, dt1fun, dt2fun; samples=TRIPLES, rtol=1e-3, atol=1e-5)
 	for ismajor in (true, false), (t, t1, t2) in samples
 		@test dt1fun(ismajor, t, t1, t2) ≈ fd(x -> basefun(ismajor, t, x, t2), t1) rtol = rtol atol = atol
@@ -81,7 +68,7 @@ function check_t1t2_derivs_ismajor(basefun, dt1fun, dt2fun; samples=TRIPLES, rto
 	end
 end
 
-"""Check `dfun(x,t) ≈ d/dt basefun(x,t)` over `PAIRS` (derivative wrt the 2nd argument)."""
+# dtfun vs. finite differences of basefun wrt its 2nd arg, over PAIRS
 function check_t_deriv(basefun, dtfun; samples=PAIRS, rtol=1e-3, atol=1e-5)
 	for (x, t) in samples
 		@test dtfun(x, t) ≈ fd(y -> basefun(x, y), t) rtol = rtol atol = atol

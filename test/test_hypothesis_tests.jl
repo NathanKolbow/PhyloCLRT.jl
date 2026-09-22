@@ -38,11 +38,8 @@ end
     @test cLR1(I3, -I3, logf1, logf0) ≈ ccdf(Chisq(p), stat)
     @test cLR2(I3, -I3, logf1, logf0) ≈ ccdf(Chisq(p), stat)
 
-    # With a non-identity H these weight by eig(H·inv(G)) = eig(H²J⁻¹H) instead of
-    # eig(J H⁻¹) (their `G` is already the inverse Godambe matrix), so they do not
-    # reduce to χ²_p. Marked broken until src/hypothesis-tests.jl is fixed.
-    @test_broken cLR1(A, sens, logf1, logf0) ≈ ccdf(Chisq(p), stat)
-    @test_broken cLR2(A, sens, logf1, logf0) ≈ ccdf(Chisq(p), stat)
+    @test cLR1(A, sens, logf1, logf0) ≈ ccdf(Chisq(p), stat)
+    @test cLR2(A, sens, logf1, logf0) ≈ ccdf(Chisq(p), stat)
     Random.seed!(5)
-    @test_broken isapprox(cLR(A, sens, logf1, logf0; pvalue_nsim=200_000), ccdf(Chisq(p), stat); atol=0.005)
+    @test isapprox(cLR(A, sens, logf1, logf0; pvalue_nsim=200_000), ccdf(Chisq(p), stat); atol=0.005)
 end

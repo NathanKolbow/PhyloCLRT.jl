@@ -181,8 +181,8 @@ function dfT_ab_cd_dt1(t::Float64, t1::Float64, t2::Float64)::Float64
 		exp(-t1)*exp(-t2)*2/3 * fZ(t, t1) +
 		(1-exp(-t1))*exp(-t2)*2/3 * dfZ_dt(t, t1) +
 
-		exp(-t1)*exp(-t2)*2/3 * fZ2E1(t, t1) +
-		(1-exp(-t1))*exp(-t2)*2/3 * dfZ2E1_dt(t, t1) +
+		exp(-t1)*exp(-t2)*1/3 * fZ2E1(t, t1) +
+		(1-exp(-t1))*exp(-t2)*1/3 * dfZ2E1_dt(t, t1) +
 
 		(-exp(-t1))*(1-exp(-t2))*2/3 * fZ(t, t2) +
 		
@@ -200,11 +200,11 @@ function dfT_ab_cd_dt2(t::Float64, t1::Float64, t2::Float64)::Float64
 
 	(1-exp(-t1))*(-exp(-t2))*1/3 * fZ2E1(t, t1) +
 
-	(1-exp(-t1))*(-exp(-t2))*2/3 * fZ(t, t2) +
-	(1-exp(-t1))*exp(-t2)*2/3 * dfZ_dt(t, t2) +
+	exp(-t1)*exp(-t2)*2/3 * fZ(t, t2) +
+	exp(-t1)*(1-exp(-t2))*2/3 * dfZ_dt(t, t2) +
 
-	(1-exp(-t1))*(-exp(-t2))*1/3 * fZ2E1(t, t2) +
-	(1-exp(-t1))*exp(-t2)*1/3 * dfZ2E1_dt(t, t2) +
+	exp(-t1)*exp(-t2)*1/3 * fZ2E1(t, t2) +
+	exp(-t1)*(1-exp(-t2))*1/3 * dfZ2E1_dt(t, t2) +
 
 	(-exp(-t1-t2))*2/3 * fE3(t) +
 	
@@ -251,8 +251,8 @@ function dfT_ab_c_d_dt2(t::Float64, t1::Float64, t2::Float64)::Float64
 		exp(-t1)*3/2*(3exp(-3t2)-exp(-t2))*1/3 * fZrooted2E1(t, t2) +
 		exp(-t1)*3/2*(exp(-t2)-exp(-3t2))*1/3 * dfZrooted2E1_dt2(t, t2) +
 
-		exp(-t1)*(1-3/2*exp(-t2)+1/2*exp(-3t2)) * fT_3to1(t, t2) +
-		exp(-t1)*(3/2*exp(-t2)-3/2*exp(-3t2)) * dfT_3to1_dt2(t, t2)
+		exp(-t1)*(3/2*exp(-t2)-3/2*exp(-3t2)) * fT_3to1(t, t2) +
+		exp(-t1)*(1-3/2*exp(-t2)+1/2*exp(-3t2)) * dfT_3to1_dt2(t, t2)
 end
 
 function df_ab_cd_dt1(ismajor::Bool, t::Float64, t1::Float64, t2::Float64)::Float64

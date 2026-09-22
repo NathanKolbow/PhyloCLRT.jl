@@ -97,7 +97,7 @@ function cLRI(var1::Matrix{Float64}, sens1::Matrix{Float64}, grad1, logf1, logf0
 
 	cU = grad1;
 	G = H * inv(J) * H
-	cS = cU' * H * inv(G) * H * cU
+	cS = cU' * G * cU
 	cLR = 2 * (logf1 - logf0)
 	cLRI = (cS / (cU' * H * cU)) * cLR;
 	return (test_statistic = cLRI, pvalue = ccdf(Chisq(size(H, 1)), cLRI), adjusted_test_statistic = cLRI / size(H, 1))
@@ -114,8 +114,7 @@ function cLR(var1::Matrix{Float64}, sens1::Matrix{Float64}, logf1, logf0; pvalue
 	J = J[keep, keep]
 	H = H[keep, keep]
 
-	G = inv(H) * J * inv(H)
-	ω = real.(eigen(H * inv(G)).values)
+	ω = real.(eigen(J * inv(H)).values)
 	cLR = 2*(logf1 - logf0)
 	
 	c1 = Chisq(1);
@@ -137,8 +136,7 @@ function cLR1(var1::Matrix{Float64}, sens1::Matrix{Float64}, logf1, logf0)
 	J = J[keep, keep]
 	H = H[keep, keep]
 
-	G = inv(H) * J * inv(H)
-	ω = real.(eigen(H * inv(G)).values)
+	ω = real.(eigen(J * inv(H)).values)
 	ωbar = sum(ω) / length(ω)
 	cLR1 = 2*(logf1 - logf0) / ωbar
 	return ccdf(Chisq(length(ω)), cLR1)
@@ -155,8 +153,7 @@ function cLR2(var1::Matrix{Float64}, sens1::Matrix{Float64}, logf1, logf0)
 	J = J[keep, keep]
 	H = H[keep, keep]
 
-	G = inv(H) * J * inv(H)
-	ω = real.(eigen(H * inv(G)).values)
+	ω = real.(eigen(J * inv(H)).values)
 	κ = sum(ω.^2) / sum(ω)
 	ν = (sum(ω))^2 / sum(ω.^2)
 	cLR2 = 2*(logf1 - logf0) / κ

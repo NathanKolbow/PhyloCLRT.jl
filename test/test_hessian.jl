@@ -1,8 +1,6 @@
 # `computeHessian` returns ∂²CL/∂θ² / nquartets, where CL = Σ_q Σ_k oCF_qk log(eCF_qk).
 
-"""
-Composite log-likelihood from SNaQ's expected CFs, with the same clamping as `computeHessian`.
-"""
+# composite log-likelihood from SNaQ's expected CFs, with the same clamping as computeHessian
 function cl(eqns, params, oCFs, ρ)
     total = 0.0
     for (q, qdata) in enumerate(eqns)
@@ -13,9 +11,7 @@ function cl(eqns, params, oCFs, ρ)
     return total
 end
 
-"""
-Central finite-difference Hessian of `cl`.
-"""
+# central finite-difference Hessian of cl
 function fdhessian(eqns, params, oCFs, ρ; h=1e-4)
     np = length(params)
     H = zeros(np, np)

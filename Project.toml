@@ -22,8 +22,6 @@ SNaQ = "c2bf7a07-44d2-4d11-b5e2-76dc5aa199d6"
 SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsPlots = "f3b207a7-027a-5e70-b257-86293d7955fd"
-SymPy = "24249f21-da20-56a4-8eb1-6a02cf4ae2e6"
-Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
 
 [sources]
 SNaQ = {rev = "lazysnaq", url = "https://github.com/JuliaPhylo/SNaQ.jl"}
@@ -49,3 +47,9 @@ Zygote = "0.7.12"
 
 [extras]
 MathematicaParser = "f24d1c0c-627f-4ac5-bb9c-1e46b515dd5f"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+SymPy = "24249f21-da20-56a4-8eb1-6a02cf4ae2e6"
+Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
+
+[targets]
+test = ["Test"]

@@ -27,13 +27,29 @@ const ORIGINAL_DIR = joinpath(SMOOTHING_DIR, "archive", "julia_functions_origina
 const SPLIT_DIR = joinpath(SMOOTHING_DIR, "julia_functions")
 
 # Maximum number of AST nodes per generated function
-const MAX_NODES = 250
+const MAX_NODES = 1000
 
 # Arguments that every helper function takes
 const HELPER_ARGS = (:t, :t1, :t2, :eps)
 
 
 nodecount(ex) = ex isa Expr ? 1 + sum(nodecount, ex.args; init=0) : 1
+
+"""
+Replaces every `x ^ y` with `noinline_pow(x, y)` (defined in `smooth_sens_var.jl`), which
+calls exactly the same `^(::Float64, ::Float64)` method but is not inlined. Base's `^` is
+marked `@inline`, so otherwise each of the ~26,000 powers in these files would paste a
+full copy of the power routine into the surrounding function, which dominates compile time.
+"""
+function noinline_powers(ex)
+	ex isa Expr || return ex
+	args = map(noinline_powers, ex.args)
+	if ex.head == :call && args[1] === :^
+		(args[3] isa Integer) && error("Integer literal exponents are lowered differently and should not be replaced")
+		return Expr(:call, :noinline_pow, args[2:end]...)
+	end
+	return Expr(ex.head, args...)
+end
 
 """
 Indices of `ex.args` that are values (as opposed to conditions, function names, etc.) and
@@ -94,7 +110,7 @@ function split_file(original_path::String, split_path::String)
 	fname = fdef.args[1].args[1]::Symbol
 
 	helpers = Pair{Symbol, Any}[]
-	newbody = split_expr(fdef.args[2], fname, helpers)
+	newbody = split_expr(noinline_powers(fdef.args[2]), fname, helpers)
 
 	open(split_path, "w") do io
 		println(io, "# GENERATED FILE, DO NOT EDIT BY HAND.")

@@ -1,4 +1,11 @@
 
+# The files in `julia_functions/` are generated from `archive/julia_functions_original/`
+# by `split_julia_functions.jl`, see that file for details.
+
+# Identical to `x ^ y`, but not inlined, which greatly reduces compile time of the
+# functions in `julia_functions/` (they contain ~26,000 powers)
+@noinline noinline_pow(x::Float64, y::Float64) = x ^ y
+
 for f in readdir(joinpath(@__DIR__, "julia_functions/"); join=true)
 	include(f)
 end

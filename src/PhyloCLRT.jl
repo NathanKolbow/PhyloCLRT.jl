@@ -61,4 +61,6 @@ module PhyloCLRT
 		optimize_parameters∇!, optimize_root_placement,
 		mdm_optimize_parameters∇!, mdm_optimize_root_placement
 
+	include("precompile.jl")
+
 end # module

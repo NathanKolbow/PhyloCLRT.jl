@@ -11,4 +11,5 @@ include("helpers.jl")
     @testset "Jacobian" begin include("test_jacobian.jl") end
     @testset "Displayed trees" begin include("test_displayedtrees.jl") end
     @testset "Hypothesis tests" begin include("test_hypothesis_tests.jl") end
+    @testset "Smoothed densities (generated code)" begin include("test_smoothing_split.jl") end
 end

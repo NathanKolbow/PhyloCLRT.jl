@@ -4,42 +4,302 @@
 
 function smooth_df_ab_c_d_dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float64, eps::Float64)
     return if ismajor
-            smooth_df_ab_c_d_dt2_part55(t, t1, t2, eps)
+            let c1 = noinline_pow(exp(1), t2)
+                begin
+                    smooth_df_ab_c_d_dt2_part4(t, t1, t2, eps) + ((1.0 - noinline_pow(exp(1), -t1)) * (-(if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && t <= eps + t1) && eps + t2 < t
+                                            (-1.0 + c1) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                                        else
+                                            if ((t1 > 0.0 && t2 > 0.0) && t1 == t2) && (eps + t1) + t2 < t
+                                                let c2 = noinline_pow(exp(1), t1)
+                                                    begin
+                                                        ((-1.0 + c1) * (c2 + c1)) / ((2.0c1) * (-1.0 + c2))
+                                                    end
+                                                end
+                                            else
+                                                if (((eps + t1) + t2 >= t && t1 <= 0.0) && t1 + t2 > 0.0) && t > eps
+                                                    ((noinline_pow(exp(1), -t + t2) * (-(noinline_pow(exp(1), eps)) + noinline_pow(exp(1), t))) * (1.0 + noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + c1))
+                                                else
+                                                    if (((t1 > 0.0 && t2 <= 0.0) && t > eps) && t <= (eps + t1) + t2) && t1 + t2 > 0.0
+                                                        ((-1.0 + noinline_pow(exp(1), -eps + t)) * (1.0 + c1)) / ((2.0c1) * (-1.0 + noinline_pow(exp(1), t1)))
+                                                    else
+                                                        if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && eps + t1 < t) && t <= eps + t2
+                                                            (noinline_pow(exp(1), -t + t2) * ((-(noinline_pow(exp(1), eps)) + 2.0 * noinline_pow(exp(1), t)) - noinline_pow(exp(1), eps + t1))) / (2.0 * (-1.0 + c1))
+                                                        else
+                                                            if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && t <= eps + t1) && eps + t2 < t
+                                                                -(((-2.0 + noinline_pow(exp(1), -eps + t)) + noinline_pow(exp(1), (-eps + t) - t2)) / (2.0 - 2.0 * noinline_pow(exp(1), t1)))
+                                                            else
+                                                                if ((((t1 == t2 && eps + t1 < t) && eps + t2 < t) && (eps + t1) + t2 >= t) && t1 > 0.0) && t2 > 0.0
+                                                                    let c3 = noinline_pow(exp(1), t1)
+                                                                        begin
+                                                                            ((noinline_pow(-1.0 + c1, 2.0) + (2.0c3) * cosh(t2)) - (2.0c3) * cosh(((eps - t) + t1) + t2)) / ((2.0 * (-1.0 + c3)) * (-1.0 + c1))
+                                                                        end
+                                                                    end
+                                                                else
+                                                                    if (((t1 > 0.0 && t2 > 0.0) && t > eps) && t <= eps + t1) && t <= eps + t2
+                                                                        (c1 * (-1.0 + cosh(eps - t))) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + c1))
+                                                                    else
+                                                                        if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && eps + t1 < t) && t <= eps + t2
+                                                                            let c4 = noinline_pow(exp(1), t1)
+                                                                                begin
+                                                                                    ((c1 * (-1.0 + cosh(eps - t)) + c4 * cosh(t2)) - c4 * cosh(((eps - t) + t1) + t2)) / ((-1.0 + c4) * (-1.0 + c1))
+                                                                                end
+                                                                            end
+                                                                        else
+                                                                            if ((t1 != t2 && (eps + t1) + t2 < t) && t1 > 0.0) && t2 > 0.0
+                                                                                1.0
+                                                                            else
+                                                                                if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && eps + t2 < t) && t <= eps + t1
+                                                                                    let c5 = noinline_pow(exp(1), -t2), c6 = noinline_pow(exp(1), 2.0t1 + t2)
+                                                                                        begin
+                                                                                            (((((2.0 - 2.0c1) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((-c5 + 2.0c1) - c6) * cosh(eps - t)) + (c5 - c6) * sinh(eps - t)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + c1))
+                                                                                        end
+                                                                                    end
+                                                                                else
+                                                                                    if (((t1 > 0.0 && (eps + t1) + t2 >= t) && eps + t1 < t) && eps + t2 < t) && (t1 < t2 && ((t2 > 0.0 || t1 + t2 <= 0.0) || t <= eps) || t1 > t2 && t2 > 0.0)
+                                                                                        let c7 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                            begin
+                                                                                                (((2.0c1) * ((1.0 - c1) + noinline_pow(exp(1), t1 + t2)) - (1.0 + c7) * cosh(eps - t)) - (-1.0 + c7) * sinh(eps - t)) / (((2.0c1) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + c1))
+                                                                                            end
+                                                                                        end
+                                                                                    else
+                                                                                        if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && eps + t1 < t) && t <= eps + t2
+                                                                                            let c8 = noinline_pow(exp(1), 2.0t2), c9 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                                begin
+                                                                                                    ((-(c1 * (((-1.0 + 2.0c1) + c8) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0c8) + c9) * cosh(eps - t)) - (-1.0 + c9) * sinh(eps - t)) / (((2.0c1) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + c1))
+                                                                                                end
+                                                                                            end
+                                                                                        else
+                                                                                            if ((t1 > 0.0 && t2 <= 0.0) && (eps + t1) + t2 < t) && t1 + t2 > 0.0
+                                                                                                (cosh(t2 / 2.0) * csch(t1 / 2.0)) * sinh((t1 + t2) / 2.0)
+                                                                                            else
+                                                                                                if ((eps + t1) + t2 < t && t1 <= 0.0) && t1 + t2 > 0.0
+                                                                                                    (cosh(t1 / 2.0) * csch(t2 / 2.0)) * sinh((t1 + t2) / 2.0)
+                                                                                                else
+                                                                                                    0.0
+                                                                                                end
+                                                                                            end
+                                                                                        end
+                                                                                    end
+                                                                                end
+                                                                            end
+                                                                        end
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end) + if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && eps + t <= t1) && t2 < eps + t
+                                        (-1.0 + c1) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                                    else
+                                        if ((t1 > 0.0 && t2 > 0.0) && t1 == t2) && t1 + t2 < eps + t
+                                            let c10 = noinline_pow(exp(1), t1)
+                                                begin
+                                                    ((-1.0 + c1) * (c10 + c1)) / ((2.0c1) * (-1.0 + c10))
+                                                end
+                                            end
+                                        else
+                                            if ((t1 + t2 >= eps + t && t1 <= 0.0) && t1 + t2 > 0.0) && eps + t > 0.0
+                                                ((noinline_pow(exp(1), (-eps - t) + t2) * (-1.0 + noinline_pow(exp(1), eps + t))) * (1.0 + noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + c1))
+                                            else
+                                                if (((t1 > 0.0 && t2 <= 0.0) && eps + t > 0.0) && eps + t <= t1 + t2) && t1 + t2 > 0.0
+                                                    ((-1.0 + noinline_pow(exp(1), eps + t)) * (1.0 + c1)) / ((2.0c1) * (-1.0 + noinline_pow(exp(1), t1)))
+                                                else
+                                                    if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && t1 < eps + t) && eps + t <= t2
+                                                        (noinline_pow(exp(1), (-eps - t) + t2) * ((-1.0 + 2.0 * noinline_pow(exp(1), eps + t)) - noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + c1))
+                                                    else
+                                                        if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && eps + t <= t1) && t2 < eps + t
+                                                            -(((-2.0 + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (eps + t) - t2)) / (2.0 - 2.0 * noinline_pow(exp(1), t1)))
+                                                        else
+                                                            if ((((t1 == t2 && t1 < eps + t) && t2 < eps + t) && t1 + t2 >= eps + t) && t1 > 0.0) && t2 > 0.0
+                                                                let c11 = noinline_pow(exp(1), t1)
+                                                                    begin
+                                                                        ((noinline_pow(-1.0 + c1, 2.0) - (2.0c11) * cosh(((eps + t) - t1) - t2)) + (2.0c11) * cosh(t2)) / ((2.0 * (-1.0 + c11)) * (-1.0 + c1))
+                                                                    end
+                                                                end
+                                                            else
+                                                                if (((t1 > 0.0 && t2 > 0.0) && eps + t > 0.0) && eps + t <= t1) && eps + t <= t2
+                                                                    (c1 * (-1.0 + cosh(eps + t))) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + c1))
+                                                                else
+                                                                    if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && t1 < eps + t) && eps + t <= t2
+                                                                        let c12 = noinline_pow(exp(1), t1)
+                                                                            begin
+                                                                                ((c1 * (-1.0 + cosh(eps + t)) - c12 * cosh(((eps + t) - t1) - t2)) + c12 * cosh(t2)) / ((-1.0 + c12) * (-1.0 + c1))
+                                                                            end
+                                                                        end
+                                                                    else
+                                                                        if ((t1 != t2 && t1 + t2 < eps + t) && t1 > 0.0) && t2 > 0.0
+                                                                            1.0
+                                                                        else
+                                                                            if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && t2 < eps + t) && eps + t <= t1
+                                                                                (((((2.0 - 2.0c1) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((-(noinline_pow(exp(1), -t2)) + 2.0c1) - noinline_pow(exp(1), 2.0t1 + t2)) * cosh(eps + t)) + ((-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / c1) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + c1))
+                                                                            else
+                                                                                if (((t1 > 0.0 && t1 + t2 >= eps + t) && t1 < eps + t) && t2 < eps + t) && (t1 < t2 && ((t2 > 0.0 || t1 + t2 <= 0.0) || eps + t <= 0.0) || t1 > t2 && t2 > 0.0)
+                                                                                    let c13 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                        begin
+                                                                                            (((2.0c1) * ((1.0 - c1) + noinline_pow(exp(1), t1 + t2)) - (1.0 + c13) * cosh(eps + t)) + (-1.0 + c13) * sinh(eps + t)) / (((2.0c1) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + c1))
+                                                                                        end
+                                                                                    end
+                                                                                else
+                                                                                    if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && t1 < eps + t) && eps + t <= t2
+                                                                                        let c14 = noinline_pow(exp(1), 2.0t2), c15 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                            begin
+                                                                                                ((-(c1 * (((-1.0 + 2.0c1) + c14) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0c14) + c15) * cosh(eps + t)) + (-1.0 + c15) * sinh(eps + t)) / (((2.0c1) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + c1))
+                                                                                            end
+                                                                                        end
+                                                                                    else
+                                                                                        if ((t1 > 0.0 && t2 <= 0.0) && t1 + t2 < eps + t) && t1 + t2 > 0.0
+                                                                                            (cosh(t2 / 2.0) * csch(t1 / 2.0)) * sinh((t1 + t2) / 2.0)
+                                                                                        else
+                                                                                            if (t1 + t2 < eps + t && t1 <= 0.0) && t1 + t2 > 0.0
+                                                                                                (cosh(t1 / 2.0) * csch(t2 / 2.0)) * sinh((t1 + t2) / 2.0)
+                                                                                            else
+                                                                                                0.0
+                                                                                            end
+                                                                                        end
+                                                                                    end
+                                                                                end
+                                                                            end
+                                                                        end
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end)) / ((2.0c1) * eps)
+                end
+            end
         else
             if !ismajor
-                ((-1.0 / 20.0) * (noinline_pow(exp(1), -t1 - 3.0t2) * (((((40.0 * eps) / noinline_pow(exp(1), 3.0t) + ((4.0 * (-1.0 + noinline_pow(exp(1), (5.0t) / 2.0))) * eps) / noinline_pow(exp(1), 3.0t)) + ((5.0 * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) * (1.0 + 2.0 * noinline_pow(exp(1), t2))) * (if t2 > 0.0 && t2 < eps + t
-                                                        1.0
-                                                    else
-                                                        if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
-                                                            (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                                                        else
-                                                            0.0
-                                                        end
-                                                    end - if t2 > 0.0 && eps + t2 < t
-                                                        1.0
-                                                    else
-                                                        if (t2 > 0.0 && t > eps) && eps + t2 >= t
-                                                            (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                                                        else
-                                                            0.0
-                                                        end
-                                                    end)) - smooth_df_ab_c_d_dt2_part42(t, t1, t2, eps)) - smooth_df_ab_c_d_dt2_part44(t, t1, t2, eps)))) / eps + (noinline_pow(exp(1), -t1 - 3.0t2) * (((((smooth_df_ab_c_d_dt2_part45(t, t1, t2, eps) + (((10.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t2))) * (1.0 + 2.0 * noinline_pow(exp(1), t2))) * (if t2 > 0.0 && t2 < eps + t
-                                                            1.0
-                                                        else
-                                                            if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
-                                                                (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
+                let c16 = noinline_pow(exp(1), t2), c17 = noinline_pow(exp(1), 2.0t2), c18 = noinline_pow(exp(1), 3.0t), c19 = noinline_pow(exp(1), (5.0t) / 2.0)
+                    begin
+                        ((-1.0 / 20.0) * (noinline_pow(exp(1), -t1 - 3.0t2) * (((((40.0 * eps) / c18 + ((4.0 * (-1.0 + c19)) * eps) / c18) + ((5.0 * noinline_pow(-1.0 + c16, 2.0)) * (1.0 + 2.0c16)) * (if t2 > 0.0 && t2 < eps + t
+                                                                1.0
                                                             else
-                                                                0.0
-                                                            end
-                                                        end - if t2 > 0.0 && eps + t2 < t
-                                                            1.0
-                                                        else
-                                                            if (t2 > 0.0 && t > eps) && eps + t2 >= t
-                                                                (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
+                                                                if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
+                                                                    (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c16, 2.0) * (1.0 + 2.0c16))
+                                                                else
+                                                                    0.0
+                                                                end
+                                                            end - if t2 > 0.0 && eps + t2 < t
+                                                                1.0
                                                             else
-                                                                0.0
+                                                                if (t2 > 0.0 && t > eps) && eps + t2 >= t
+                                                                    (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c16, 2.0) * (1.0 + 2.0c16))
+                                                                else
+                                                                    0.0
+                                                                end
+                                                            end)) - (10.0 * (-1.0 + c17)) * (if t2 < 0.0 && t <= eps + t2
+                                                            let c20 = noinline_pow(exp(1), 3.0t2)
+                                                                begin
+                                                                    (((noinline_pow(-1.0 + c16, 2.0) * ((1.0 + c16) + c17)) * ((((1.0 + c16) + c17) + c20) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0c20)
+                                                                end
                                                             end
-                                                        end)) - smooth_df_ab_c_d_dt2_part46(t, t1, t2, eps)) - smooth_df_ab_c_d_dt2_part48(t, t1, t2, eps)) - smooth_df_ab_c_d_dt2_part50(t, t1, t2, eps)) - smooth_df_ab_c_d_dt2_part54(t, t1, t2, eps))) / (60.0 * eps)
+                                                        else
+                                                            if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
+                                                                (((-(noinline_pow(exp(1), 3.0 * eps)) + c18) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0c18)
+                                                            else
+                                                                if t2 > 0.0 && eps + t2 < t
+                                                                    ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0
+                                                                else
+                                                                    if (eps + t2 >= t && t2 > 0.0) && t > eps
+                                                                        (-1.0 / 5.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
+                                                                    else
+                                                                        0.0
+                                                                    end
+                                                                end
+                                                            end
+                                                        end - if t2 < 0.0 && eps + t <= t2
+                                                            let c21 = noinline_pow(exp(1), 3.0t2)
+                                                                begin
+                                                                    (((noinline_pow(-1.0 + c16, 2.0) * ((1.0 + c16) + c17)) * ((((1.0 + c16) + c17) + c21) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0c21)
+                                                                end
+                                                            end
+                                                        else
+                                                            if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
+                                                                let c22 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                                    begin
+                                                                        (((-1.0 + c22) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0c22)
+                                                                    end
+                                                                end
+                                                            else
+                                                                if t2 > 0.0 && t2 < eps + t
+                                                                    let c23 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                                        begin
+                                                                            ((((2.0 - 5.0c23) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0c23)
+                                                                        end
+                                                                    end
+                                                                else
+                                                                    if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
+                                                                        let c24 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                                            begin
+                                                                                ((-1.0 + coth(t2)) * ((1.0 - c24) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (5.0c24)
+                                                                            end
+                                                                        end
+                                                                    else
+                                                                        0.0
+                                                                    end
+                                                                end
+                                                            end
+                                                        end)) - (5.0 * (-1.0 + c17)) * (if t2 < 0.0 && t <= eps + t2
+                                                        let c25 = noinline_pow(exp(1), 3.0t2), c26 = noinline_pow(exp(1), 5.0t2), c27 = noinline_pow(exp(1), 8.0t2), c28 = noinline_pow(exp(1), (11.0t2) / 2.0), c29 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                                            begin
+                                                                ((((((1.0 - 12.0c29) + 11.0c25) + 11.0c26) - 12.0c28) + c27) + (((((-1.0 + 12.0c29) - 11.0c25) - 11.0c26) + 12.0c28) - c27) * coth(t2)) / (25.0c25)
+                                                            end
+                                                        end
+                                                    else
+                                                        if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
+                                                            ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0c19) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / (25.0c18)
+                                                        else
+                                                            if t2 > 0.0 && eps + t2 < t
+                                                                ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * (-1.0 + coth(t2))) / 25.0
+                                                            else
+                                                                if (eps + t2 >= t && t2 > 0.0) && t > eps
+                                                                    (-1.0 / 25.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
+                                                                else
+                                                                    0.0
+                                                                end
+                                                            end
+                                                        end
+                                                    end - if t2 < 0.0 && eps + t <= t2
+                                                        let c30 = noinline_pow(exp(1), 3.0t2), c31 = noinline_pow(exp(1), 5.0t2), c32 = noinline_pow(exp(1), 8.0t2), c33 = noinline_pow(exp(1), (11.0t2) / 2.0), c34 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                                            begin
+                                                                ((((((1.0 - 12.0c34) + 11.0c30) + 11.0c31) - 12.0c33) + c32) + (((((-1.0 + 12.0c34) - 11.0c30) - 11.0c31) + 12.0c33) - c32) * coth(t2)) / (25.0c30)
+                                                            end
+                                                        end
+                                                    else
+                                                        if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
+                                                            let c35 = noinline_pow(exp(1), (5.0t2) / 2.0), c36 = noinline_pow(exp(1), (eps + t) / 2.0)
+                                                                begin
+                                                                    ((-1.0 / 25.0) * ((((-1.0 + c36) * (-1.0 + c35)) * (((((((((((1.0 + c36) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + c35) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2)))) / noinline_pow(exp(1), 3.0 * (eps + t))
+                                                                end
+                                                            end
+                                                        else
+                                                            if t2 > 0.0 && t2 < eps + t
+                                                                let c37 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                                    begin
+                                                                        ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0c37) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * (-1.0 + coth(t2))) / (25.0c37)
+                                                                    end
+                                                                end
+                                                            else
+                                                                if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
+                                                                    let c38 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                                        begin
+                                                                            ((-1.0 + coth(t2)) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0c38) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (25.0c38)
+                                                                        end
+                                                                    end
+                                                                else
+                                                                    0.0
+                                                                end
+                                                            end
+                                                        end
+                                                    end)))) / eps + smooth_df_ab_c_d_dt2_part5(t, t1, t2, eps)
+                    end
+                end
             else
                 0.0
             end
@@ -47,1173 +307,1223 @@ function smooth_df_ab_c_d_dt2(ismajor::Bool, t::Float64, t1::Float64, t2::Float6
 end
 
 function smooth_df_ab_c_d_dt2_part1(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((-2.0 * noinline_pow(exp(1), (-3.0t - t1) - 3.0t2) - (noinline_pow(exp(1), (-3.0t - t1) - 3.0t2) * (-1.0 + noinline_pow(exp(1), (5.0t) / 2.0))) / 5.0) + (((1.0 + 1.0 / (2.0 * noinline_pow(exp(1), 3.0t2))) - 3.0 / (2.0 * noinline_pow(exp(1), t2))) * (if t2 > 0.0 && (eps + t) - t2 > 0.0
-                                0.0
-                            else
-                                if (t2 > 0.0 && eps + t > 0.0) && (eps + t) - t2 <= 0.0
-                                    ((6.0 * noinline_pow(exp(1), 3.0t2) - 6.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * noinline_pow(1.0 + 2.0 * noinline_pow(exp(1), t2), 2.0))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 3.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                                else
-                                    0.0
-                                end
-                            end - if t2 > 0.0 && (eps - t) + t2 < 0.0
-                                0.0
-                            else
-                                if (t2 > 0.0 && eps - t < 0.0) && (eps - t) + t2 >= 0.0
-                                    ((6.0 * noinline_pow(exp(1), 3.0t2) - 6.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * noinline_pow(1.0 + 2.0 * noinline_pow(exp(1), t2), 2.0))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 3.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                                else
-                                    0.0
-                                end
-                            end)) / ((6.0 * noinline_pow(exp(1), t1)) * eps)) + ((-3.0 / (2.0 * noinline_pow(exp(1), 3.0t2)) + 3.0 / (2.0 * noinline_pow(exp(1), t2))) * (if t2 > 0.0 && t2 < eps + t
-                            1.0
-                        else
-                            if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
-                                (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                            else
-                                0.0
-                            end
-                        end - if t2 > 0.0 && eps + t2 < t
-                            1.0
-                        else
-                            if (t2 > 0.0 && t > eps) && eps + t2 >= t
-                                (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                            else
-                                0.0
-                            end
-                        end)) / ((6.0 * noinline_pow(exp(1), t1)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part2(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return -(if t2 < 0.0 && t <= eps + t2
-                ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-            else
-                if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
-                    ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t))
-                else
-                    if t2 > 0.0 && eps + t2 < t
-                        ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * (-1.0 + coth(t2))) / 25.0
-                    else
-                        if (eps + t2 >= t && t2 > 0.0) && t > eps
-                            (-1.0 / 25.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
-                        else
-                            0.0
-                        end
-                    end
-                end
-            end)
-end
-
-function smooth_df_ab_c_d_dt2_part3(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return smooth_df_ab_c_d_dt2_part1(t, t1, t2, eps) + ((3.0 / noinline_pow(exp(1), 3.0t2) - noinline_pow(exp(1), -t2)) * (-(if t2 < 0.0 && t <= eps + t2
-                                (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                            else
-                                if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
-                                    (((-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t)) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t))
-                                else
-                                    if t2 > 0.0 && eps + t2 < t
-                                        ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0
-                                    else
-                                        if (eps + t2 >= t && t2 > 0.0) && t > eps
-                                            (-1.0 / 5.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
+    return let c1 = noinline_pow(exp(1), t1), c2 = noinline_pow(exp(1), t2), c3 = noinline_pow(exp(1), -t2), c4 = noinline_pow(exp(1), -3.0t2), c5 = noinline_pow(exp(1), 3.0t2), c6 = noinline_pow(exp(1), (5.0t) / 2.0), c7 = noinline_pow(exp(1), (-3.0t - t1) - 3.0t2)
+            ((((((-2.0c7 - (c7 * (-1.0 + c6)) / 5.0) + (((1.0 + 1.0 / (2.0c5)) - 3.0 / (2.0c2)) * (if t2 > 0.0 && (eps + t) - t2 > 0.0
+                                                    0.0
+                                                else
+                                                    if (t2 > 0.0 && eps + t > 0.0) && (eps + t) - t2 <= 0.0
+                                                        let c8 = noinline_pow(exp(1), 2.0 * (eps + t)), c9 = noinline_pow(exp(1), (-eps - t) + 3.0t2)
+                                                            begin
+                                                                ((6.0c5 - 6.0c9) / (noinline_pow(-1.0 + c2, 2.0) * (1.0 + 2.0c2)) - ((2.0c2) * (((1.0 - c8) + 2.0c5) - 2.0c9)) / (noinline_pow(-1.0 + c2, 2.0) * noinline_pow(1.0 + 2.0c2, 2.0))) - ((2.0c2) * (((1.0 - c8) + 2.0c5) - 2.0c9)) / (noinline_pow(-1.0 + c2, 3.0) * (1.0 + 2.0c2))
+                                                            end
+                                                        end
+                                                    else
+                                                        0.0
+                                                    end
+                                                end - if t2 > 0.0 && (eps - t) + t2 < 0.0
+                                                    0.0
+                                                else
+                                                    if (t2 > 0.0 && eps - t < 0.0) && (eps - t) + t2 >= 0.0
+                                                        let c10 = noinline_pow(exp(1), (eps - t) + 3.0t2), c11 = noinline_pow(exp(1), -2.0 * eps + 2.0t)
+                                                            begin
+                                                                ((6.0c5 - 6.0c10) / (noinline_pow(-1.0 + c2, 2.0) * (1.0 + 2.0c2)) - ((2.0c2) * (((1.0 - c11) + 2.0c5) - 2.0c10)) / (noinline_pow(-1.0 + c2, 2.0) * noinline_pow(1.0 + 2.0c2, 2.0))) - ((2.0c2) * (((1.0 - c11) + 2.0c5) - 2.0c10)) / (noinline_pow(-1.0 + c2, 3.0) * (1.0 + 2.0c2))
+                                                            end
+                                                        end
+                                                    else
+                                                        0.0
+                                                    end
+                                                end)) / ((6.0c1) * eps)) + ((-3.0 / (2.0c5) + 3.0 / (2.0c2)) * (if t2 > 0.0 && t2 < eps + t
+                                                1.0
+                                            else
+                                                if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
+                                                    (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0c5) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c2, 2.0) * (1.0 + 2.0c2))
+                                                else
+                                                    0.0
+                                                end
+                                            end - if t2 > 0.0 && eps + t2 < t
+                                                1.0
+                                            else
+                                                if (t2 > 0.0 && t > eps) && eps + t2 >= t
+                                                    (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0c5) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c2, 2.0) * (1.0 + 2.0c2))
+                                                else
+                                                    0.0
+                                                end
+                                            end)) / ((6.0c1) * eps)) + ((3.0 / c5 - c3) * (-(if t2 < 0.0 && t <= eps + t2
+                                                let c12 = noinline_pow(exp(1), 2.0t2)
+                                                    begin
+                                                        (((noinline_pow(-1.0 + c2, 2.0) * ((1.0 + c2) + c12)) * ((((1.0 + c2) + c12) + c5) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0c5)
+                                                    end
+                                                end
+                                            else
+                                                if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
+                                                    let c13 = noinline_pow(exp(1), 3.0t)
+                                                        begin
+                                                            (((-(noinline_pow(exp(1), 3.0 * eps)) + c13) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0c13)
+                                                        end
+                                                    end
+                                                else
+                                                    if t2 > 0.0 && eps + t2 < t
+                                                        ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0
+                                                    else
+                                                        if (eps + t2 >= t && t2 > 0.0) && t > eps
+                                                            (-1.0 / 5.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
+                                                        else
+                                                            0.0
+                                                        end
+                                                    end
+                                                end
+                                            end) + if t2 < 0.0 && eps + t <= t2
+                                            let c14 = noinline_pow(exp(1), 2.0t2)
+                                                begin
+                                                    (((noinline_pow(-1.0 + c2, 2.0) * ((1.0 + c2) + c14)) * ((((1.0 + c2) + c14) + c5) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0c5)
+                                                end
+                                            end
                                         else
-                                            0.0
+                                            if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
+                                                let c15 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                    begin
+                                                        (((-1.0 + c15) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0c15)
+                                                    end
+                                                end
+                                            else
+                                                if t2 > 0.0 && t2 < eps + t
+                                                    let c16 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                        begin
+                                                            ((((2.0 - 5.0c16) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0c16)
+                                                        end
+                                                    end
+                                                else
+                                                    if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
+                                                        let c17 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                            begin
+                                                                ((-1.0 + coth(t2)) * ((1.0 - c17) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (5.0c17)
+                                                            end
+                                                        end
+                                                    else
+                                                        0.0
+                                                    end
+                                                end
+                                            end
+                                        end)) / ((6.0c1) * eps)) + ((3.0 / c5 - c3) * (-(if t2 < 0.0 && t <= eps + t2
+                                            let c18 = noinline_pow(exp(1), 5.0t2), c19 = noinline_pow(exp(1), 8.0t2), c20 = noinline_pow(exp(1), (11.0t2) / 2.0), c21 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                                begin
+                                                    ((((((1.0 - 12.0c21) + 11.0c5) + 11.0c18) - 12.0c20) + c19) + (((((-1.0 + 12.0c21) - 11.0c5) - 11.0c18) + 12.0c20) - c19) * coth(t2)) / (25.0c5)
+                                                end
+                                            end
+                                        else
+                                            if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
+                                                ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0c6) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t))
+                                            else
+                                                if t2 > 0.0 && eps + t2 < t
+                                                    ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * (-1.0 + coth(t2))) / 25.0
+                                                else
+                                                    if (eps + t2 >= t && t2 > 0.0) && t > eps
+                                                        (-1.0 / 25.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
+                                                    else
+                                                        0.0
+                                                    end
+                                                end
+                                            end
+                                        end) + if t2 < 0.0 && eps + t <= t2
+                                        let c22 = noinline_pow(exp(1), 5.0t2), c23 = noinline_pow(exp(1), 8.0t2), c24 = noinline_pow(exp(1), (11.0t2) / 2.0), c25 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                            begin
+                                                ((((((1.0 - 12.0c25) + 11.0c5) + 11.0c22) - 12.0c24) + c23) + (((((-1.0 + 12.0c25) - 11.0c5) - 11.0c22) + 12.0c24) - c23) * coth(t2)) / (25.0c5)
+                                            end
+                                        end
+                                    else
+                                        if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
+                                            let c26 = noinline_pow(exp(1), (5.0t2) / 2.0), c27 = noinline_pow(exp(1), (eps + t) / 2.0)
+                                                begin
+                                                    ((-1.0 / 25.0) * ((((-1.0 + c27) * (-1.0 + c26)) * (((((((((((1.0 + c27) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + c26) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2)))) / noinline_pow(exp(1), 3.0 * (eps + t))
+                                                end
+                                            end
+                                        else
+                                            if t2 > 0.0 && t2 < eps + t
+                                                let c28 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                    begin
+                                                        ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0c28) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * (-1.0 + coth(t2))) / (25.0c28)
+                                                    end
+                                                end
+                                            else
+                                                if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
+                                                    let c29 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                        begin
+                                                            ((-1.0 + coth(t2)) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0c29) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (25.0c29)
+                                                        end
+                                                    end
+                                                else
+                                                    0.0
+                                                end
+                                            end
+                                        end
+                                    end)) / ((12.0c1) * eps)) + ((-c4 + c3) * (-(if t2 < 0.0 && (eps - t) + t2 >= 0.0
+                                        let c30 = coth(t2), c31 = noinline_pow(exp(1), 2.0t2), c32 = noinline_pow(exp(1), 4.0t2)
+                                            begin
+                                                (((((((2.0 * (-1.0 + c2)) * ((1.0 + c2) + c31)) * ((((1.0 + c2) + c31) + c5) + c32)) * (-1.0 + c30)) / (5.0c31) - ((((3.0 * noinline_pow(-1.0 + c2, 2.0)) * ((1.0 + c2) + c31)) * ((((1.0 + c2) + c31) + c5) + c32)) * (-1.0 + c30)) / (5.0c5)) + (((noinline_pow(-1.0 + c2, 2.0) * (c2 + 2.0c31)) * ((((1.0 + c2) + c31) + c5) + c32)) * (-1.0 + c30)) / (5.0c5)) + (((noinline_pow(-1.0 + c2, 2.0) * ((1.0 + c2) + c31)) * (((c2 + 2.0c31) + 3.0c5) + 4.0c32)) * (-1.0 + c30)) / (5.0c5)) - (((noinline_pow(-1.0 + c2, 2.0) * ((1.0 + c2) + c31)) * ((((1.0 + c2) + c31) + c5) + c32)) * noinline_pow(csch(t2), 2.0)) / (5.0c5)
+                                            end
+                                        end
+                                    else
+                                        if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
+                                            let c33 = noinline_pow(exp(1), 3.0 * eps), c34 = noinline_pow(exp(1), 3.0t)
+                                                begin
+                                                    (noinline_pow(exp(1), -3.0t + 5.0t2) * (-c33 + c34)) * (-1.0 + coth(t2)) - (((-c33 + c34) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0c34)
+                                                end
+                                            end
+                                        else
+                                            if t2 > 0.0 && (eps - t) + t2 < 0.0
+                                                let c35 = noinline_pow(exp(1), 5.0t2), c36 = noinline_pow(exp(1), 3.0 * eps - 3.0t), c37 = noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)
+                                                    begin
+                                                        ((c36 * (-10.0c35 + 10.0c37)) * (-1.0 + coth(t2))) / 10.0 - ((c36 * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0c35) + 5.0c37)) * noinline_pow(csch(t2), 2.0)) / 10.0
+                                                    end
+                                                end
+                                            else
+                                                if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
+                                                    ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 5.0
+                                                else
+                                                    0.0
+                                                end
+                                            end
+                                        end
+                                    end) + if t2 < 0.0 && (eps + t) - t2 <= 0.0
+                                    let c38 = coth(t2), c39 = noinline_pow(exp(1), 2.0t2), c40 = noinline_pow(exp(1), 4.0t2)
+                                        begin
+                                            (((((((2.0 * (-1.0 + c2)) * ((1.0 + c2) + c39)) * ((((1.0 + c2) + c39) + c5) + c40)) * (-1.0 + c38)) / (5.0c39) - ((((3.0 * noinline_pow(-1.0 + c2, 2.0)) * ((1.0 + c2) + c39)) * ((((1.0 + c2) + c39) + c5) + c40)) * (-1.0 + c38)) / (5.0c5)) + (((noinline_pow(-1.0 + c2, 2.0) * (c2 + 2.0c39)) * ((((1.0 + c2) + c39) + c5) + c40)) * (-1.0 + c38)) / (5.0c5)) + (((noinline_pow(-1.0 + c2, 2.0) * ((1.0 + c2) + c39)) * (((c2 + 2.0c39) + 3.0c5) + 4.0c40)) * (-1.0 + c38)) / (5.0c5)) - (((noinline_pow(-1.0 + c2, 2.0) * ((1.0 + c2) + c39)) * ((((1.0 + c2) + c39) + c5) + c40)) * noinline_pow(csch(t2), 2.0)) / (5.0c5)
                                         end
                                     end
-                                end
-                            end) + if t2 < 0.0 && eps + t <= t2
-                            (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                        else
-                            if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
-                                (((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                            else
-                                if t2 > 0.0 && t2 < eps + t
-                                    ((((2.0 - 5.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
                                 else
-                                    if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
-                                        ((-1.0 + coth(t2)) * ((1.0 - noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
+                                    if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
+                                        let c41 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                            begin
+                                                (noinline_pow(exp(1), -3.0 * (eps + t) + 5.0t2) * (-1.0 + c41)) * (-1.0 + coth(t2)) - (((-1.0 + c41) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0c41)
+                                            end
+                                        end
                                     else
-                                        0.0
-                                    end
-                                end
-                            end
-                        end)) / ((6.0 * noinline_pow(exp(1), t1)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part4(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return -(if t2 < 0.0 && (eps - t) + t2 >= 0.0
-                (((((((2.0 * (-1.0 + noinline_pow(exp(1), t2))) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 2.0t2)) - ((((3.0 * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * (((noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 4.0 * noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) - (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0t2))
-            else
-                if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
-                    (noinline_pow(exp(1), -3.0t + 5.0t2) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (-1.0 + coth(t2)) - (((-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t)) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0t))
-                else
-                    if t2 > 0.0 && (eps - t) + t2 < 0.0
-                        ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (-10.0 * noinline_pow(exp(1), 5.0t2) + 10.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0 - ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * noinline_pow(csch(t2), 2.0)) / 10.0
-                    else
-                        if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
-                            ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 5.0
-                        else
-                            0.0
-                        end
-                    end
-                end
-            end)
-end
-
-function smooth_df_ab_c_d_dt2_part5(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((-(noinline_pow(exp(1), -3.0t2)) + noinline_pow(exp(1), -t2)) * (smooth_df_ab_c_d_dt2_part4(t, t1, t2, eps) + if t2 < 0.0 && (eps + t) - t2 <= 0.0
-                        (((((((2.0 * (-1.0 + noinline_pow(exp(1), t2))) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 2.0t2)) - ((((3.0 * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * (((noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 4.0 * noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) - (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                    else
-                        if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
-                            (noinline_pow(exp(1), -3.0 * (eps + t) + 5.0t2) * (-1.0 + noinline_pow(exp(1), 3.0 * (eps + t)))) * (-1.0 + coth(t2)) - (((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                        else
-                            if t2 > 0.0 && (eps + t) - t2 > 0.0
-                                ((-10.0 * noinline_pow(exp(1), 5.0t2) + 10.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - ((((2.0 - 5.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * noinline_pow(csch(t2), 2.0)) / (10.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                            else
-                                if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
-                                    ((-1.0 / 5.0) * (noinline_pow(csch(t2), 2.0) * ((1.0 - noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / noinline_pow(exp(1), 3.0 * (eps + t))
-                                else
-                                    0.0
-                                end
-                            end
-                        end
-                    end)) / ((6.0 * noinline_pow(exp(1), t1)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part6(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((((noinline_pow(exp(1), -3.0t + (5.0t2) / 2.0) * (noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / 10.0 + ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * ((((((5.0 * noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) / 2.0 + (5.0 * noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0)) / 2.0)) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t))) - ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0t))
-end
-
-function smooth_df_ab_c_d_dt2_part7(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((-1.0 / 10.0) * (((noinline_pow(exp(1), -3.0 * (eps + t) + (5.0t2) / 2.0) * (-1.0 + noinline_pow(exp(1), (eps + t) / 2.0))) * (((((((((((1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), (5.0t2) / 2.0)) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) - ((((-1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * ((((((5.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) / 2.0 + (5.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0)) / 2.0)) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))) + ((((-1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), (5.0t2) / 2.0)) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-end
-
-function smooth_df_ab_c_d_dt2_part8(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return -(if t2 < 0.0 && (eps - t) + t2 >= 0.0
-                (-3.0 * ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t2)) + ((((((-30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) + 33.0 * noinline_pow(exp(1), 3.0t2)) + 55.0 * noinline_pow(exp(1), 5.0t2)) - 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + 8.0 * noinline_pow(exp(1), 8.0t2)) + ((((30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) - 33.0 * noinline_pow(exp(1), 3.0t2)) - 55.0 * noinline_pow(exp(1), 5.0t2)) + 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - 8.0 * noinline_pow(exp(1), 8.0t2)) * coth(t2)) - (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-            else
-                if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
-                    smooth_df_ab_c_d_dt2_part6(t, t1, t2, eps)
-                else
-                    if t2 > 0.0 && (eps - t) + t2 < 0.0
-                        ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * ((5.0 * noinline_pow(exp(1), 5.0t2) - 30.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + 25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 25.0 - ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * noinline_pow(csch(t2), 2.0)) / 25.0
-                    else
-                        if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
-                            ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 25.0
-                        else
-                            0.0
-                        end
-                    end
-                end
-            end)
-end
-
-function smooth_df_ab_c_d_dt2_part9(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((-(noinline_pow(exp(1), -3.0t2)) + noinline_pow(exp(1), -t2)) * (smooth_df_ab_c_d_dt2_part8(t, t1, t2, eps) + if t2 < 0.0 && (eps + t) - t2 <= 0.0
-                        (-3.0 * ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t2)) + ((((((-30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) + 33.0 * noinline_pow(exp(1), 3.0t2)) + 55.0 * noinline_pow(exp(1), 5.0t2)) - 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + 8.0 * noinline_pow(exp(1), 8.0t2)) + ((((30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) - 33.0 * noinline_pow(exp(1), 3.0t2)) - 55.0 * noinline_pow(exp(1), 5.0t2)) + 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - 8.0 * noinline_pow(exp(1), 8.0t2)) * coth(t2)) - (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-                    else
-                        if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
-                            smooth_df_ab_c_d_dt2_part7(t, t1, t2, eps)
-                        else
-                            if t2 > 0.0 && (eps + t) - t2 > 0.0
-                                (((5.0 * noinline_pow(exp(1), 5.0t2) - 30.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + 25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), 3.0 * (eps + t))) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                            else
-                                if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
-                                    ((-1.0 / 25.0) * (noinline_pow(csch(t2), 2.0) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / noinline_pow(exp(1), 3.0 * (eps + t))
-                                else
-                                    0.0
-                                end
-                            end
-                        end
-                    end)) / ((12.0 * noinline_pow(exp(1), t1)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part10(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (((((((((((((((((((((8.0 * noinline_pow(exp(1), 3.0 * (eps + t) + t2 / 2.0) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0)) + 8.0 * noinline_pow(exp(1), (3.0 * (eps + t) + t1) + t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t2))) - 8.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) - 3.0 * noinline_pow(exp(1), 3.0 * (((eps + t) + t1) + t2))) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + 8.0 * noinline_pow(exp(1), ((6.0 * (eps + t) + t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0 * (t1 + 2.0 * ((eps + t) + t2))) / 2.0)) - 3.0 * noinline_pow(exp(1), t1 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), (t1 + 6.0 * ((eps + t) + t2)) / 2.0)) / ((20.0 * noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-end
-
-function smooth_df_ab_c_d_dt2_part11(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 + t2 > 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
-            ((((((((((3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2)) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 6.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 7.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 8.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (9.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 5.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (11.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 6.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (13.0t1) / 2.0 + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t1))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-        else
-            if (((((((t2 == 0.0 && t1 + t2 == 0.0) && eps + t > 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 <= 0.0) && ((eps + t) - t1) - t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) || ((t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 > 0.0) || (t1 + t2 == 0.0 && eps + t > 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0) || (eps + t < 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
-                smooth_df_ab_c_d_dt2_part10(t, t1, t2, eps)
-            else
-                if ((t2 == 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps + t >= 0.0
-                    ((((((-3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 5.0 / noinline_pow(exp(1), t2)) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 8.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((-eps - t) + 3.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                else
-                    if ((((t1 + t2 < 0.0 && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 < 0.0) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
-                        ((-1.0 / 20.0) * ((((((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 5.0 * noinline_pow(exp(1), (eps + t) - t2)) + 8.0 * noinline_pow(exp(1), t2 / 2.0)) - 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + noinline_pow(exp(1), t1))
-                    else
-                        0.0
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part12(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if ((t2 > 0.0 && t1 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0
-            ((-1.0 / 20.0) * ((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 5.0 * noinline_pow(exp(1), (eps + t) - t2)) - 8.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0))) / (-1.0 + noinline_pow(exp(1), t1))
-        else
-            if (((t2 == 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps + t < 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps + t) - t2 >= 0.0
-                (((((5.0 - 5.0 * noinline_pow(exp(1), eps + t)) + 16.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) - noinline_pow(exp(1), 4.0t2)) - 16.0 * noinline_pow(exp(1), ((-eps - t) + 3.0t2) / 2.0)) + noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2)) / ((20.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) - (((24.0 * noinline_pow(exp(1), (3.0t2) / 2.0) - 4.0 * noinline_pow(exp(1), 4.0t2)) - 24.0 * noinline_pow(exp(1), ((-eps - t) + 3.0t2) / 2.0)) + 4.0 * noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2)) / ((20.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
-            else
-                if (t1 > 0.0 && t2 > 0.0) && ((eps + t) - t1) - t2 > 0.0
-                    ((((((((((-8.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-                else
-                    smooth_df_ab_c_d_dt2_part11(t, t1, t2, eps)
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part13(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (((((((((((((((((((((8.0 * noinline_pow(exp(1), 3.0t + t2 / 2.0) + 8.0 * noinline_pow(exp(1), (3.0t + t1) + t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (eps + t2))) - 3.0 * noinline_pow(exp(1), 3.0 * (t + t2))) - 8.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 3.0 * noinline_pow(exp(1), 3.0 * ((t + t1) + t2))) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) + 8.0 * noinline_pow(exp(1), ((6.0t + t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + t1 / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + (3.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + 2.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + (5.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + (7.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0t)) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-end
-
-function smooth_df_ab_c_d_dt2_part14(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (((((((t2 == 0.0 && t1 + t2 == 0.0) && eps - t < 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 >= 0.0) && ((eps - t) + t1) + t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) || ((t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 < 0.0) || (t1 + t2 == 0.0 && eps - t < 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0) || (eps - t > 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
-            smooth_df_ab_c_d_dt2_part13(t, t1, t2, eps)
-        else
-            if ((t2 == 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps - t <= 0.0
-                ((((((5.0 / noinline_pow(exp(1), t2) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 8.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) - 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 8.0 * noinline_pow(exp(1), (((eps - t) + 3.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
-            else
-                if ((((t1 + t2 < 0.0 && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 > 0.0) && t1 > 0.0) && t2 <= 0.0) && eps - t >= 0.0
-                    ((-1.0 / 20.0) * ((((((5.0 * noinline_pow(exp(1), (-eps + t) - t2) + 8.0 * noinline_pow(exp(1), t2 / 2.0)) - 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 8.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + noinline_pow(exp(1), t1))
-                else
-                    0.0
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part15(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 > 0.0 && t2 > 0.0) && ((eps - t) + t1) + t2 < 0.0
-            ((((((((((3.0 * noinline_pow(exp(1), 3.0 * (eps + t2)) - 8.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0t)) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-        else
-            if (t1 + t2 > 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
-                ((((((((((3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps + 2.0t1) + t2))) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 6.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 7.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 8.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 4.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (9.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 5.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (11.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (13.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * (t + t1))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-            else
-                smooth_df_ab_c_d_dt2_part14(t, t1, t2, eps)
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part16(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (((t1 + t2 == 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0 || ((((t1 + t2 >= 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0) && ((eps - t) + t1) + t2 >= 0.0
-            ((5.0 / noinline_pow(exp(1), t2) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
-        else
-            if ((((t1 > 0.0 && t2 < 0.0) && eps - t > 0.0) && t1 + t2 < 0.0) && (eps - t) + t2 >= 0.0 || (((((eps - t) + t1) + t2 == 0.0 && (eps - t) + t2 < 0.0) && t1 + t2 < 0.0) && eps - t >= 0.0) && t2 <= 0.0) || ((((eps - t) + t1) + t2 >= 0.0 && t1 + t2 < 0.0) && eps - t >= 0.0) && t1 <= 0.0
-                ((-1.0 / 20.0) * ((((((((((-8.0 * noinline_pow(exp(1), t1 + t2 / 2.0) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
-            else
-                if ((t2 > 0.0 && t1 > 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0
-                    ((-1.0 / 20.0) * ((5.0 * noinline_pow(exp(1), (-eps + t) - t2) - 8.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2)))) / (-1.0 + noinline_pow(exp(1), t1))
-                else
-                    if (((t2 == 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps - t > 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps - t) + t2 <= 0.0
-                        (((((5.0 - 5.0 * noinline_pow(exp(1), -eps + t)) + 16.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) - noinline_pow(exp(1), 4.0t2)) - 16.0 * noinline_pow(exp(1), ((eps - t) + 3.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)) / ((20.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) - (((24.0 * noinline_pow(exp(1), (3.0t2) / 2.0) - 4.0 * noinline_pow(exp(1), 4.0t2)) - 24.0 * noinline_pow(exp(1), ((eps - t) + 3.0t2) / 2.0)) + 4.0 * noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)) / ((20.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
-                    else
-                        smooth_df_ab_c_d_dt2_part15(t, t1, t2, eps)
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part17(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((smooth_df_ab_c_d_dt2_part3(t, t1, t2, eps) + ((3.0 / noinline_pow(exp(1), 3.0t2) - noinline_pow(exp(1), -t2)) * (smooth_df_ab_c_d_dt2_part2(t, t1, t2, eps) + if t2 < 0.0 && eps + t <= t2
-                                    ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-                                else
-                                    if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
-                                        ((-1.0 / 25.0) * ((((-1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), (5.0t2) / 2.0)) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2)))) / noinline_pow(exp(1), 3.0 * (eps + t))
-                                    else
-                                        if t2 > 0.0 && t2 < eps + t
-                                            ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), 3.0 * (eps + t))) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
+                                        if t2 > 0.0 && (eps + t) - t2 > 0.0
+                                            let c42 = noinline_pow(exp(1), 5.0t2), c43 = noinline_pow(exp(1), 3.0 * (eps + t)), c44 = noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)
+                                                begin
+                                                    ((-10.0c42 + 10.0c44) * (-1.0 + coth(t2))) / (10.0c43) - ((((2.0 - 5.0c43) - 2.0c42) + 5.0c44) * noinline_pow(csch(t2), 2.0)) / (10.0c43)
+                                                end
+                                            end
                                         else
-                                            if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
-                                                ((-1.0 + coth(t2)) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
+                                            if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
+                                                let c45 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                    begin
+                                                        ((-1.0 / 5.0) * (noinline_pow(csch(t2), 2.0) * ((1.0 - c45) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / c45
+                                                    end
+                                                end
                                             else
                                                 0.0
                                             end
                                         end
                                     end
-                                end)) / ((12.0 * noinline_pow(exp(1), t1)) * eps)) + smooth_df_ab_c_d_dt2_part5(t, t1, t2, eps)) + smooth_df_ab_c_d_dt2_part9(t, t1, t2, eps)
-end
-
-function smooth_df_ab_c_d_dt2_part18(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (((((((((((((((((((((16.0 * noinline_pow(exp(1), 3.0 * (eps + t) + t2 / 2.0) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0)) + 16.0 * noinline_pow(exp(1), (3.0 * (eps + t) + t1) + t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - noinline_pow(exp(1), 3.0 * ((eps + t) + t2))) - 16.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) - noinline_pow(exp(1), 3.0 * (((eps + t) + t1) + t2))) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + 16.0 * noinline_pow(exp(1), ((6.0 * (eps + t) + t1) + t2) / 2.0)) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) - noinline_pow(exp(1), (3.0 * (t1 + 2.0 * ((eps + t) + t2))) / 2.0)) - noinline_pow(exp(1), t1 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), 2.0t1 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), (t1 + 6.0 * ((eps + t) + t2)) / 2.0)) / ((20.0 * noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-end
-
-function smooth_df_ab_c_d_dt2_part19(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 + t2 > 0.0 && t1 + t2 < eps + t) && t1 <= 0.0
-            ((((((((((((((((((-(noinline_pow(exp(1), 3.0 * (eps + t))) - noinline_pow(exp(1), 3.0 * (eps + t) + t1 / 2.0)) + 15.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t1))) - noinline_pow(exp(1), 3.0 * (eps + t) + t1)) - noinline_pow(exp(1), 3.0 * (eps + t) + (3.0t1) / 2.0)) - noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t1)) + 15.0 * noinline_pow(exp(1), 3.0 * (eps + t) + (5.0t1) / 2.0)) + 15.0 * noinline_pow(exp(1), 3.0 * (eps + t) + (7.0t1) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 6.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 7.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 8.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 4.0t1 + 3.0t2)) + noinline_pow(exp(1), (9.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 5.0t1 + 3.0t2)) + noinline_pow(exp(1), (11.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 6.0t1 + 3.0t2)) + noinline_pow(exp(1), (13.0t1) / 2.0 + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t1))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-        else
-            if eps + t > 0.0 && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && t2 >= eps + t) && t1 + t2 >= eps + t) || t1 <= 0.0) || t2 <= 0.0 && t2 <= eps + t) || (t1 + t2 < eps + t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0)) || (t1 + t2 < eps + t && eps + t < 0.0) && (t2 < 0.0 && t2 < eps + t || t1 <= 0.0)
-                smooth_df_ab_c_d_dt2_part18(t, t1, t2, eps)
-            else
-                if ((t1 > 0.0 && t1 + t2 > 0.0) && t1 + t2 < eps + t) && (t2 == 0.0 || eps + t >= 0.0 && t2 <= 0.0)
-                    (((((((20.0 * noinline_pow(exp(1), t1) - noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 5.0 / noinline_pow(exp(1), t2)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) + 16.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((-eps - t) + 3.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                else
-                    if ((((t1 + t2 < 0.0 && t2 < eps + t) && t1 + t2 > eps + t) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
-                        ((-1.0 / 20.0) * (((((((20.0 * noinline_pow(exp(1), t1) + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 5.0 * noinline_pow(exp(1), (eps + t) - t2)) + 16.0 * noinline_pow(exp(1), t2 / 2.0)) - noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + noinline_pow(exp(1), t1))
-                    else
-                        0.0
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part20(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 + t2 < 0.0 && eps + t <= 0.0) && ((eps + t == t1 + t2 && t2 < eps + t) && t2 <= 0.0 || t1 + t2 >= eps + t && t1 <= 0.0)
-            ((-1.0 / 20.0) * ((((((((((((((((((15.0 - noinline_pow(exp(1), -3.0t1)) - noinline_pow(exp(1), (-5.0t1) / 2.0)) - noinline_pow(exp(1), -2.0t1)) - noinline_pow(exp(1), (-3.0t1) / 2.0)) - noinline_pow(exp(1), -t1)) + 15.0 / noinline_pow(exp(1), t1 / 2.0)) + 15.0 * noinline_pow(exp(1), t1 / 2.0)) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
-        else
-            if ((t2 > 0.0 && t1 > 0.0) && t2 < eps + t) && eps + t <= t1 + t2
-                ((-1.0 / 20.0) * (((20.0 + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 5.0 * noinline_pow(exp(1), (eps + t) - t2)) - 16.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0))) / (-1.0 + noinline_pow(exp(1), t1))
-            else
-                if t1 > 0.0 && ((eps + t > 0.0 && t1 + t2 >= eps + t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && eps + t < 0.0) && t2 <= eps + t)
-                    ((-1.0 / 20.0) * (((((5.0 - 5.0 * noinline_pow(exp(1), eps + t)) + 16.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) - noinline_pow(exp(1), 4.0t2)) - 16.0 * noinline_pow(exp(1), ((-eps - t) + 3.0t2) / 2.0)) + noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2))) / (noinline_pow(exp(1), t2) * (-1.0 + noinline_pow(exp(1), t1)))
-                else
-                    if (t1 > 0.0 && t2 > 0.0) && t1 + t2 < eps + t
-                        ((((((((((((20.0 * noinline_pow(exp(1), 3.0 * (eps + t)) + 20.0 * noinline_pow(exp(1), 3.0 * (eps + t) + t1 / 2.0)) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-                    else
-                        smooth_df_ab_c_d_dt2_part19(t, t1, t2, eps)
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part21(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (((((((((((((((((((((16.0 * noinline_pow(exp(1), 3.0t + t2 / 2.0) + 16.0 * noinline_pow(exp(1), (3.0t + t1) + t2 / 2.0)) + noinline_pow(exp(1), 3.0 * (eps + t2))) - noinline_pow(exp(1), 3.0 * (t + t2))) - 16.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - noinline_pow(exp(1), 3.0 * ((t + t1) + t2))) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) + 16.0 * noinline_pow(exp(1), ((6.0t + t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + t1 / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - noinline_pow(exp(1), (3.0t + t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + (3.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) - noinline_pow(exp(1), (3.0t + 2.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + (5.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + (7.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0t)) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-end
-
-function smooth_df_ab_c_d_dt2_part22(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 + t2 > 0.0 && (eps + t1) + t2 < t) && t1 <= 0.0
-            ((((((((((((((((((-(noinline_pow(exp(1), 3.0t)) - noinline_pow(exp(1), 3.0t + t1 / 2.0)) + 15.0 * noinline_pow(exp(1), 3.0 * (t + t1))) - noinline_pow(exp(1), 3.0t + t1)) - noinline_pow(exp(1), 3.0t + (3.0t1) / 2.0)) - noinline_pow(exp(1), 3.0t + 2.0t1)) + 15.0 * noinline_pow(exp(1), 3.0t + (5.0t1) / 2.0)) + 15.0 * noinline_pow(exp(1), 3.0t + (7.0t1) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) + noinline_pow(exp(1), 3.0 * ((eps + 2.0t1) + t2))) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 6.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 7.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 8.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 4.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (9.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 5.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (11.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (13.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * (t + t1))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-        else
-            if t > eps && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && eps + t2 >= t) && (eps + t1) + t2 >= t) || t1 <= 0.0) || t2 <= 0.0 && eps + t2 <= t) || ((eps + t1) + t2 < t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0)) || ((eps + t1) + t2 < t && t < eps) && (t2 < 0.0 && eps + t2 < t || t1 <= 0.0)
-                smooth_df_ab_c_d_dt2_part21(t, t1, t2, eps)
-            else
-                if ((t1 > 0.0 && t1 + t2 > 0.0) && (eps + t1) + t2 < t) && (t2 == 0.0 || t >= eps && t2 <= 0.0)
-                    (((((((20.0 * noinline_pow(exp(1), t1) - 5.0 / noinline_pow(exp(1), t2)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) + 16.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) - noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 16.0 * noinline_pow(exp(1), (((eps - t) + 3.0t1) + t2) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                else
-                    if ((((t1 + t2 < 0.0 && eps + t2 < t) && (eps + t1) + t2 > t) && t1 > 0.0) && t2 <= 0.0) && t <= eps
-                        ((-1.0 / 20.0) * (((((((20.0 * noinline_pow(exp(1), t1) - 5.0 * noinline_pow(exp(1), (-eps + t) - t2)) + 16.0 * noinline_pow(exp(1), t2 / 2.0)) - noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 16.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + noinline_pow(exp(1), t1))
-                    else
-                        0.0
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part23(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 + t2 < 0.0 && t <= eps) && (((eps + t1) + t2 == t && eps + t2 < t) && t2 <= 0.0 || (eps + t1) + t2 >= t && t1 <= 0.0)
-            ((-1.0 / 20.0) * ((((((((((((((((((15.0 - noinline_pow(exp(1), -3.0t1)) - noinline_pow(exp(1), (-5.0t1) / 2.0)) - noinline_pow(exp(1), -2.0t1)) - noinline_pow(exp(1), (-3.0t1) / 2.0)) - noinline_pow(exp(1), -t1)) + 15.0 / noinline_pow(exp(1), t1 / 2.0)) + 15.0 * noinline_pow(exp(1), t1 / 2.0)) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
-        else
-            if ((t2 > 0.0 && t1 > 0.0) && eps + t2 < t) && t <= (eps + t1) + t2
-                ((-1.0 / 20.0) * (((20.0 - 5.0 * noinline_pow(exp(1), (-eps + t) - t2)) - 16.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2)))) / (-1.0 + noinline_pow(exp(1), t1))
-            else
-                if t1 > 0.0 && ((t > eps && (eps + t1) + t2 >= t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && t < eps) && eps + t2 <= t)
-                    ((-1.0 / 20.0) * (((((5.0 - 5.0 * noinline_pow(exp(1), -eps + t)) + 16.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) - noinline_pow(exp(1), 4.0t2)) - 16.0 * noinline_pow(exp(1), ((eps - t) + 3.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2))) / (noinline_pow(exp(1), t2) * (-1.0 + noinline_pow(exp(1), t1)))
-                else
-                    if (t1 > 0.0 && t2 > 0.0) && (eps + t1) + t2 < t
-                        ((((((((((((20.0 * noinline_pow(exp(1), 3.0t) + 20.0 * noinline_pow(exp(1), 3.0t + t1 / 2.0)) + noinline_pow(exp(1), 3.0 * (eps + t2))) - 16.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0t)) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
-                    else
-                        smooth_df_ab_c_d_dt2_part22(t, t1, t2, eps)
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part24(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((1.0 - noinline_pow(exp(1), -t1)) * (if ((t1 + t2 >= 0.0 && eps + t < t2) && t2 < 0.0) && t1 > 0.0
-                        (((20.0 - 5.0 / noinline_pow(exp(1), t2)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                    else
-                        if (((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && t2 >= eps + t
-                            ((-1.0 / 20.0) * ((((((((((((20.0 + 20.0 * noinline_pow(exp(1), t1 / 2.0)) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
-                        else
-                            smooth_df_ab_c_d_dt2_part20(t, t1, t2, eps)
-                        end
-                    end - if (((t1 > 0.0 && eps + t2 > t) && t2 < 0.0) && t <= eps) && (t1 + t2 == 0.0 || t1 + t2 >= 0.0 && (eps + t1) + t2 >= t)
-                        (((20.0 - 5.0 / noinline_pow(exp(1), t2)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                    else
-                        if (((t1 > 0.0 && t2 < 0.0) && t < eps) && t1 + t2 < 0.0) && eps + t2 >= t
-                            ((-1.0 / 20.0) * ((((((((((((20.0 + 20.0 * noinline_pow(exp(1), t1 / 2.0)) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
-                        else
-                            smooth_df_ab_c_d_dt2_part23(t, t1, t2, eps)
-                        end
-                    end)) / ((6.0 * noinline_pow(exp(1), t2)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part25(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 + t2 > 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
-            (((-3.0 * noinline_pow(exp(1), -3.0 * ((eps + t) + t1) + 3.0 * (t1 + t2))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
-        else
-            if (t1 > 0.0 && t2 > 0.0) && ((eps + t) - t1) - t2 > 0.0
-                (((-3.0 * noinline_pow(exp(1), 3.0t2) - 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) - 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) - 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) / (4.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-            else
-                if ((t2 > 0.0 && t1 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0
-                    -((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) - 3.0 * noinline_pow(exp(1), (eps + t) - t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                else
-                    if (((t2 == 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps + t < 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps + t) - t2 >= 0.0
-                        (4.0 * noinline_pow(exp(1), 4.0t2) - 4.0 * noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2)) / (noinline_pow(exp(1), t2) * (4.0 - 4.0 * noinline_pow(exp(1), t1))) - (((3.0 - 3.0 * noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), 4.0t2)) - noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2)) / (noinline_pow(exp(1), t2) * (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                    else
-                        if ((t2 == 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps + t >= 0.0
-                            -((((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 3.0 / noinline_pow(exp(1), t2)) - 3.0 * noinline_pow(exp(1), 3.0t2)) - 3.0 * noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                        else
-                            if ((((t1 + t2 < 0.0 && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 < 0.0) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
-                                -((((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) - 3.0 * noinline_pow(exp(1), (eps + t) - t2)) - 3.0 * noinline_pow(exp(1), 3.0t2)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                            else
-                                if (((((eps + t) - t1) - t2 == 0.0 && (eps + t) - t2 > 0.0) && t1 + t2 < 0.0) && eps + t <= 0.0) && t2 <= 0.0 || ((((eps + t) - t1) - t2 <= 0.0 && t1 + t2 < 0.0) && eps + t <= 0.0) && t1 <= 0.0
-                                    (((3.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * cosh((3.0 * (t1 + t2)) / 2.0) + (((3.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * sinh((3.0 * (t1 + t2)) / 2.0)
-                                else
-                                    0.0
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part26(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (t1 > 0.0 && t2 > 0.0) && ((eps - t) + t1) + t2 < 0.0
-            (((-3.0 * noinline_pow(exp(1), 3.0 * (eps + t2)) - 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 3.0 * noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) / (4.0 * noinline_pow(exp(1), 3.0t))
-        else
-            if ((t2 > 0.0 && t1 > 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0
-                -((-3.0 * noinline_pow(exp(1), (-eps + t) - t2) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-            else
-                if (((t2 == 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps - t > 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps - t) + t2 <= 0.0
-                    (4.0 * noinline_pow(exp(1), 4.0t2) - 4.0 * noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)) / (noinline_pow(exp(1), t2) * (4.0 - 4.0 * noinline_pow(exp(1), t1))) - (((3.0 - 3.0 * noinline_pow(exp(1), -eps + t)) + noinline_pow(exp(1), 4.0t2)) - noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)) / (noinline_pow(exp(1), t2) * (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                else
-                    if ((t2 == 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps - t <= 0.0
-                        -((((3.0 / noinline_pow(exp(1), t2) - 3.0 * noinline_pow(exp(1), 3.0t2)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 3.0 * noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                    else
-                        if ((((t1 + t2 < 0.0 && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 > 0.0) && t1 > 0.0) && t2 <= 0.0) && eps - t >= 0.0
-                            -((((-3.0 * noinline_pow(exp(1), (-eps + t) - t2) - 3.0 * noinline_pow(exp(1), 3.0t2)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                        else
-                            if (((((eps - t) + t1) + t2 == 0.0 && (eps - t) + t2 < 0.0) && t1 + t2 < 0.0) && eps - t >= 0.0) && t2 <= 0.0 || ((((eps - t) + t1) + t2 >= 0.0 && t1 + t2 < 0.0) && eps - t >= 0.0) && t1 <= 0.0
-                                (((3.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * cosh((3.0 * (t1 + t2)) / 2.0) + (((3.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * sinh((3.0 * (t1 + t2)) / 2.0)
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part27(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (((t1 + t2 == 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0 || ((((t1 + t2 >= 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0) && ((eps - t) + t1) + t2 >= 0.0
-            -((3.0 / noinline_pow(exp(1), t2) - 3.0 * noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-        else
-            if (((t1 > 0.0 && t2 < 0.0) && eps - t > 0.0) && t1 + t2 < 0.0) && (eps - t) + t2 >= 0.0
-                (((3.0 * noinline_pow(exp(1), 3.0t2) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
-            else
-                if (((eps - t > 0.0 && (eps - t) + t2 < 0.0) && t1 + t2 < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t2 <= 0.0 || ((eps - t > 0.0 && t1 + t2 < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
-                    ((((3.0 * noinline_pow(exp(1), -3.0t + 3.0t2)) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
-                else
-                    if (((((t2 == 0.0 && t1 + t2 == 0.0) && eps - t < 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 >= 0.0) && ((eps - t) + t1) + t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) || (t1 + t2 == 0.0 && eps - t < 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
-                        (((3.0 * noinline_pow(exp(1), -3.0t + 3.0t2)) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / 4.0
-                    else
-                        if (t1 + t2 > 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
-                            (((-3.0 * noinline_pow(exp(1), -3.0 * (t + t1) + 3.0 * ((eps + t1) + t2))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
-                        else
-                            smooth_df_ab_c_d_dt2_part26(t, t1, t2, eps)
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part28(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((1.0 - noinline_pow(exp(1), -t1)) * (if ((t1 + t2 >= 0.0 && (eps + t) - t2 < 0.0) && t2 < 0.0) && t1 > 0.0
-                        -((3.0 / noinline_pow(exp(1), t2) - 3.0 * noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                    else
-                        if (((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && (eps + t) - t2 <= 0.0
-                            (((3.0 * noinline_pow(exp(1), 3.0t2) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
-                        else
-                            if (((eps + t < 0.0 && (eps + t) - t2 > 0.0) && t1 + t2 < 0.0) && ((eps + t) - t1) - t2 > 0.0) && t2 <= 0.0 || ((eps + t < 0.0 && t1 + t2 < 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
-                                (((3.0 * (-1.0 + noinline_pow(exp(1), 3.0 * (eps + t)))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
-                            else
-                                if (((((t2 == 0.0 && t1 + t2 == 0.0) && eps + t > 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 <= 0.0) && ((eps + t) - t1) - t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) || (t1 + t2 == 0.0 && eps + t > 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
-                                    ((3.0 * (-1.0 + noinline_pow(exp(1), 3.0 * (eps + t)))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
-                                else
-                                    smooth_df_ab_c_d_dt2_part25(t, t1, t2, eps)
-                                end
-                            end
-                        end
-                    end - smooth_df_ab_c_d_dt2_part27(t, t1, t2, eps))) / ((3.0 * noinline_pow(exp(1), t2)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part29(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if eps + t > 0.0 && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && t2 >= eps + t) && t1 + t2 >= eps + t) || t1 <= 0.0) || t2 <= 0.0 && t2 <= eps + t) || (t1 + t2 < eps + t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0))
-            ((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
-        else
-            if (t1 + t2 > 0.0 && t1 + t2 < eps + t) && t1 <= 0.0
-                (((1.0 + noinline_pow(exp(1), t1)) * (1.0 + noinline_pow(exp(1), 2.0t1))) * (noinline_pow(exp(1), 3.0 * (eps + t)) - noinline_pow(exp(1), 3.0 * (t1 + t2)))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t1)))
-            else
-                if (t1 > 0.0 && t2 > 0.0) && t1 + t2 < eps + t
-                    ((((4.0 * noinline_pow(exp(1), 3.0 * (eps + t)) - noinline_pow(exp(1), 3.0t2)) - noinline_pow(exp(1), 3.0 * (t1 + t2))) - noinline_pow(exp(1), t1 + 3.0t2)) - noinline_pow(exp(1), 2.0t1 + 3.0t2)) / (4.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                else
-                    if ((t2 > 0.0 && t1 > 0.0) && t2 < eps + t) && eps + t <= t1 + t2
-                        -(((-4.0 + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) + 3.0 * noinline_pow(exp(1), (eps + t) - t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                    else
-                        if t1 > 0.0 && ((eps + t > 0.0 && t1 + t2 >= eps + t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && eps + t < 0.0) && t2 <= eps + t)
-                            (((3.0 - 3.0 * noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), 4.0t2)) - noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2)) / (noinline_pow(exp(1), t2) * (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                        else
-                            if ((t1 > 0.0 && t1 + t2 > 0.0) && t1 + t2 < eps + t) && (t2 == 0.0 || eps + t >= 0.0 && t2 <= 0.0)
-                                -(((((4.0 * noinline_pow(exp(1), t1) + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 3.0 / noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 3.0t2)) - noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                            else
-                                if ((((t1 + t2 < 0.0 && t2 < eps + t) && t1 + t2 > eps + t) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
-                                    -(((((-4.0 * noinline_pow(exp(1), t1) + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) + 3.0 * noinline_pow(exp(1), (eps + t) - t2)) - noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                                else
-                                    if (t1 + t2 < 0.0 && eps + t <= 0.0) && ((eps + t == t1 + t2 && t2 < eps + t) && t2 <= 0.0 || t1 + t2 >= eps + t && t1 <= 0.0)
-                                        (((2.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * sinh((3.0 * (t1 + t2)) / 2.0)
-                                    else
-                                        0.0
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part30(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if t > eps && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && eps + t2 >= t) && (eps + t1) + t2 >= t) || t1 <= 0.0) || t2 <= 0.0 && eps + t2 <= t) || ((eps + t1) + t2 < t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0))
-            ((noinline_pow(exp(1), -3.0t + 3.0t2) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / 4.0
-        else
-            if (t1 + t2 > 0.0 && (eps + t1) + t2 < t) && t1 <= 0.0
-                ((-1.0 / 4.0) * (((1.0 + noinline_pow(exp(1), t1)) * (1.0 + noinline_pow(exp(1), 2.0t1))) * (-(noinline_pow(exp(1), 3.0t)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))))) / noinline_pow(exp(1), 3.0 * (t + t1))
-            else
-                if (t1 > 0.0 && t2 > 0.0) && (eps + t1) + t2 < t
-                    ((((4.0 * noinline_pow(exp(1), 3.0t) - noinline_pow(exp(1), 3.0 * (eps + t2))) - noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) / (4.0 * noinline_pow(exp(1), 3.0t))
-                else
-                    if ((t2 > 0.0 && t1 > 0.0) && eps + t2 < t) && t <= (eps + t1) + t2
-                        -(((-4.0 + 3.0 * noinline_pow(exp(1), (-eps + t) - t2)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                    else
-                        if t1 > 0.0 && ((t > eps && (eps + t1) + t2 >= t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && t < eps) && eps + t2 <= t)
-                            (((3.0 - 3.0 * noinline_pow(exp(1), -eps + t)) + noinline_pow(exp(1), 4.0t2)) - noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)) / (noinline_pow(exp(1), t2) * (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                        else
-                            if ((t1 > 0.0 && t1 + t2 > 0.0) && (eps + t1) + t2 < t) && (t2 == 0.0 || t >= eps && t2 <= 0.0)
-                                -(((((4.0 * noinline_pow(exp(1), t1) - 3.0 / noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                            else
-                                if ((((t1 + t2 < 0.0 && eps + t2 < t) && (eps + t1) + t2 > t) && t1 > 0.0) && t2 <= 0.0) && t <= eps
-                                    -(((((-4.0 * noinline_pow(exp(1), t1) + 3.0 * noinline_pow(exp(1), (-eps + t) - t2)) - noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) + noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                                else
-                                    if (t1 + t2 < 0.0 && t <= eps) && (((eps + t1) + t2 == t && eps + t2 < t) && t2 <= 0.0 || (eps + t1) + t2 >= t && t1 <= 0.0)
-                                        (((2.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * sinh((3.0 * (t1 + t2)) / 2.0)
-                                    else
-                                        0.0
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part31(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((1.0 - noinline_pow(exp(1), -t1)) * (if ((t1 + t2 >= 0.0 && eps + t < t2) && t2 < 0.0) && t1 > 0.0
-                        -(((4.0 - 3.0 / noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                    else
-                        if (((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && t2 >= eps + t
-                            ((((-4.0 + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
-                        else
-                            if ((t1 + t2 < 0.0 && t1 + t2 < eps + t) && eps + t < 0.0) && (t2 < eps + t && t2 <= 0.0 || t1 <= 0.0)
-                                (((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
-                            else
-                                smooth_df_ab_c_d_dt2_part29(t, t1, t2, eps)
-                            end
-                        end
-                    end - if (((t1 > 0.0 && eps + t2 > t) && t2 < 0.0) && t <= eps) && (t1 + t2 == 0.0 || t1 + t2 >= 0.0 && (eps + t1) + t2 >= t)
-                        -(((4.0 - 3.0 / noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
-                    else
-                        if (((t1 > 0.0 && t2 < 0.0) && t < eps) && t1 + t2 < 0.0) && eps + t2 >= t
-                            ((((-4.0 + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
-                        else
-                            if ((t1 + t2 < 0.0 && (eps + t1) + t2 < t) && t < eps) && (eps + t2 < t && t2 <= 0.0 || t1 <= 0.0)
-                                (((noinline_pow(exp(1), -3.0t + 3.0t2) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
-                            else
-                                smooth_df_ab_c_d_dt2_part30(t, t1, t2, eps)
-                            end
-                        end
-                    end)) / ((3.0 * noinline_pow(exp(1), t2)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part32(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps - t) + t1 < 0.0) && (eps - t) + t2 >= 0.0
-            ((((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - noinline_pow(exp(1), t2) * ((2.0 * noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - (-4.0 * noinline_pow(exp(1), 2.0t2) + 2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2))) - ((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0 * noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) - ((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0 * noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-        else
-            if ((t1 > 0.0 && t2 <= 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 + t2 > 0.0
-                ((cosh(t2 / 2.0) * cosh((t1 + t2) / 2.0)) * csch(t1 / 2.0)) / 2.0 + ((csch(t1 / 2.0) * sinh(t2 / 2.0)) * sinh((t1 + t2) / 2.0)) / 2.0
-            else
-                if (((eps - t) + t1) + t2 < 0.0 && t1 <= 0.0) && t1 + t2 > 0.0
-                    ((cosh(t1 / 2.0) * cosh((t1 + t2) / 2.0)) * csch(t2 / 2.0)) / 2.0 - (((cosh(t1 / 2.0) * coth(t2 / 2.0)) * csch(t2 / 2.0)) * sinh((t1 + t2) / 2.0)) / 2.0
-                else
-                    0.0
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part33(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if ((t1 - t2 != 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t2 > 0.0
-            0.0
-        else
-            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps - t) + t2 < 0.0) && (eps - t) + t1 >= 0.0
-                ((((-2.0 * noinline_pow(exp(1), t2) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((noinline_pow(exp(1), -t2) + 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 2.0t1 + t2)) * cosh(eps - t)) + (-(noinline_pow(exp(1), -t2)) - noinline_pow(exp(1), 2.0t1 + t2)) * sinh(eps - t)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2))) - (noinline_pow(exp(1), t2) * (((((2.0 - 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((-(noinline_pow(exp(1), -t2)) + 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 2.0t1 + t2)) * cosh(eps - t)) + (noinline_pow(exp(1), -t2) - noinline_pow(exp(1), 2.0t1 + t2)) * sinh(eps - t))) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))
-            else
-                if ((((((t1 - t2 > 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t2 > 0.0 || ((((t1 - t2 < 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && eps - t >= 0.0) && t1 > 0.0) || ((((t1 - t2 < 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t2 > 0.0) || ((((t1 - t2 < 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t1 + t2 <= 0.0
-                    (((((2.0 * noinline_pow(exp(1), t2)) * (-(noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) + (2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2))) - (2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2))) - (((2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) - (1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) - (((2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) - (1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                else
-                    smooth_df_ab_c_d_dt2_part32(t, t1, t2, eps)
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part34(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (((t1 > 0.0 && t2 <= 0.0) && eps - t < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 + t2 > 0.0
-            (-1.0 + noinline_pow(exp(1), -eps + t)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1))) - ((-1.0 + noinline_pow(exp(1), -eps + t)) * (1.0 + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
-        else
-            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps - t) + t1 < 0.0) && (eps - t) + t2 >= 0.0
-                ((-1.0 / 2.0) * (noinline_pow(exp(1), -t + 2.0t2) * ((-(noinline_pow(exp(1), eps)) + 2.0 * noinline_pow(exp(1), t)) - noinline_pow(exp(1), eps + t1)))) / noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) + (noinline_pow(exp(1), -t + t2) * ((-(noinline_pow(exp(1), eps)) + 2.0 * noinline_pow(exp(1), t)) - noinline_pow(exp(1), eps + t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
-            else
-                if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps - t) + t1 >= 0.0) && (eps - t) + t2 < 0.0
-                    noinline_pow(exp(1), (-eps + t) - t2) / (2.0 - 2.0 * noinline_pow(exp(1), t1))
-                else
-                    if ((((t1 - t2 == 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t2 > 0.0
-                        ((-1.0 / 2.0) * (noinline_pow(exp(1), t2) * ((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) + (2.0 * noinline_pow(exp(1), t1)) * cosh(t2)) - (2.0 * noinline_pow(exp(1), t1)) * cosh(((eps - t) + t1) + t2)))) / ((-1.0 + noinline_pow(exp(1), t1)) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) + (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t2)) + (2.0 * noinline_pow(exp(1), t1)) * sinh(t2)) - (2.0 * noinline_pow(exp(1), t1)) * sinh(((eps - t) + t1) + t2)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                    else
-                        if (((t1 > 0.0 && t2 > 0.0) && eps - t < 0.0) && (eps - t) + t1 >= 0.0) && (eps - t) + t2 >= 0.0
-                            -((noinline_pow(exp(1), 2.0t2) * (-1.0 + cosh(eps - t))) / ((-1.0 + noinline_pow(exp(1), t1)) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) + (noinline_pow(exp(1), t2) * (-1.0 + cosh(eps - t))) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-                        else
-                            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps - t) + t1 < 0.0) && (eps - t) + t2 >= 0.0
-                                -((noinline_pow(exp(1), t2) * ((noinline_pow(exp(1), t2) * (-1.0 + cosh(eps - t)) + noinline_pow(exp(1), t1) * cosh(t2)) - noinline_pow(exp(1), t1) * cosh(((eps - t) + t1) + t2))) / ((-1.0 + noinline_pow(exp(1), t1)) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) + ((noinline_pow(exp(1), t2) * (-1.0 + cosh(eps - t)) + noinline_pow(exp(1), t1) * sinh(t2)) - noinline_pow(exp(1), t1) * sinh(((eps - t) + t1) + t2)) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-                            else
-                                smooth_df_ab_c_d_dt2_part33(t, t1, t2, eps)
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part35(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps + t) - t1 > 0.0) && (eps + t) - t2 <= 0.0
-            ((((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - noinline_pow(exp(1), t2) * ((2.0 * noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - (-4.0 * noinline_pow(exp(1), 2.0t2) + 2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2))) - ((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0 * noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) - ((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0 * noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-        else
-            if ((t1 > 0.0 && t2 <= 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 + t2 > 0.0
-                ((cosh(t2 / 2.0) * cosh((t1 + t2) / 2.0)) * csch(t1 / 2.0)) / 2.0 + ((csch(t1 / 2.0) * sinh(t2 / 2.0)) * sinh((t1 + t2) / 2.0)) / 2.0
-            else
-                if (((eps + t) - t1) - t2 > 0.0 && t1 <= 0.0) && t1 + t2 > 0.0
-                    ((cosh(t1 / 2.0) * cosh((t1 + t2) / 2.0)) * csch(t2 / 2.0)) / 2.0 - (((cosh(t1 / 2.0) * coth(t2 / 2.0)) * csch(t2 / 2.0)) * sinh((t1 + t2) / 2.0)) / 2.0
-                else
-                    0.0
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part36(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if ((t1 - t2 != 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t2 > 0.0
-            0.0
-        else
-            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && (eps + t) - t1 <= 0.0
-                (((((-2.0 * noinline_pow(exp(1), t2) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((noinline_pow(exp(1), -t2) + 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 2.0t1 + t2)) * cosh(eps + t)) + (2.0 * noinline_pow(exp(1), -t2 + 2.0 * (t1 + t2))) * sinh(eps + t)) - ((-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / noinline_pow(exp(1), t2)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2))) - (noinline_pow(exp(1), t2) * (((((2.0 - 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((-(noinline_pow(exp(1), -t2)) + 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 2.0t1 + t2)) * cosh(eps + t)) + ((-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / noinline_pow(exp(1), t2))) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))
-            else
-                if (((((((eps + t) - t1 > 0.0 && t1 - t2 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t2 > 0.0 || (((((eps + t) - t1 > 0.0 && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && eps + t <= 0.0) && t1 > 0.0) || (((((eps + t) - t1 > 0.0 && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t2 > 0.0) || (((((eps + t) - t1 > 0.0 && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t1 + t2 <= 0.0
-                    (((((2.0 * noinline_pow(exp(1), t2)) * (-(noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) + (2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2))) - (2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (2.0 * noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2))) - (((2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) - (1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) - (((2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) - (1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                else
-                    smooth_df_ab_c_d_dt2_part35(t, t1, t2, eps)
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part37(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if (((t1 > 0.0 && t2 <= 0.0) && eps + t > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 + t2 > 0.0
-            (-1.0 + noinline_pow(exp(1), eps + t)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1))) - ((-1.0 + noinline_pow(exp(1), eps + t)) * (1.0 + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
-        else
-            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps + t) - t1 > 0.0) && (eps + t) - t2 <= 0.0
-                ((-1.0 / 2.0) * (noinline_pow(exp(1), (-eps - t) + 2.0t2) * ((-1.0 + 2.0 * noinline_pow(exp(1), eps + t)) - noinline_pow(exp(1), t1)))) / noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) + (noinline_pow(exp(1), (-eps - t) + t2) * ((-1.0 + 2.0 * noinline_pow(exp(1), eps + t)) - noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
-            else
-                if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps + t) - t1 <= 0.0) && (eps + t) - t2 > 0.0
-                    noinline_pow(exp(1), (eps + t) - t2) / (2.0 - 2.0 * noinline_pow(exp(1), t1))
-                else
-                    if ((((t1 - t2 == 0.0 && (eps + t) - t1 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t2 > 0.0
-                        ((-1.0 / 2.0) * (noinline_pow(exp(1), t2) * ((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) - (2.0 * noinline_pow(exp(1), t1)) * cosh(((eps + t) - t1) - t2)) + (2.0 * noinline_pow(exp(1), t1)) * cosh(t2)))) / ((-1.0 + noinline_pow(exp(1), t1)) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) + (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t2)) + (2.0 * noinline_pow(exp(1), t1)) * sinh(((eps + t) - t1) - t2)) + (2.0 * noinline_pow(exp(1), t1)) * sinh(t2)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                    else
-                        if (((t1 > 0.0 && t2 > 0.0) && eps + t > 0.0) && (eps + t) - t1 <= 0.0) && (eps + t) - t2 <= 0.0
-                            -((noinline_pow(exp(1), 2.0t2) * (-1.0 + cosh(eps + t))) / ((-1.0 + noinline_pow(exp(1), t1)) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) + (noinline_pow(exp(1), t2) * (-1.0 + cosh(eps + t))) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-                        else
-                            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps + t) - t1 > 0.0) && (eps + t) - t2 <= 0.0
-                                -((noinline_pow(exp(1), t2) * ((noinline_pow(exp(1), t2) * (-1.0 + cosh(eps + t)) - noinline_pow(exp(1), t1) * cosh(((eps + t) - t1) - t2)) + noinline_pow(exp(1), t1) * cosh(t2))) / ((-1.0 + noinline_pow(exp(1), t1)) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0))) + ((noinline_pow(exp(1), t2) * (-1.0 + cosh(eps + t)) + noinline_pow(exp(1), t1) * sinh(((eps + t) - t1) - t2)) + noinline_pow(exp(1), t1) * sinh(t2)) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-                            else
-                                smooth_df_ab_c_d_dt2_part36(t, t1, t2, eps)
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part38(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (((1.0 - noinline_pow(exp(1), -t1)) * (1.0 - noinline_pow(exp(1), -t2))) * (-(if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps - t) + t1 >= 0.0) && (eps - t) + t2 < 0.0
-                            noinline_pow(exp(1), t2) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                        else
-                            if ((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && ((eps - t) + t1) + t2 < 0.0
-                                ((-1.0 + noinline_pow(exp(1), t2)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1))) + (noinline_pow(exp(1), t1) + noinline_pow(exp(1), t2)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))) - ((-1.0 + noinline_pow(exp(1), t2)) * (noinline_pow(exp(1), t1) + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
-                            else
-                                if ((((eps - t) + t1) + t2 >= 0.0 && t1 <= 0.0) && t1 + t2 > 0.0) && eps - t < 0.0
-                                    ((-1.0 / 2.0) * ((noinline_pow(exp(1), -t + 2.0t2) * (-(noinline_pow(exp(1), eps)) + noinline_pow(exp(1), t))) * (1.0 + noinline_pow(exp(1), t1)))) / noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) + ((noinline_pow(exp(1), -t + t2) * (-(noinline_pow(exp(1), eps)) + noinline_pow(exp(1), t))) * (1.0 + noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
-                                else
-                                    smooth_df_ab_c_d_dt2_part34(t, t1, t2, eps)
-                                end
-                            end
-                        end) + if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps + t) - t1 <= 0.0) && (eps + t) - t2 > 0.0
-                        noinline_pow(exp(1), t2) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                    else
-                        if ((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && ((eps + t) - t1) - t2 > 0.0
-                            ((-1.0 + noinline_pow(exp(1), t2)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1))) + (noinline_pow(exp(1), t1) + noinline_pow(exp(1), t2)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))) - ((-1.0 + noinline_pow(exp(1), t2)) * (noinline_pow(exp(1), t1) + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
-                        else
-                            if ((((eps + t) - t1) - t2 <= 0.0 && t1 <= 0.0) && t1 + t2 > 0.0) && eps + t > 0.0
-                                ((-1.0 / 2.0) * ((noinline_pow(exp(1), (-eps - t) + 2.0t2) * (-1.0 + noinline_pow(exp(1), eps + t))) * (1.0 + noinline_pow(exp(1), t1)))) / noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) + ((noinline_pow(exp(1), (-eps - t) + t2) * (-1.0 + noinline_pow(exp(1), eps + t))) * (1.0 + noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
-                            else
-                                smooth_df_ab_c_d_dt2_part37(t, t1, t2, eps)
-                            end
-                        end
-                    end)) / (2.0 * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part39(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if ((((t1 == t2 && eps + t1 < t) && eps + t2 < t) && (eps + t1) + t2 >= t) && t1 > 0.0) && t2 > 0.0
-            ((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) + (2.0 * noinline_pow(exp(1), t1)) * cosh(t2)) - (2.0 * noinline_pow(exp(1), t1)) * cosh(((eps - t) + t1) + t2)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-        else
-            if (((t1 > 0.0 && t2 > 0.0) && t > eps) && t <= eps + t1) && t <= eps + t2
-                (noinline_pow(exp(1), t2) * (-1.0 + cosh(eps - t))) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-            else
-                if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && eps + t1 < t) && t <= eps + t2
-                    ((noinline_pow(exp(1), t2) * (-1.0 + cosh(eps - t)) + noinline_pow(exp(1), t1) * cosh(t2)) - noinline_pow(exp(1), t1) * cosh(((eps - t) + t1) + t2)) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-                else
-                    if ((t1 != t2 && (eps + t1) + t2 < t) && t1 > 0.0) && t2 > 0.0
-                        1.0
-                    else
-                        if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && eps + t2 < t) && t <= eps + t1
-                            (((((2.0 - 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((-(noinline_pow(exp(1), -t2)) + 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 2.0t1 + t2)) * cosh(eps - t)) + (noinline_pow(exp(1), -t2) - noinline_pow(exp(1), 2.0t1 + t2)) * sinh(eps - t)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                        else
-                            if (((t1 > 0.0 && (eps + t1) + t2 >= t) && eps + t1 < t) && eps + t2 < t) && (t1 < t2 && ((t2 > 0.0 || t1 + t2 <= 0.0) || t <= eps) || t1 > t2 && t2 > 0.0)
-                                (((2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) - (1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                            else
-                                if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && eps + t1 < t) && t <= eps + t2
-                                    ((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0 * noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps - t)) - (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps - t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                                else
-                                    if ((t1 > 0.0 && t2 <= 0.0) && (eps + t1) + t2 < t) && t1 + t2 > 0.0
-                                        (cosh(t2 / 2.0) * csch(t1 / 2.0)) * sinh((t1 + t2) / 2.0)
-                                    else
-                                        if ((eps + t1) + t2 < t && t1 <= 0.0) && t1 + t2 > 0.0
-                                            (cosh(t1 / 2.0) * csch(t2 / 2.0)) * sinh((t1 + t2) / 2.0)
-                                        else
-                                            0.0
+                                end)) / ((6.0c1) * eps)) + ((-c4 + c3) * (-(if t2 < 0.0 && (eps - t) + t2 >= 0.0
+                                    let c46 = coth(t2), c47 = noinline_pow(exp(1), 5.0t2), c48 = noinline_pow(exp(1), 8.0t2), c49 = noinline_pow(exp(1), (11.0t2) / 2.0), c50 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                        begin
+                                            (-3.0 * ((((((1.0 - 12.0c50) + 11.0c5) + 11.0c47) - 12.0c49) + c48) + (((((-1.0 + 12.0c50) - 11.0c5) - 11.0c47) + 12.0c49) - c48) * c46)) / (25.0c5) + ((((((-30.0c50 + 33.0c5) + 55.0c47) - 66.0c49) + 8.0c48) + ((((30.0c50 - 33.0c5) - 55.0c47) + 66.0c49) - 8.0c48) * c46) - (((((-1.0 + 12.0c50) - 11.0c5) - 11.0c47) + 12.0c49) - c48) * noinline_pow(csch(t2), 2.0)) / (25.0c5)
                                         end
                                     end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part40(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if ((((t1 == t2 && t1 < eps + t) && t2 < eps + t) && t1 + t2 >= eps + t) && t1 > 0.0) && t2 > 0.0
-            ((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) - (2.0 * noinline_pow(exp(1), t1)) * cosh(((eps + t) - t1) - t2)) + (2.0 * noinline_pow(exp(1), t1)) * cosh(t2)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-        else
-            if (((t1 > 0.0 && t2 > 0.0) && eps + t > 0.0) && eps + t <= t1) && eps + t <= t2
-                (noinline_pow(exp(1), t2) * (-1.0 + cosh(eps + t))) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-            else
-                if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && t1 < eps + t) && eps + t <= t2
-                    ((noinline_pow(exp(1), t2) * (-1.0 + cosh(eps + t)) - noinline_pow(exp(1), t1) * cosh(((eps + t) - t1) - t2)) + noinline_pow(exp(1), t1) * cosh(t2)) / ((-1.0 + noinline_pow(exp(1), t1)) * (-1.0 + noinline_pow(exp(1), t2)))
-                else
-                    if ((t1 != t2 && t1 + t2 < eps + t) && t1 > 0.0) && t2 > 0.0
-                        1.0
-                    else
-                        if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && t2 < eps + t) && eps + t <= t1
-                            (((((2.0 - 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), -t1 + t2)) + noinline_pow(exp(1), t1 + t2)) + ((-(noinline_pow(exp(1), -t2)) + 2.0 * noinline_pow(exp(1), t2)) - noinline_pow(exp(1), 2.0t1 + t2)) * cosh(eps + t)) + ((-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / noinline_pow(exp(1), t2)) / ((2.0 * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                        else
-                            if (((t1 > 0.0 && t1 + t2 >= eps + t) && t1 < eps + t) && t2 < eps + t) && (t1 < t2 && ((t2 > 0.0 || t1 + t2 <= 0.0) || eps + t <= 0.0) || t1 > t2 && t2 > 0.0)
-                                (((2.0 * noinline_pow(exp(1), t2)) * ((1.0 - noinline_pow(exp(1), t2)) + noinline_pow(exp(1), t1 + t2)) - (1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
-                            else
-                                if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && t1 < eps + t) && eps + t <= t2
-                                    ((-(noinline_pow(exp(1), t2) * (((-1.0 + 2.0 * noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) - 2.0 * noinline_pow(exp(1), t1 + t2))) - ((1.0 - 2.0 * noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 2.0 * (t1 + t2))) * cosh(eps + t)) + (-1.0 + noinline_pow(exp(1), 2.0 * (t1 + t2))) * sinh(eps + t)) / (((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1))) * (-1.0 + noinline_pow(exp(1), t2)))
                                 else
-                                    if ((t1 > 0.0 && t2 <= 0.0) && t1 + t2 < eps + t) && t1 + t2 > 0.0
-                                        (cosh(t2 / 2.0) * csch(t1 / 2.0)) * sinh((t1 + t2) / 2.0)
-                                    else
-                                        if (t1 + t2 < eps + t && t1 <= 0.0) && t1 + t2 > 0.0
-                                            (cosh(t1 / 2.0) * csch(t2 / 2.0)) * sinh((t1 + t2) / 2.0)
-                                        else
-                                            0.0
+                                    if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
+                                        let c51 = coth(t2), c52 = noinline_pow(exp(1), 3.0t), c53 = noinline_pow(exp(1), eps / 2.0), c54 = noinline_pow(exp(1), t / 2.0), c55 = noinline_pow(exp(1), (5.0 * eps) / 2.0), c56 = noinline_pow(exp(1), (5.0t2) / 2.0), c57 = noinline_pow(exp(1), (3.0 * eps) / 2.0 + t), c58 = noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0), c59 = noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0), c60 = noinline_pow(exp(1), 2.0 * eps + t / 2.0), c61 = noinline_pow(exp(1), eps + (3.0t) / 2.0), c62 = noinline_pow(exp(1), eps / 2.0 + 2.0t), c63 = noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0), c64 = noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0), c65 = noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0), c66 = noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)
+                                            begin
+                                                ((((noinline_pow(exp(1), -3.0t + (5.0t2) / 2.0) * (c53 - c54)) * (((((((((((c55 + c60) - 11.0c6) + c57) + c61) + c62) + c58) + c59) + c65) + c66) + c63) + c64)) * (-1.0 + c51)) / 10.0 + ((((c53 - c54) * (-1.0 + c56)) * ((((((5.0c58) / 2.0 + (5.0c59) / 2.0) + (5.0c65) / 2.0) + (5.0c66) / 2.0) + (5.0c63) / 2.0) + (5.0c64) / 2.0)) * (-1.0 + c51)) / (25.0c52)) - ((((c53 - c54) * (-1.0 + c56)) * (((((((((((c55 + c60) - 11.0c6) + c57) + c61) + c62) + c58) + c59) + c65) + c66) + c63) + c64)) * noinline_pow(csch(t2), 2.0)) / (25.0c52)
+                                            end
                                         end
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part41(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((1.0 - noinline_pow(exp(1), -t1)) * (-(if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && t <= eps + t1) && eps + t2 < t
-                            (-1.0 + noinline_pow(exp(1), t2)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                        else
-                            if ((t1 > 0.0 && t2 > 0.0) && t1 == t2) && (eps + t1) + t2 < t
-                                ((-1.0 + noinline_pow(exp(1), t2)) * (noinline_pow(exp(1), t1) + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
-                            else
-                                if (((eps + t1) + t2 >= t && t1 <= 0.0) && t1 + t2 > 0.0) && t > eps
-                                    ((noinline_pow(exp(1), -t + t2) * (-(noinline_pow(exp(1), eps)) + noinline_pow(exp(1), t))) * (1.0 + noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
-                                else
-                                    if (((t1 > 0.0 && t2 <= 0.0) && t > eps) && t <= (eps + t1) + t2) && t1 + t2 > 0.0
-                                        ((-1.0 + noinline_pow(exp(1), -eps + t)) * (1.0 + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
                                     else
-                                        if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && eps + t1 < t) && t <= eps + t2
-                                            (noinline_pow(exp(1), -t + t2) * ((-(noinline_pow(exp(1), eps)) + 2.0 * noinline_pow(exp(1), t)) - noinline_pow(exp(1), eps + t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
+                                        if t2 > 0.0 && (eps - t) + t2 < 0.0
+                                            let c67 = noinline_pow(exp(1), 5.0t2), c68 = noinline_pow(exp(1), 3.0 * eps - 3.0t), c69 = noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0), c70 = noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)
+                                                begin
+                                                    ((c68 * ((5.0c67 - 30.0c69) + 25.0c70)) * (-1.0 + coth(t2))) / 25.0 - ((c68 * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + c67) - 12.0c69) + (25.0c70) / 2.0)) * noinline_pow(csch(t2), 2.0)) / 25.0
+                                                end
+                                            end
                                         else
-                                            if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && t <= eps + t1) && eps + t2 < t
-                                                -(((-2.0 + noinline_pow(exp(1), -eps + t)) + noinline_pow(exp(1), (-eps + t) - t2)) / (2.0 - 2.0 * noinline_pow(exp(1), t1)))
+                                            if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
+                                                ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 25.0
                                             else
-                                                smooth_df_ab_c_d_dt2_part39(t, t1, t2, eps)
+                                                0.0
+                                            end
+                                        end
+                                    end
+                                end) + if t2 < 0.0 && (eps + t) - t2 <= 0.0
+                                let c71 = coth(t2), c72 = noinline_pow(exp(1), 5.0t2), c73 = noinline_pow(exp(1), 8.0t2), c74 = noinline_pow(exp(1), (11.0t2) / 2.0), c75 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                    begin
+                                        (-3.0 * ((((((1.0 - 12.0c75) + 11.0c5) + 11.0c72) - 12.0c74) + c73) + (((((-1.0 + 12.0c75) - 11.0c5) - 11.0c72) + 12.0c74) - c73) * c71)) / (25.0c5) + ((((((-30.0c75 + 33.0c5) + 55.0c72) - 66.0c74) + 8.0c73) + ((((30.0c75 - 33.0c5) - 55.0c72) + 66.0c74) - 8.0c73) * c71) - (((((-1.0 + 12.0c75) - 11.0c5) - 11.0c72) + 12.0c74) - c73) * noinline_pow(csch(t2), 2.0)) / (25.0c5)
+                                    end
+                                end
+                            else
+                                if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
+                                    let c76 = coth(t2), c77 = noinline_pow(exp(1), eps + t), c78 = noinline_pow(exp(1), (5.0t2) / 2.0), c79 = noinline_pow(exp(1), (eps + t) / 2.0), c80 = noinline_pow(exp(1), 2.0 * (eps + t)), c81 = noinline_pow(exp(1), 3.0 * (eps + t)), c82 = noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0), c83 = noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0), c84 = noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0), c85 = noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0), c86 = noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0), c87 = noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0), c88 = noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)
+                                        begin
+                                            ((-1.0 / 10.0) * (((noinline_pow(exp(1), -3.0 * (eps + t) + (5.0t2) / 2.0) * (-1.0 + c79)) * (((((((((((1.0 + c79) + c77) + c82) + c80) - 11.0c83) + c78) + c85) + c86) + c88) + c87) + c84)) * (-1.0 + c76)) - ((((-1.0 + c79) * (-1.0 + c78)) * ((((((5.0c78) / 2.0 + (5.0c85) / 2.0) + (5.0c86) / 2.0) + (5.0c88) / 2.0) + (5.0c87) / 2.0) + (5.0c84) / 2.0)) * (-1.0 + c76)) / (25.0c81)) + ((((-1.0 + c79) * (-1.0 + c78)) * (((((((((((1.0 + c79) + c77) + c82) + c80) - 11.0c83) + c78) + c85) + c86) + c88) + c87) + c84)) * noinline_pow(csch(t2), 2.0)) / (25.0c81)
+                                        end
+                                    end
+                                else
+                                    if t2 > 0.0 && (eps + t) - t2 > 0.0
+                                        let c89 = noinline_pow(exp(1), 5.0t2), c90 = noinline_pow(exp(1), 3.0 * (eps + t)), c91 = noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0), c92 = noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)
+                                            begin
+                                                (((5.0c89 - 30.0c91) + 25.0c92) * (-1.0 + coth(t2))) / (25.0c90) - ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0c90) / 2.0) + c89) - 12.0c91) + (25.0c92) / 2.0) * noinline_pow(csch(t2), 2.0)) / (25.0c90)
+                                            end
+                                        end
+                                    else
+                                        if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
+                                            let c93 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                begin
+                                                    ((-1.0 / 25.0) * (noinline_pow(csch(t2), 2.0) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0c93) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / c93
+                                                end
+                                            end
+                                        else
+                                            0.0
+                                        end
+                                    end
+                                end
+                            end)) / ((12.0c1) * eps)
+        end
+end
+
+function smooth_df_ab_c_d_dt2_part2(t::Float64, t1::Float64, t2::Float64, eps::Float64)
+    return let c1 = noinline_pow(exp(1), t2), c2 = noinline_pow(exp(1), -t1)
+            ((1.0 - c2) * (if ((t1 + t2 >= 0.0 && eps + t < t2) && t2 < 0.0) && t1 > 0.0
+                            (((20.0 - 5.0 / c1) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                        else
+                            if (((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && t2 >= eps + t
+                                let c3 = noinline_pow(exp(1), t1 / 2.0)
+                                    begin
+                                        ((-1.0 / 20.0) * ((((((((((((20.0 + 20.0c3) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + c3)
+                                    end
+                                end
+                            else
+                                if (t1 + t2 < 0.0 && eps + t <= 0.0) && ((eps + t == t1 + t2 && t2 < eps + t) && t2 <= 0.0 || t1 + t2 >= eps + t && t1 <= 0.0)
+                                    let c4 = noinline_pow(exp(1), t1 / 2.0)
+                                        begin
+                                            ((-1.0 / 20.0) * ((((((((((((((((((15.0 - noinline_pow(exp(1), -3.0t1)) - noinline_pow(exp(1), (-5.0t1) / 2.0)) - noinline_pow(exp(1), -2.0t1)) - noinline_pow(exp(1), (-3.0t1) / 2.0)) - c2) + 15.0 / c4) + 15.0c4) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + c4)
+                                        end
+                                    end
+                                else
+                                    if ((t2 > 0.0 && t1 > 0.0) && t2 < eps + t) && eps + t <= t1 + t2
+                                        ((-1.0 / 20.0) * (((20.0 + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 5.0 * noinline_pow(exp(1), (eps + t) - t2)) - 16.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0))) / (-1.0 + noinline_pow(exp(1), t1))
+                                    else
+                                        if t1 > 0.0 && ((eps + t > 0.0 && t1 + t2 >= eps + t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && eps + t < 0.0) && t2 <= eps + t)
+                                            ((-1.0 / 20.0) * (((((5.0 - 5.0 * noinline_pow(exp(1), eps + t)) + 16.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) - noinline_pow(exp(1), 4.0t2)) - 16.0 * noinline_pow(exp(1), ((-eps - t) + 3.0t2) / 2.0)) + noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2))) / (c1 * (-1.0 + noinline_pow(exp(1), t1)))
+                                        else
+                                            if (t1 > 0.0 && t2 > 0.0) && t1 + t2 < eps + t
+                                                let c5 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                    begin
+                                                        ((((((((((((20.0c5 + 20.0 * noinline_pow(exp(1), 3.0 * (eps + t) + t1 / 2.0)) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) / ((20.0c5) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                    end
+                                                end
+                                            else
+                                                if (t1 + t2 > 0.0 && t1 + t2 < eps + t) && t1 <= 0.0
+                                                    let c6 = noinline_pow(exp(1), 3.0 * ((eps + t) + t1))
+                                                        begin
+                                                            ((((((((((((((((((-(noinline_pow(exp(1), 3.0 * (eps + t))) - noinline_pow(exp(1), 3.0 * (eps + t) + t1 / 2.0)) + 15.0c6) - noinline_pow(exp(1), 3.0 * (eps + t) + t1)) - noinline_pow(exp(1), 3.0 * (eps + t) + (3.0t1) / 2.0)) - noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t1)) + 15.0 * noinline_pow(exp(1), 3.0 * (eps + t) + (5.0t1) / 2.0)) + 15.0 * noinline_pow(exp(1), 3.0 * (eps + t) + (7.0t1) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 6.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 7.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 8.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 4.0t1 + 3.0t2)) + noinline_pow(exp(1), (9.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 5.0t1 + 3.0t2)) + noinline_pow(exp(1), (11.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 6.0t1 + 3.0t2)) + noinline_pow(exp(1), (13.0t1) / 2.0 + 3.0t2)) / ((20.0c6) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                        end
+                                                    end
+                                                else
+                                                    if eps + t > 0.0 && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && t2 >= eps + t) && t1 + t2 >= eps + t) || t1 <= 0.0) || t2 <= 0.0 && t2 <= eps + t) || (t1 + t2 < eps + t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0)) || (t1 + t2 < eps + t && eps + t < 0.0) && (t2 < 0.0 && t2 < eps + t || t1 <= 0.0)
+                                                        (((((((((((((((((((((16.0 * noinline_pow(exp(1), 3.0 * (eps + t) + t2 / 2.0) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0)) + 16.0 * noinline_pow(exp(1), (3.0 * (eps + t) + t1) + t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - noinline_pow(exp(1), 3.0 * ((eps + t) + t2))) - 16.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) - noinline_pow(exp(1), 3.0 * (((eps + t) + t1) + t2))) - 16.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + 16.0 * noinline_pow(exp(1), ((6.0 * (eps + t) + t1) + t2) / 2.0)) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) - noinline_pow(exp(1), (3.0 * (t1 + 2.0 * ((eps + t) + t2))) / 2.0)) - noinline_pow(exp(1), t1 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), 2.0t1 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - noinline_pow(exp(1), (t1 + 6.0 * ((eps + t) + t2)) / 2.0)) / ((20.0 * noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                    else
+                                                        if ((t1 > 0.0 && t1 + t2 > 0.0) && t1 + t2 < eps + t) && (t2 == 0.0 || eps + t >= 0.0 && t2 <= 0.0)
+                                                            let c7 = noinline_pow(exp(1), t1)
+                                                                begin
+                                                                    (((((((20.0c7 - noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 5.0 / c1) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) + 16.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((-eps - t) + 3.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + c7))
+                                                                end
+                                                            end
+                                                        else
+                                                            if ((((t1 + t2 < 0.0 && t2 < eps + t) && t1 + t2 > eps + t) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
+                                                                let c8 = noinline_pow(exp(1), t1)
+                                                                    begin
+                                                                        ((-1.0 / 20.0) * (((((((20.0c8 + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 5.0 * noinline_pow(exp(1), (eps + t) - t2)) + 16.0 * noinline_pow(exp(1), t2 / 2.0)) - noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + c8)
+                                                                    end
+                                                                end
+                                                            else
+                                                                0.0
+                                                            end
+                                                        end
+                                                    end
+                                                end
                                             end
                                         end
                                     end
                                 end
                             end
-                        end) + if (((t1 > 0.0 && t2 > 0.0) && t1 == t2) && eps + t <= t1) && t2 < eps + t
-                        (-1.0 + noinline_pow(exp(1), t2)) / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
-                    else
-                        if ((t1 > 0.0 && t2 > 0.0) && t1 == t2) && t1 + t2 < eps + t
-                            ((-1.0 + noinline_pow(exp(1), t2)) * (noinline_pow(exp(1), t1) + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
+                        end - if (((t1 > 0.0 && eps + t2 > t) && t2 < 0.0) && t <= eps) && (t1 + t2 == 0.0 || t1 + t2 >= 0.0 && (eps + t1) + t2 >= t)
+                            (((20.0 - 5.0 / c1) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
                         else
-                            if ((t1 + t2 >= eps + t && t1 <= 0.0) && t1 + t2 > 0.0) && eps + t > 0.0
-                                ((noinline_pow(exp(1), (-eps - t) + t2) * (-1.0 + noinline_pow(exp(1), eps + t))) * (1.0 + noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
+                            if (((t1 > 0.0 && t2 < 0.0) && t < eps) && t1 + t2 < 0.0) && eps + t2 >= t
+                                let c9 = noinline_pow(exp(1), t1 / 2.0)
+                                    begin
+                                        ((-1.0 / 20.0) * ((((((((((((20.0 + 20.0c9) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + c9)
+                                    end
+                                end
                             else
-                                if (((t1 > 0.0 && t2 <= 0.0) && eps + t > 0.0) && eps + t <= t1 + t2) && t1 + t2 > 0.0
-                                    ((-1.0 + noinline_pow(exp(1), eps + t)) * (1.0 + noinline_pow(exp(1), t2))) / ((2.0 * noinline_pow(exp(1), t2)) * (-1.0 + noinline_pow(exp(1), t1)))
+                                if (t1 + t2 < 0.0 && t <= eps) && (((eps + t1) + t2 == t && eps + t2 < t) && t2 <= 0.0 || (eps + t1) + t2 >= t && t1 <= 0.0)
+                                    let c10 = noinline_pow(exp(1), t1 / 2.0)
+                                        begin
+                                            ((-1.0 / 20.0) * ((((((((((((((((((15.0 - noinline_pow(exp(1), -3.0t1)) - noinline_pow(exp(1), (-5.0t1) / 2.0)) - noinline_pow(exp(1), -2.0t1)) - noinline_pow(exp(1), (-3.0t1) / 2.0)) - c2) + 15.0 / c10) + 15.0c10) - 16.0 * noinline_pow(exp(1), t1 + t2 / 2.0)) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) + noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + c10)
+                                        end
+                                    end
                                 else
-                                    if (((t1 > 0.0 && t2 > 0.0) && t1 < t2) && t1 < eps + t) && eps + t <= t2
-                                        (noinline_pow(exp(1), (-eps - t) + t2) * ((-1.0 + 2.0 * noinline_pow(exp(1), eps + t)) - noinline_pow(exp(1), t1))) / (2.0 * (-1.0 + noinline_pow(exp(1), t2)))
+                                    if ((t2 > 0.0 && t1 > 0.0) && eps + t2 < t) && t <= (eps + t1) + t2
+                                        ((-1.0 / 20.0) * (((20.0 - 5.0 * noinline_pow(exp(1), (-eps + t) - t2)) - 16.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2)))) / (-1.0 + noinline_pow(exp(1), t1))
                                     else
-                                        if (((t1 > 0.0 && t2 > 0.0) && t2 < t1) && eps + t <= t1) && t2 < eps + t
-                                            -(((-2.0 + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (eps + t) - t2)) / (2.0 - 2.0 * noinline_pow(exp(1), t1)))
+                                        if t1 > 0.0 && ((t > eps && (eps + t1) + t2 >= t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && t < eps) && eps + t2 <= t)
+                                            ((-1.0 / 20.0) * (((((5.0 - 5.0 * noinline_pow(exp(1), -eps + t)) + 16.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) - noinline_pow(exp(1), 4.0t2)) - 16.0 * noinline_pow(exp(1), ((eps - t) + 3.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2))) / (c1 * (-1.0 + noinline_pow(exp(1), t1)))
                                         else
-                                            smooth_df_ab_c_d_dt2_part40(t, t1, t2, eps)
+                                            if (t1 > 0.0 && t2 > 0.0) && (eps + t1) + t2 < t
+                                                let c11 = noinline_pow(exp(1), 3.0t)
+                                                    begin
+                                                        ((((((((((((20.0c11 + 20.0 * noinline_pow(exp(1), 3.0t + t1 / 2.0)) + noinline_pow(exp(1), 3.0 * (eps + t2))) - 16.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) / ((20.0c11) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                    end
+                                                end
+                                            else
+                                                if (t1 + t2 > 0.0 && (eps + t1) + t2 < t) && t1 <= 0.0
+                                                    let c12 = noinline_pow(exp(1), 3.0 * (t + t1))
+                                                        begin
+                                                            ((((((((((((((((((-(noinline_pow(exp(1), 3.0t)) - noinline_pow(exp(1), 3.0t + t1 / 2.0)) + 15.0c12) - noinline_pow(exp(1), 3.0t + t1)) - noinline_pow(exp(1), 3.0t + (3.0t1) / 2.0)) - noinline_pow(exp(1), 3.0t + 2.0t1)) + 15.0 * noinline_pow(exp(1), 3.0t + (5.0t1) / 2.0)) + 15.0 * noinline_pow(exp(1), 3.0t + (7.0t1) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) + noinline_pow(exp(1), 3.0 * ((eps + 2.0t1) + t2))) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 6.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 7.0t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 8.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 4.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (9.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 5.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (11.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (13.0t1) / 2.0) + 3.0t2)) / ((20.0c12) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                        end
+                                                    end
+                                                else
+                                                    if t > eps && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && eps + t2 >= t) && (eps + t1) + t2 >= t) || t1 <= 0.0) || t2 <= 0.0 && eps + t2 <= t) || ((eps + t1) + t2 < t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0)) || ((eps + t1) + t2 < t && t < eps) && (t2 < 0.0 && eps + t2 < t || t1 <= 0.0)
+                                                        (((((((((((((((((((((16.0 * noinline_pow(exp(1), 3.0t + t2 / 2.0) + 16.0 * noinline_pow(exp(1), (3.0t + t1) + t2 / 2.0)) + noinline_pow(exp(1), 3.0 * (eps + t2))) - noinline_pow(exp(1), 3.0 * (t + t2))) - 16.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - noinline_pow(exp(1), 3.0 * ((t + t1) + t2))) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) + 16.0 * noinline_pow(exp(1), ((6.0t + t1) + t2) / 2.0)) - 16.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + t1 / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - noinline_pow(exp(1), (3.0t + t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + (3.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) - noinline_pow(exp(1), (3.0t + 2.0t1) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + (5.0t1) / 2.0) + 3.0t2)) + noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) - noinline_pow(exp(1), (3.0t + (7.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0t)) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                    else
+                                                        if ((t1 > 0.0 && t1 + t2 > 0.0) && (eps + t1) + t2 < t) && (t2 == 0.0 || t >= eps && t2 <= 0.0)
+                                                            let c13 = noinline_pow(exp(1), t1)
+                                                                begin
+                                                                    (((((((20.0c13 - 5.0 / c1) - 16.0 * noinline_pow(exp(1), t2 / 2.0)) + noinline_pow(exp(1), 3.0t2)) + 16.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) - noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 16.0 * noinline_pow(exp(1), (((eps - t) + 3.0t1) + t2) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + c13))
+                                                                end
+                                                            end
+                                                        else
+                                                            if ((((t1 + t2 < 0.0 && eps + t2 < t) && (eps + t1) + t2 > t) && t1 > 0.0) && t2 <= 0.0) && t <= eps
+                                                                let c14 = noinline_pow(exp(1), t1)
+                                                                    begin
+                                                                        ((-1.0 / 20.0) * (((((((20.0c14 - 5.0 * noinline_pow(exp(1), (-eps + t) - t2)) + 16.0 * noinline_pow(exp(1), t2 / 2.0)) - noinline_pow(exp(1), 3.0t2)) - 16.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 16.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + c14)
+                                                                    end
+                                                                end
+                                                            else
+                                                                0.0
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
                                         end
                                     end
                                 end
                             end
-                        end
-                    end)) / ((2.0 * noinline_pow(exp(1), t2)) * eps)
-end
-
-function smooth_df_ab_c_d_dt2_part42(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (10.0 * (-1.0 + noinline_pow(exp(1), 2.0t2))) * (if t2 < 0.0 && t <= eps + t2
-                    (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
-                        (((-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t)) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t))
-                    else
-                        if t2 > 0.0 && eps + t2 < t
-                            ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0
-                        else
-                            if (eps + t2 >= t && t2 > 0.0) && t > eps
-                                (-1.0 / 5.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end - if t2 < 0.0 && eps + t <= t2
-                    (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
-                        (((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                    else
-                        if t2 > 0.0 && t2 < eps + t
-                            ((((2.0 - 5.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                        else
-                            if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
-                                ((-1.0 + coth(t2)) * ((1.0 - noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end)
-end
-
-function smooth_df_ab_c_d_dt2_part43(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if t2 < 0.0 && t <= eps + t2
-            ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-        else
-            if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
-                ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t))
-            else
-                if t2 > 0.0 && eps + t2 < t
-                    ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * (-1.0 + coth(t2))) / 25.0
-                else
-                    if (eps + t2 >= t && t2 > 0.0) && t > eps
-                        (-1.0 / 25.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
-                    else
-                        0.0
-                    end
-                end
-            end
+                        end)) / ((6.0c1) * eps)
         end
 end
 
-function smooth_df_ab_c_d_dt2_part44(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (5.0 * (-1.0 + noinline_pow(exp(1), 2.0t2))) * (smooth_df_ab_c_d_dt2_part43(t, t1, t2, eps) - if t2 < 0.0 && eps + t <= t2
-                    ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
-                        ((-1.0 / 25.0) * ((((-1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), (5.0t2) / 2.0)) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2)))) / noinline_pow(exp(1), 3.0 * (eps + t))
-                    else
-                        if t2 > 0.0 && t2 < eps + t
-                            ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), 3.0 * (eps + t))) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                        else
-                            if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
-                                ((-1.0 + coth(t2)) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end)
-end
-
-function smooth_df_ab_c_d_dt2_part45(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((5.0 * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) * (1.0 + 2.0 * noinline_pow(exp(1), t2))) * (if t2 > 0.0 && (eps + t) - t2 > 0.0
-                        0.0
-                    else
-                        if (t2 > 0.0 && eps + t > 0.0) && (eps + t) - t2 <= 0.0
-                            ((6.0 * noinline_pow(exp(1), 3.0t2) - 6.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * noinline_pow(1.0 + 2.0 * noinline_pow(exp(1), t2), 2.0))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 3.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                        else
-                            0.0
-                        end
-                    end - if t2 > 0.0 && (eps - t) + t2 < 0.0
-                        0.0
-                    else
-                        if (t2 > 0.0 && eps - t < 0.0) && (eps - t) + t2 >= 0.0
-                            ((6.0 * noinline_pow(exp(1), 3.0t2) - 6.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * noinline_pow(1.0 + 2.0 * noinline_pow(exp(1), t2), 2.0))) - ((2.0 * noinline_pow(exp(1), t2)) * (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2))) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 3.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                        else
-                            0.0
-                        end
-                    end) + ((10.0 * noinline_pow(exp(1), t2)) * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) * (if t2 > 0.0 && t2 < eps + t
-                        1.0
-                    else
-                        if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
-                            (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                        else
-                            0.0
-                        end
-                    end - if t2 > 0.0 && eps + t2 < t
-                        1.0
-                    else
-                        if (t2 > 0.0 && t > eps) && eps + t2 >= t
-                            (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (1.0 + 2.0 * noinline_pow(exp(1), t2)))
-                        else
-                            0.0
-                        end
-                    end)
-end
-
-function smooth_df_ab_c_d_dt2_part46(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (20.0 * noinline_pow(exp(1), 2.0t2)) * (if t2 < 0.0 && t <= eps + t2
-                    (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
-                        (((-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t)) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t))
-                    else
-                        if t2 > 0.0 && eps + t2 < t
-                            ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0
-                        else
-                            if (eps + t2 >= t && t2 > 0.0) && t > eps
-                                (-1.0 / 5.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end - if t2 < 0.0 && eps + t <= t2
-                    (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
-                        (((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                    else
-                        if t2 > 0.0 && t2 < eps + t
-                            ((((2.0 - 5.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                        else
-                            if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
-                                ((-1.0 + coth(t2)) * ((1.0 - noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end)
-end
-
-function smooth_df_ab_c_d_dt2_part47(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if t2 < 0.0 && t <= eps + t2
-            ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-        else
-            if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
-                ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t))
-            else
-                if t2 > 0.0 && eps + t2 < t
-                    ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * (-1.0 + coth(t2))) / 25.0
-                else
-                    if (eps + t2 >= t && t2 > 0.0) && t > eps
-                        (-1.0 / 25.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
-                    else
-                        0.0
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part48(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (10.0 * noinline_pow(exp(1), 2.0t2)) * (smooth_df_ab_c_d_dt2_part47(t, t1, t2, eps) - if t2 < 0.0 && eps + t <= t2
-                    ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
-                        ((-1.0 / 25.0) * ((((-1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), (5.0t2) / 2.0)) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2)))) / noinline_pow(exp(1), 3.0 * (eps + t))
-                    else
-                        if t2 > 0.0 && t2 < eps + t
-                            ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), 3.0 * (eps + t))) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                        else
-                            if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
-                                ((-1.0 + coth(t2)) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end)
-end
-
-function smooth_df_ab_c_d_dt2_part49(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if t2 < 0.0 && (eps - t) + t2 >= 0.0
-            (((((((2.0 * (-1.0 + noinline_pow(exp(1), t2))) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 2.0t2)) - ((((3.0 * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * (((noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 4.0 * noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) - (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0t2))
-        else
-            if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
-                (noinline_pow(exp(1), -3.0t + 5.0t2) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (-1.0 + coth(t2)) - (((-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t)) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0t))
-            else
-                if t2 > 0.0 && (eps - t) + t2 < 0.0
-                    ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (-10.0 * noinline_pow(exp(1), 5.0t2) + 10.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0 - ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * noinline_pow(csch(t2), 2.0)) / 10.0
-                else
-                    if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
-                        ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 5.0
-                    else
-                        0.0
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part50(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (10.0 * (-1.0 + noinline_pow(exp(1), 2.0t2))) * (smooth_df_ab_c_d_dt2_part49(t, t1, t2, eps) - if t2 < 0.0 && (eps + t) - t2 <= 0.0
-                    (((((((2.0 * (-1.0 + noinline_pow(exp(1), t2))) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 2.0t2)) - ((((3.0 * noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0)) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * (noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) + (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * (((noinline_pow(exp(1), t2) + 2.0 * noinline_pow(exp(1), 2.0t2)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 4.0 * noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0 * noinline_pow(exp(1), 3.0t2))) - (((noinline_pow(-1.0 + noinline_pow(exp(1), t2), 2.0) * ((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2))) * ((((1.0 + noinline_pow(exp(1), t2)) + noinline_pow(exp(1), 2.0t2)) + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
-                        (noinline_pow(exp(1), -3.0 * (eps + t) + 5.0t2) * (-1.0 + noinline_pow(exp(1), 3.0 * (eps + t)))) * (-1.0 + coth(t2)) - (((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                    else
-                        if t2 > 0.0 && (eps + t) - t2 > 0.0
-                            ((-10.0 * noinline_pow(exp(1), 5.0t2) + 10.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - ((((2.0 - 5.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * noinline_pow(csch(t2), 2.0)) / (10.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                        else
-                            if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
-                                ((-1.0 / 5.0) * (noinline_pow(csch(t2), 2.0) * ((1.0 - noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / noinline_pow(exp(1), 3.0 * (eps + t))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end)
-end
-
-function smooth_df_ab_c_d_dt2_part51(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((((noinline_pow(exp(1), -3.0t + (5.0t2) / 2.0) * (noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / 10.0 + ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * ((((((5.0 * noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) / 2.0 + (5.0 * noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0)) / 2.0)) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t))) - ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0t))
-end
-
-function smooth_df_ab_c_d_dt2_part52(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return ((-1.0 / 10.0) * (((noinline_pow(exp(1), -3.0 * (eps + t) + (5.0t2) / 2.0) * (-1.0 + noinline_pow(exp(1), (eps + t) / 2.0))) * (((((((((((1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), (5.0t2) / 2.0)) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) - ((((-1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * ((((((5.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) / 2.0 + (5.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) / 2.0) + (5.0 * noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0)) / 2.0)) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))) + ((((-1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((1.0 + noinline_pow(exp(1), (eps + t) / 2.0)) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), (5.0t2) / 2.0)) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-end
-
-function smooth_df_ab_c_d_dt2_part53(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return if t2 < 0.0 && (eps - t) + t2 >= 0.0
-            (-3.0 * ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t2)) + ((((((-30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) + 33.0 * noinline_pow(exp(1), 3.0t2)) + 55.0 * noinline_pow(exp(1), 5.0t2)) - 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + 8.0 * noinline_pow(exp(1), 8.0t2)) + ((((30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) - 33.0 * noinline_pow(exp(1), 3.0t2)) - 55.0 * noinline_pow(exp(1), 5.0t2)) + 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - 8.0 * noinline_pow(exp(1), 8.0t2)) * coth(t2)) - (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-        else
-            if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
-                smooth_df_ab_c_d_dt2_part51(t, t1, t2, eps)
-            else
-                if t2 > 0.0 && (eps - t) + t2 < 0.0
-                    ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * ((5.0 * noinline_pow(exp(1), 5.0t2) - 30.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + 25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 25.0 - ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * noinline_pow(csch(t2), 2.0)) / 25.0
-                else
-                    if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
-                        ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 25.0
-                    else
-                        0.0
-                    end
-                end
-            end
-        end
-end
-
-function smooth_df_ab_c_d_dt2_part54(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (5.0 * (-1.0 + noinline_pow(exp(1), 2.0t2))) * (smooth_df_ab_c_d_dt2_part53(t, t1, t2, eps) - if t2 < 0.0 && (eps + t) - t2 <= 0.0
-                    (-3.0 * ((((((1.0 - 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) + 11.0 * noinline_pow(exp(1), 3.0t2)) + 11.0 * noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + noinline_pow(exp(1), 8.0t2)) + (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t2)) + ((((((-30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) + 33.0 * noinline_pow(exp(1), 3.0t2)) + 55.0 * noinline_pow(exp(1), 5.0t2)) - 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) + 8.0 * noinline_pow(exp(1), 8.0t2)) + ((((30.0 * noinline_pow(exp(1), (5.0t2) / 2.0) - 33.0 * noinline_pow(exp(1), 3.0t2)) - 55.0 * noinline_pow(exp(1), 5.0t2)) + 66.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - 8.0 * noinline_pow(exp(1), 8.0t2)) * coth(t2)) - (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0t2) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0t2)) - 11.0 * noinline_pow(exp(1), 5.0t2)) + 12.0 * noinline_pow(exp(1), (11.0t2) / 2.0)) - noinline_pow(exp(1), 8.0t2)) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0t2))
-                else
-                    if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
-                        smooth_df_ab_c_d_dt2_part52(t, t1, t2, eps)
-                    else
-                        if t2 > 0.0 && (eps + t) - t2 > 0.0
-                            (((5.0 * noinline_pow(exp(1), 5.0t2) - 30.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + 25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t))) - ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), 3.0 * (eps + t))) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * noinline_pow(csch(t2), 2.0)) / (25.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
-                        else
-                            if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
-                                ((-1.0 / 25.0) * (noinline_pow(csch(t2), 2.0) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0 * noinline_pow(exp(1), 3.0 * (eps + t))) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / noinline_pow(exp(1), 3.0 * (eps + t))
-                            else
-                                0.0
-                            end
-                        end
-                    end
-                end)
-end
-
-function smooth_df_ab_c_d_dt2_part55(t::Float64, t1::Float64, t2::Float64, eps::Float64)
-    return (((((smooth_df_ab_c_d_dt2_part17(t, t1, t2, eps) + ((1.0 - noinline_pow(exp(1), -t1)) * (if ((t1 + t2 >= 0.0 && (eps + t) - t2 < 0.0) && t2 < 0.0) && t1 > 0.0
-                                                ((5.0 / noinline_pow(exp(1), t2) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
+function smooth_df_ab_c_d_dt2_part3(t::Float64, t1::Float64, t2::Float64, eps::Float64)
+    return let c1 = noinline_pow(exp(1), t2), c2 = noinline_pow(exp(1), -t1)
+            ((smooth_df_ab_c_d_dt2_part1(t, t1, t2, eps) + ((1.0 - c2) * (if ((t1 + t2 >= 0.0 && (eps + t) - t2 < 0.0) && t2 < 0.0) && t1 > 0.0
+                                        ((5.0 / c1 - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                                    else
+                                        if ((((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && (eps + t) - t2 <= 0.0 || (((((eps + t) - t1) - t2 == 0.0 && (eps + t) - t2 > 0.0) && t1 + t2 < 0.0) && eps + t <= 0.0) && t2 <= 0.0) || ((((eps + t) - t1) - t2 <= 0.0 && t1 + t2 < 0.0) && eps + t <= 0.0) && t1 <= 0.0
+                                            ((-1.0 / 20.0) * ((((((((((-8.0 * noinline_pow(exp(1), t1 + t2 / 2.0) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
+                                        else
+                                            if ((t2 > 0.0 && t1 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0
+                                                ((-1.0 / 20.0) * ((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 5.0 * noinline_pow(exp(1), (eps + t) - t2)) - 8.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0))) / (-1.0 + noinline_pow(exp(1), t1))
                                             else
-                                                if ((((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && (eps + t) - t2 <= 0.0 || (((((eps + t) - t1) - t2 == 0.0 && (eps + t) - t2 > 0.0) && t1 + t2 < 0.0) && eps + t <= 0.0) && t2 <= 0.0) || ((((eps + t) - t1) - t2 <= 0.0 && t1 + t2 < 0.0) && eps + t <= 0.0) && t1 <= 0.0
-                                                    ((-1.0 / 20.0) * ((((((((((-8.0 * noinline_pow(exp(1), t1 + t2 / 2.0) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
+                                                if (((t2 == 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps + t < 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps + t) - t2 >= 0.0
+                                                    let c3 = noinline_pow(exp(1), t1), c4 = noinline_pow(exp(1), 4.0t2), c5 = noinline_pow(exp(1), (3.0t2) / 2.0), c6 = noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2), c7 = noinline_pow(exp(1), ((-eps - t) + 3.0t2) / 2.0)
+                                                        begin
+                                                            (((((5.0 - 5.0 * noinline_pow(exp(1), eps + t)) + 16.0c5) - c4) - 16.0c7) + c6) / ((20.0c1) * (-1.0 + c3)) - (((24.0c5 - 4.0c4) - 24.0c7) + 4.0c6) / ((20.0c1) * (-1.0 + c3))
+                                                        end
+                                                    end
                                                 else
-                                                    smooth_df_ab_c_d_dt2_part12(t, t1, t2, eps)
+                                                    if (t1 > 0.0 && t2 > 0.0) && ((eps + t) - t1) - t2 > 0.0
+                                                        ((((((((((-8.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                    else
+                                                        if (t1 + t2 > 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
+                                                            ((((((((((3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2)) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 6.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 7.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + 8.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (9.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 5.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (11.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 6.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (13.0t1) / 2.0 + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t1))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                        else
+                                                            if (((((((t2 == 0.0 && t1 + t2 == 0.0) && eps + t > 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 <= 0.0) && ((eps + t) - t1) - t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) || ((t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 > 0.0) || (t1 + t2 == 0.0 && eps + t > 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0) || (eps + t < 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
+                                                                (((((((((((((((((((((8.0 * noinline_pow(exp(1), 3.0 * (eps + t) + t2 / 2.0) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t)) / 2.0 + t1) + t2 / 2.0)) + 8.0 * noinline_pow(exp(1), (3.0 * (eps + t) + t1) + t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t2))) - 8.0 * noinline_pow(exp(1), (5.0 * (eps + t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) - 3.0 * noinline_pow(exp(1), 3.0 * (((eps + t) + t1) + t2))) - 8.0 * noinline_pow(exp(1), ((5.0 * (eps + t) + t1) + t2) / 2.0)) + 8.0 * noinline_pow(exp(1), ((6.0 * (eps + t) + t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0 * (t1 + 2.0 * ((eps + t) + t2))) / 2.0)) - 3.0 * noinline_pow(exp(1), t1 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0 * ((eps + t) + t2))) - 3.0 * noinline_pow(exp(1), (t1 + 6.0 * ((eps + t) + t2)) / 2.0)) / ((20.0 * noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                            else
+                                                                if ((t2 == 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps + t >= 0.0
+                                                                    ((((((-3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 5.0 / c1) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 8.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((-eps - t) + 3.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                                                                else
+                                                                    if ((((t1 + t2 < 0.0 && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 < 0.0) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
+                                                                        ((-1.0 / 20.0) * ((((((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 5.0 * noinline_pow(exp(1), (eps + t) - t2)) + 8.0 * noinline_pow(exp(1), t2 / 2.0)) - 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), ((-eps - t) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + noinline_pow(exp(1), t1))
+                                                                    else
+                                                                        0.0
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
                                                 end
-                                            end - smooth_df_ab_c_d_dt2_part16(t, t1, t2, eps))) / ((6.0 * noinline_pow(exp(1), t2)) * eps)) - smooth_df_ab_c_d_dt2_part24(t, t1, t2, eps)) + smooth_df_ab_c_d_dt2_part28(t, t1, t2, eps)) - smooth_df_ab_c_d_dt2_part31(t, t1, t2, eps)) + smooth_df_ab_c_d_dt2_part38(t, t1, t2, eps)) + smooth_df_ab_c_d_dt2_part41(t, t1, t2, eps)
+                                            end
+                                        end
+                                    end - if (((t1 + t2 == 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0 || ((((t1 + t2 >= 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0) && ((eps - t) + t1) + t2 >= 0.0
+                                        ((5.0 / c1 - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                                    else
+                                        if ((((t1 > 0.0 && t2 < 0.0) && eps - t > 0.0) && t1 + t2 < 0.0) && (eps - t) + t2 >= 0.0 || (((((eps - t) + t1) + t2 == 0.0 && (eps - t) + t2 < 0.0) && t1 + t2 < 0.0) && eps - t >= 0.0) && t2 <= 0.0) || ((((eps - t) + t1) + t2 >= 0.0 && t1 + t2 < 0.0) && eps - t >= 0.0) && t1 <= 0.0
+                                            ((-1.0 / 20.0) * ((((((((((-8.0 * noinline_pow(exp(1), t1 + t2 / 2.0) - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), (t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (5.0t1) / 2.0 + 3.0t2)) + 3.0 * noinline_pow(exp(1), (7.0t1) / 2.0 + 3.0t2))) / (1.0 + noinline_pow(exp(1), t1 / 2.0))
+                                        else
+                                            if ((t2 > 0.0 && t1 > 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0
+                                                ((-1.0 / 20.0) * ((5.0 * noinline_pow(exp(1), (-eps + t) - t2) - 8.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2)))) / (-1.0 + noinline_pow(exp(1), t1))
+                                            else
+                                                if (((t2 == 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps - t > 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps - t) + t2 <= 0.0
+                                                    let c8 = noinline_pow(exp(1), t1), c9 = noinline_pow(exp(1), 4.0t2), c10 = noinline_pow(exp(1), (3.0t2) / 2.0), c11 = noinline_pow(exp(1), ((eps - t) + 3.0t2) / 2.0), c12 = noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)
+                                                        begin
+                                                            (((((5.0 - 5.0 * noinline_pow(exp(1), -eps + t)) + 16.0c10) - c9) - 16.0c11) + c12) / ((20.0c1) * (-1.0 + c8)) - (((24.0c10 - 4.0c9) - 24.0c11) + 4.0c12) / ((20.0c1) * (-1.0 + c8))
+                                                        end
+                                                    end
+                                                else
+                                                    if (t1 > 0.0 && t2 > 0.0) && ((eps - t) + t1) + t2 < 0.0
+                                                        ((((((((((3.0 * noinline_pow(exp(1), 3.0 * (eps + t2)) - 8.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0t)) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                    else
+                                                        if (t1 + t2 > 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
+                                                            ((((((((((3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps + 2.0t1) + t2))) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 6.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 7.0t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 8.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 4.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (9.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 5.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (11.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (13.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0 * (t + t1))) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                        else
+                                                            if (((((((t2 == 0.0 && t1 + t2 == 0.0) && eps - t < 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 >= 0.0) && ((eps - t) + t1) + t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) || ((t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 < 0.0) || (t1 + t2 == 0.0 && eps - t < 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0) || (eps - t > 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
+                                                                (((((((((((((((((((((8.0 * noinline_pow(exp(1), 3.0t + t2 / 2.0) + 8.0 * noinline_pow(exp(1), (3.0t + t1) + t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * (eps + t2))) - 3.0 * noinline_pow(exp(1), 3.0 * (t + t2))) - 8.0 * noinline_pow(exp(1), ((eps + 5.0t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 3.0 * noinline_pow(exp(1), 3.0 * ((t + t1) + t2))) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + t1) + t2) / 2.0)) + 8.0 * noinline_pow(exp(1), ((6.0t + t1) + t2) / 2.0)) - 8.0 * noinline_pow(exp(1), (((eps + 5.0t) + 2.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1 / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + t1 / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (3.0t1) / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + (3.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + 2.0t1) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (5.0t1) / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + (5.0t1) / 2.0) + 3.0t2)) + 3.0 * noinline_pow(exp(1), (3.0 * eps + (7.0t1) / 2.0) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0t + (7.0t1) / 2.0) + 3.0t2)) / ((20.0 * noinline_pow(exp(1), 3.0t)) * (1.0 + noinline_pow(exp(1), t1 / 2.0)))
+                                                            else
+                                                                if ((t2 == 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps - t <= 0.0
+                                                                    ((((((5.0 / c1 - 8.0 * noinline_pow(exp(1), t2 / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0t2)) + 8.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) - 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 8.0 * noinline_pow(exp(1), (((eps - t) + 3.0t1) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (20.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                                                                else
+                                                                    if ((((t1 + t2 < 0.0 && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 > 0.0) && t1 > 0.0) && t2 <= 0.0) && eps - t >= 0.0
+                                                                        ((-1.0 / 20.0) * ((((((5.0 * noinline_pow(exp(1), (-eps + t) - t2) + 8.0 * noinline_pow(exp(1), t2 / 2.0)) - 3.0 * noinline_pow(exp(1), 3.0t2)) - 8.0 * noinline_pow(exp(1), ((eps - t) + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 8.0 * noinline_pow(exp(1), (3.0t1 + t2) / 2.0)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2))) / (-1.0 + noinline_pow(exp(1), t1))
+                                                                    else
+                                                                        0.0
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end)) / ((6.0c1) * eps)) - smooth_df_ab_c_d_dt2_part2(t, t1, t2, eps)) + ((1.0 - c2) * (if ((t1 + t2 >= 0.0 && (eps + t) - t2 < 0.0) && t2 < 0.0) && t1 > 0.0
+                                -((3.0 / c1 - 3.0 * noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                            else
+                                if (((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && (eps + t) - t2 <= 0.0
+                                    (((3.0 * noinline_pow(exp(1), 3.0t2) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
+                                else
+                                    if (((eps + t < 0.0 && (eps + t) - t2 > 0.0) && t1 + t2 < 0.0) && ((eps + t) - t1) - t2 > 0.0) && t2 <= 0.0 || ((eps + t < 0.0 && t1 + t2 < 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
+                                        (((3.0 * (-1.0 + noinline_pow(exp(1), 3.0 * (eps + t)))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
+                                    else
+                                        if (((((t2 == 0.0 && t1 + t2 == 0.0) && eps + t > 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 <= 0.0) && ((eps + t) - t1) - t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps + t > 0.0) && (eps + t) - t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) || (t1 + t2 == 0.0 && eps + t > 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps + t > 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
+                                            ((3.0 * (-1.0 + noinline_pow(exp(1), 3.0 * (eps + t)))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
+                                        else
+                                            if (t1 + t2 > 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 <= 0.0
+                                                (((-3.0 * noinline_pow(exp(1), -3.0 * ((eps + t) + t1) + 3.0 * (t1 + t2))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
+                                            else
+                                                if (t1 > 0.0 && t2 > 0.0) && ((eps + t) - t1) - t2 > 0.0
+                                                    (((-3.0 * noinline_pow(exp(1), 3.0t2) - 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) - 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) - 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) / (4.0 * noinline_pow(exp(1), 3.0 * (eps + t)))
+                                                else
+                                                    if ((t2 > 0.0 && t1 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0
+                                                        -((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) - 3.0 * noinline_pow(exp(1), (eps + t) - t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                    else
+                                                        if (((t2 == 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 <= 0.0) && eps + t > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps + t < 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps + t) - t2 >= 0.0
+                                                            let c13 = noinline_pow(exp(1), t1), c14 = noinline_pow(exp(1), 4.0t2), c15 = noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2)
+                                                                begin
+                                                                    (4.0c14 - 4.0c15) / (c1 * (4.0 - 4.0c13)) - (((3.0 - 3.0 * noinline_pow(exp(1), eps + t)) + c14) - c15) / (c1 * (4.0 - 4.0c13))
+                                                                end
+                                                            end
+                                                        else
+                                                            if ((t2 == 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps + t >= 0.0
+                                                                -((((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) + 3.0 / c1) - 3.0 * noinline_pow(exp(1), 3.0t2)) - 3.0 * noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                            else
+                                                                if ((((t1 + t2 < 0.0 && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 < 0.0) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
+                                                                    -((((3.0 / noinline_pow(exp(1), 3.0 * ((eps + t) - t2)) - 3.0 * noinline_pow(exp(1), (eps + t) - t2)) - 3.0 * noinline_pow(exp(1), 3.0t2)) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                                else
+                                                                    if (((((eps + t) - t1) - t2 == 0.0 && (eps + t) - t2 > 0.0) && t1 + t2 < 0.0) && eps + t <= 0.0) && t2 <= 0.0 || ((((eps + t) - t1) - t2 <= 0.0 && t1 + t2 < 0.0) && eps + t <= 0.0) && t1 <= 0.0
+                                                                        let c16 = cosh(t1), c17 = cosh(t1 / 2.0), c18 = noinline_pow(exp(1), (3.0t2) / 2.0)
+                                                                            begin
+                                                                                (((3.0c18) * c17) * c16) * cosh((3.0 * (t1 + t2)) / 2.0) + (((3.0c18) * c17) * c16) * sinh((3.0 * (t1 + t2)) / 2.0)
+                                                                            end
+                                                                        end
+                                                                    else
+                                                                        0.0
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end - if (((t1 + t2 == 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0 || ((((t1 + t2 >= 0.0 && t2 < 0.0) && eps - t >= 0.0) && t1 > 0.0) && (eps - t) + t2 > 0.0) && ((eps - t) + t1) + t2 >= 0.0
+                                -((3.0 / c1 - 3.0 * noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                            else
+                                if (((t1 > 0.0 && t2 < 0.0) && eps - t > 0.0) && t1 + t2 < 0.0) && (eps - t) + t2 >= 0.0
+                                    (((3.0 * noinline_pow(exp(1), 3.0t2) + 3.0 * noinline_pow(exp(1), 3.0 * (t1 + t2))) + 3.0 * noinline_pow(exp(1), t1 + 3.0t2)) + 3.0 * noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
+                                else
+                                    if (((eps - t > 0.0 && (eps - t) + t2 < 0.0) && t1 + t2 < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t2 <= 0.0 || ((eps - t > 0.0 && t1 + t2 < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
+                                        ((((3.0 * noinline_pow(exp(1), -3.0t + 3.0t2)) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
+                                    else
+                                        if (((((t2 == 0.0 && t1 + t2 == 0.0) && eps - t < 0.0 || (((t2 >= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 >= 0.0) && ((eps - t) + t1) + t2 >= 0.0) || ((t2 <= 0.0 && t1 + t2 == 0.0) && eps - t < 0.0) && (eps - t) + t2 <= 0.0) || ((t2 <= 0.0 && t1 + t2 <= 0.0) && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) || (t1 + t2 == 0.0 && eps - t < 0.0) && t1 <= 0.0) || ((t1 + t2 <= 0.0 && eps - t < 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
+                                            (((3.0 * noinline_pow(exp(1), -3.0t + 3.0t2)) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / 4.0
+                                        else
+                                            if (t1 + t2 > 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 <= 0.0
+                                                (((-3.0 * noinline_pow(exp(1), -3.0 * (t + t1) + 3.0 * ((eps + t1) + t2))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
+                                            else
+                                                if (t1 > 0.0 && t2 > 0.0) && ((eps - t) + t1) + t2 < 0.0
+                                                    (((-3.0 * noinline_pow(exp(1), 3.0 * (eps + t2)) - 3.0 * noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - 3.0 * noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - 3.0 * noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) / (4.0 * noinline_pow(exp(1), 3.0t))
+                                                else
+                                                    if ((t2 > 0.0 && t1 > 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0
+                                                        -((-3.0 * noinline_pow(exp(1), (-eps + t) - t2) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                    else
+                                                        if (((t2 == 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 >= 0.0) && eps - t < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) || (((t2 < 0.0 && eps - t > 0.0) && t1 > 0.0) && t1 + t2 >= 0.0) && (eps - t) + t2 <= 0.0
+                                                            let c19 = noinline_pow(exp(1), t1), c20 = noinline_pow(exp(1), 4.0t2), c21 = noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)
+                                                                begin
+                                                                    (4.0c20 - 4.0c21) / (c1 * (4.0 - 4.0c19)) - (((3.0 - 3.0 * noinline_pow(exp(1), -eps + t)) + c20) - c21) / (c1 * (4.0 - 4.0c19))
+                                                                end
+                                                            end
+                                                        else
+                                                            if ((t2 == 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0 || (((t2 <= 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t1 + t2 > 0.0) && eps - t <= 0.0
+                                                                -((((3.0 / c1 - 3.0 * noinline_pow(exp(1), 3.0t2)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - 3.0 * noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                            else
+                                                                if ((((t1 + t2 < 0.0 && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 > 0.0) && t1 > 0.0) && t2 <= 0.0) && eps - t >= 0.0
+                                                                    -((((-3.0 * noinline_pow(exp(1), (-eps + t) - t2) - 3.0 * noinline_pow(exp(1), 3.0t2)) + 3.0 * noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) + 3.0 * noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                                else
+                                                                    if (((((eps - t) + t1) + t2 == 0.0 && (eps - t) + t2 < 0.0) && t1 + t2 < 0.0) && eps - t >= 0.0) && t2 <= 0.0 || ((((eps - t) + t1) + t2 >= 0.0 && t1 + t2 < 0.0) && eps - t >= 0.0) && t1 <= 0.0
+                                                                        let c22 = cosh(t1), c23 = cosh(t1 / 2.0), c24 = noinline_pow(exp(1), (3.0t2) / 2.0)
+                                                                            begin
+                                                                                (((3.0c24) * c23) * c22) * cosh((3.0 * (t1 + t2)) / 2.0) + (((3.0c24) * c23) * c22) * sinh((3.0 * (t1 + t2)) / 2.0)
+                                                                            end
+                                                                        end
+                                                                    else
+                                                                        0.0
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end)) / ((3.0c1) * eps)
+        end
+end
+
+function smooth_df_ab_c_d_dt2_part4(t::Float64, t1::Float64, t2::Float64, eps::Float64)
+    return let c1 = noinline_pow(exp(1), t2), c2 = noinline_pow(exp(1), -t1), c3 = noinline_pow(exp(1), -t2)
+            (smooth_df_ab_c_d_dt2_part3(t, t1, t2, eps) - ((1.0 - c2) * (if ((t1 + t2 >= 0.0 && eps + t < t2) && t2 < 0.0) && t1 > 0.0
+                                    -(((4.0 - 3.0 / c1) - noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                else
+                                    if (((t1 > 0.0 && t2 < 0.0) && eps + t < 0.0) && t1 + t2 < 0.0) && t2 >= eps + t
+                                        ((((-4.0 + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
+                                    else
+                                        if ((t1 + t2 < 0.0 && t1 + t2 < eps + t) && eps + t < 0.0) && (t2 < eps + t && t2 <= 0.0 || t1 <= 0.0)
+                                            (((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
+                                        else
+                                            if eps + t > 0.0 && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && t2 >= eps + t) && t1 + t2 >= eps + t) || t1 <= 0.0) || t2 <= 0.0 && t2 <= eps + t) || (t1 + t2 < eps + t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0))
+                                                ((-1.0 + noinline_pow(exp(1), 3.0 * (eps + t))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) - t2)))
+                                            else
+                                                if (t1 + t2 > 0.0 && t1 + t2 < eps + t) && t1 <= 0.0
+                                                    (((1.0 + noinline_pow(exp(1), t1)) * (1.0 + noinline_pow(exp(1), 2.0t1))) * (noinline_pow(exp(1), 3.0 * (eps + t)) - noinline_pow(exp(1), 3.0 * (t1 + t2)))) / (4.0 * noinline_pow(exp(1), 3.0 * ((eps + t) + t1)))
+                                                else
+                                                    if (t1 > 0.0 && t2 > 0.0) && t1 + t2 < eps + t
+                                                        let c4 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                            begin
+                                                                ((((4.0c4 - noinline_pow(exp(1), 3.0t2)) - noinline_pow(exp(1), 3.0 * (t1 + t2))) - noinline_pow(exp(1), t1 + 3.0t2)) - noinline_pow(exp(1), 2.0t1 + 3.0t2)) / (4.0c4)
+                                                            end
+                                                        end
+                                                    else
+                                                        if ((t2 > 0.0 && t1 > 0.0) && t2 < eps + t) && eps + t <= t1 + t2
+                                                            -(((-4.0 + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) + 3.0 * noinline_pow(exp(1), (eps + t) - t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                        else
+                                                            if t1 > 0.0 && ((eps + t > 0.0 && t1 + t2 >= eps + t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && eps + t < 0.0) && t2 <= eps + t)
+                                                                (((3.0 - 3.0 * noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), 4.0t2)) - noinline_pow(exp(1), -3.0 * (eps + t) + 4.0t2)) / (c1 * (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                            else
+                                                                if ((t1 > 0.0 && t1 + t2 > 0.0) && t1 + t2 < eps + t) && (t2 == 0.0 || eps + t >= 0.0 && t2 <= 0.0)
+                                                                    let c5 = noinline_pow(exp(1), t1)
+                                                                        begin
+                                                                            -(((((4.0c5 + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) - 3.0 / c1) - noinline_pow(exp(1), 3.0t2)) - noinline_pow(exp(1), (-3.0 * (eps + t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0c5))
+                                                                        end
+                                                                    end
+                                                                else
+                                                                    if ((((t1 + t2 < 0.0 && t2 < eps + t) && t1 + t2 > eps + t) && t1 > 0.0) && t2 <= 0.0) && eps + t <= 0.0
+                                                                        let c6 = noinline_pow(exp(1), t1)
+                                                                            begin
+                                                                                -(((((-4.0c6 + noinline_pow(exp(1), -3.0 * ((eps + t) - t2))) + 3.0 * noinline_pow(exp(1), (eps + t) - t2)) - noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0c6))
+                                                                            end
+                                                                        end
+                                                                    else
+                                                                        if (t1 + t2 < 0.0 && eps + t <= 0.0) && ((eps + t == t1 + t2 && t2 < eps + t) && t2 <= 0.0 || t1 + t2 >= eps + t && t1 <= 0.0)
+                                                                            (((2.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * sinh((3.0 * (t1 + t2)) / 2.0)
+                                                                        else
+                                                                            0.0
+                                                                        end
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end - if (((t1 > 0.0 && eps + t2 > t) && t2 < 0.0) && t <= eps) && (t1 + t2 == 0.0 || t1 + t2 >= 0.0 && (eps + t1) + t2 >= t)
+                                    -(((4.0 - 3.0 / c1) - noinline_pow(exp(1), 3.0t2)) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                else
+                                    if (((t1 > 0.0 && t2 < 0.0) && t < eps) && t1 + t2 < 0.0) && eps + t2 >= t
+                                        ((((-4.0 + noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * (t1 + t2))) + noinline_pow(exp(1), t1 + 3.0t2)) + noinline_pow(exp(1), 2.0t1 + 3.0t2)) / 4.0
+                                    else
+                                        if ((t1 + t2 < 0.0 && (eps + t1) + t2 < t) && t < eps) && (eps + t2 < t && t2 <= 0.0 || t1 <= 0.0)
+                                            (((noinline_pow(exp(1), -3.0t + 3.0t2) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (1.0 + noinline_pow(exp(1), t1))) * (1.0 + noinline_pow(exp(1), 2.0t1))) / 4.0
+                                        else
+                                            if t > eps && (t1 + t2 == 0.0 && (((t2 == 0.0 || (t2 >= 0.0 && eps + t2 >= t) && (eps + t1) + t2 >= t) || t1 <= 0.0) || t2 <= 0.0 && eps + t2 <= t) || ((eps + t1) + t2 < t && t1 + t2 <= 0.0) && (t1 <= 0.0 || t2 <= 0.0))
+                                                ((noinline_pow(exp(1), -3.0t + 3.0t2) * (-(noinline_pow(exp(1), 3.0 * eps)) + noinline_pow(exp(1), 3.0t))) * (((1.0 + noinline_pow(exp(1), t1)) + noinline_pow(exp(1), 2.0t1)) + noinline_pow(exp(1), 3.0t1))) / 4.0
+                                            else
+                                                if (t1 + t2 > 0.0 && (eps + t1) + t2 < t) && t1 <= 0.0
+                                                    ((-1.0 / 4.0) * (((1.0 + noinline_pow(exp(1), t1)) * (1.0 + noinline_pow(exp(1), 2.0t1))) * (-(noinline_pow(exp(1), 3.0t)) + noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))))) / noinline_pow(exp(1), 3.0 * (t + t1))
+                                                else
+                                                    if (t1 > 0.0 && t2 > 0.0) && (eps + t1) + t2 < t
+                                                        let c7 = noinline_pow(exp(1), 3.0t)
+                                                            begin
+                                                                ((((4.0c7 - noinline_pow(exp(1), 3.0 * (eps + t2))) - noinline_pow(exp(1), 3.0 * ((eps + t1) + t2))) - noinline_pow(exp(1), (3.0 * eps + t1) + 3.0t2)) - noinline_pow(exp(1), (3.0 * eps + 2.0t1) + 3.0t2)) / (4.0c7)
+                                                            end
+                                                        end
+                                                    else
+                                                        if ((t2 > 0.0 && t1 > 0.0) && eps + t2 < t) && t <= (eps + t1) + t2
+                                                            -(((-4.0 + 3.0 * noinline_pow(exp(1), (-eps + t) - t2)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) / (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                        else
+                                                            if t1 > 0.0 && ((t > eps && (eps + t1) + t2 >= t) && (t2 == 0.0 || t1 + t2 > 0.0 && t2 <= 0.0) || ((t2 < 0.0 && t1 + t2 >= 0.0) && t < eps) && eps + t2 <= t)
+                                                                (((3.0 - 3.0 * noinline_pow(exp(1), -eps + t)) + noinline_pow(exp(1), 4.0t2)) - noinline_pow(exp(1), (3.0 * eps - 3.0t) + 4.0t2)) / (c1 * (4.0 - 4.0 * noinline_pow(exp(1), t1)))
+                                                            else
+                                                                if ((t1 > 0.0 && t1 + t2 > 0.0) && (eps + t1) + t2 < t) && (t2 == 0.0 || t >= eps && t2 <= 0.0)
+                                                                    let c8 = noinline_pow(exp(1), t1)
+                                                                        begin
+                                                                            -(((((4.0c8 - 3.0 / c1) - noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) - noinline_pow(exp(1), ((3.0 * eps - 3.0t) + 4.0t1) + 3.0t2)) / (4.0 - 4.0c8))
+                                                                        end
+                                                                    end
+                                                                else
+                                                                    if ((((t1 + t2 < 0.0 && eps + t2 < t) && (eps + t1) + t2 > t) && t1 > 0.0) && t2 <= 0.0) && t <= eps
+                                                                        let c9 = noinline_pow(exp(1), t1)
+                                                                            begin
+                                                                                -(((((-4.0c9 + 3.0 * noinline_pow(exp(1), (-eps + t) - t2)) - noinline_pow(exp(1), 3.0t2)) + noinline_pow(exp(1), 3.0 * ((eps - t) + t2))) + noinline_pow(exp(1), 4.0t1 + 3.0t2)) / (4.0 - 4.0c9))
+                                                                            end
+                                                                        end
+                                                                    else
+                                                                        if (t1 + t2 < 0.0 && t <= eps) && (((eps + t1) + t2 == t && eps + t2 < t) && t2 <= 0.0 || (eps + t1) + t2 >= t && t1 <= 0.0)
+                                                                            (((2.0 * noinline_pow(exp(1), (3.0t2) / 2.0)) * cosh(t1 / 2.0)) * cosh(t1)) * sinh((3.0 * (t1 + t2)) / 2.0)
+                                                                        else
+                                                                            0.0
+                                                                        end
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end)) / ((3.0c1) * eps)) + (((1.0 - c2) * (1.0 - c3)) * (-(if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps - t) + t1 >= 0.0) && (eps - t) + t2 < 0.0
+                                    c1 / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                                else
+                                    if ((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && ((eps - t) + t1) + t2 < 0.0
+                                        let c10 = noinline_pow(exp(1), t1)
+                                            begin
+                                                ((-1.0 + c1) / (2.0 * (-1.0 + c10)) + (c10 + c1) / (2.0 * (-1.0 + c10))) - ((-1.0 + c1) * (c10 + c1)) / ((2.0c1) * (-1.0 + c10))
+                                            end
+                                        end
+                                    else
+                                        if ((((eps - t) + t1) + t2 >= 0.0 && t1 <= 0.0) && t1 + t2 > 0.0) && eps - t < 0.0
+                                            let c11 = noinline_pow(exp(1), eps), c12 = noinline_pow(exp(1), t), c13 = noinline_pow(exp(1), t1)
+                                                begin
+                                                    ((-1.0 / 2.0) * ((noinline_pow(exp(1), -t + 2.0t2) * (-c11 + c12)) * (1.0 + c13))) / noinline_pow(-1.0 + c1, 2.0) + ((noinline_pow(exp(1), -t + t2) * (-c11 + c12)) * (1.0 + c13)) / (2.0 * (-1.0 + c1))
+                                                end
+                                            end
+                                        else
+                                            if (((t1 > 0.0 && t2 <= 0.0) && eps - t < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 + t2 > 0.0
+                                                let c14 = noinline_pow(exp(1), t1), c15 = noinline_pow(exp(1), -eps + t)
+                                                    begin
+                                                        (-1.0 + c15) / (2.0 * (-1.0 + c14)) - ((-1.0 + c15) * (1.0 + c1)) / ((2.0c1) * (-1.0 + c14))
+                                                    end
+                                                end
+                                            else
+                                                if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps - t) + t1 < 0.0) && (eps - t) + t2 >= 0.0
+                                                    let c16 = noinline_pow(exp(1), eps), c17 = noinline_pow(exp(1), t), c18 = noinline_pow(exp(1), eps + t1)
+                                                        begin
+                                                            ((-1.0 / 2.0) * (noinline_pow(exp(1), -t + 2.0t2) * ((-c16 + 2.0c17) - c18))) / noinline_pow(-1.0 + c1, 2.0) + (noinline_pow(exp(1), -t + t2) * ((-c16 + 2.0c17) - c18)) / (2.0 * (-1.0 + c1))
+                                                        end
+                                                    end
+                                                else
+                                                    if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps - t) + t1 >= 0.0) && (eps - t) + t2 < 0.0
+                                                        noinline_pow(exp(1), (-eps + t) - t2) / (2.0 - 2.0 * noinline_pow(exp(1), t1))
+                                                    else
+                                                        if ((((t1 - t2 == 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t2 > 0.0
+                                                            let c19 = noinline_pow(exp(1), t1)
+                                                                begin
+                                                                    ((-1.0 / 2.0) * (c1 * ((noinline_pow(-1.0 + c1, 2.0) + (2.0c19) * cosh(t2)) - (2.0c19) * cosh(((eps - t) + t1) + t2)))) / ((-1.0 + c19) * noinline_pow(-1.0 + c1, 2.0)) + (((2.0c1) * (-1.0 + c1) + (2.0c19) * sinh(t2)) - (2.0c19) * sinh(((eps - t) + t1) + t2)) / ((2.0 * (-1.0 + c19)) * (-1.0 + c1))
+                                                                end
+                                                            end
+                                                        else
+                                                            if (((t1 > 0.0 && t2 > 0.0) && eps - t < 0.0) && (eps - t) + t1 >= 0.0) && (eps - t) + t2 >= 0.0
+                                                                let c20 = cosh(eps - t), c21 = noinline_pow(exp(1), t1)
+                                                                    begin
+                                                                        -((noinline_pow(exp(1), 2.0t2) * (-1.0 + c20)) / ((-1.0 + c21) * noinline_pow(-1.0 + c1, 2.0))) + (c1 * (-1.0 + c20)) / ((-1.0 + c21) * (-1.0 + c1))
+                                                                    end
+                                                                end
+                                                            else
+                                                                if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps - t) + t1 < 0.0) && (eps - t) + t2 >= 0.0
+                                                                    let c22 = cosh(eps - t), c23 = noinline_pow(exp(1), t1)
+                                                                        begin
+                                                                            -((c1 * ((c1 * (-1.0 + c22) + c23 * cosh(t2)) - c23 * cosh(((eps - t) + t1) + t2))) / ((-1.0 + c23) * noinline_pow(-1.0 + c1, 2.0))) + ((c1 * (-1.0 + c22) + c23 * sinh(t2)) - c23 * sinh(((eps - t) + t1) + t2)) / ((-1.0 + c23) * (-1.0 + c1))
+                                                                        end
+                                                                    end
+                                                                else
+                                                                    if ((t1 - t2 != 0.0 && ((eps - t) + t1) + t2 < 0.0) && t1 > 0.0) && t2 > 0.0
+                                                                        0.0
+                                                                    else
+                                                                        if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps - t) + t2 < 0.0) && (eps - t) + t1 >= 0.0
+                                                                            let c24 = cosh(eps - t), c25 = noinline_pow(exp(1), t1), c26 = sinh(eps - t), c27 = noinline_pow(exp(1), t1 + t2), c28 = noinline_pow(exp(1), -t1 + t2), c29 = noinline_pow(exp(1), 2.0t1 + t2)
+                                                                                begin
+                                                                                    ((((-2.0c1 - c28) + c27) + ((c3 + 2.0c1) - c29) * c24) + (-c3 - c29) * c26) / ((2.0 * (-1.0 + c25)) * (-1.0 + c1)) - (c1 * (((((2.0 - 2.0c1) - c28) + c27) + ((-c3 + 2.0c1) - c29) * c24) + (c3 - c29) * c26)) / ((2.0 * (-1.0 + c25)) * noinline_pow(-1.0 + c1, 2.0))
+                                                                                end
+                                                                            end
+                                                                        else
+                                                                            if ((((((t1 - t2 > 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t2 > 0.0 || ((((t1 - t2 < 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && eps - t >= 0.0) && t1 > 0.0) || ((((t1 - t2 < 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t2 > 0.0) || ((((t1 - t2 < 0.0 && (eps - t) + t1 < 0.0) && (eps - t) + t2 < 0.0) && ((eps - t) + t1) + t2 >= 0.0) && t1 > 0.0) && t1 + t2 <= 0.0
+                                                                                let c30 = cosh(eps - t), c31 = noinline_pow(exp(1), t1), c32 = sinh(eps - t), c33 = noinline_pow(exp(1), t1 + t2), c34 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                    begin
+                                                                                        (((((2.0c1) * (-c1 + c33) + (2.0c1) * ((1.0 - c1) + c33)) - (2.0c34) * c30) - (2.0c34) * c32) / (((2.0c1) * (-1.0 + c31)) * (-1.0 + c1)) - (((2.0c1) * ((1.0 - c1) + c33) - (1.0 + c34) * c30) - (-1.0 + c34) * c32) / ((2.0 * (-1.0 + c31)) * noinline_pow(-1.0 + c1, 2.0))) - (((2.0c1) * ((1.0 - c1) + c33) - (1.0 + c34) * c30) - (-1.0 + c34) * c32) / (((2.0c1) * (-1.0 + c31)) * (-1.0 + c1))
+                                                                                    end
+                                                                                end
+                                                                            else
+                                                                                if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps - t) + t1 < 0.0) && (eps - t) + t2 >= 0.0
+                                                                                    let c35 = cosh(eps - t), c36 = noinline_pow(exp(1), t1), c37 = sinh(eps - t), c38 = noinline_pow(exp(1), 2.0t2), c39 = noinline_pow(exp(1), t1 + t2), c40 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                        begin
+                                                                                            ((((-(c1 * (((-1.0 + 2.0c1) + c38) - 2.0c39)) - c1 * ((2.0c1 + 2.0c38) - 2.0c39)) - (-4.0c38 + 2.0c40) * c35) - (2.0c40) * c37) / (((2.0c1) * (-1.0 + c36)) * (-1.0 + c1)) - ((-(c1 * (((-1.0 + 2.0c1) + c38) - 2.0c39)) - ((1.0 - 2.0c38) + c40) * c35) - (-1.0 + c40) * c37) / ((2.0 * (-1.0 + c36)) * noinline_pow(-1.0 + c1, 2.0))) - ((-(c1 * (((-1.0 + 2.0c1) + c38) - 2.0c39)) - ((1.0 - 2.0c38) + c40) * c35) - (-1.0 + c40) * c37) / (((2.0c1) * (-1.0 + c36)) * (-1.0 + c1))
+                                                                                        end
+                                                                                    end
+                                                                                else
+                                                                                    if ((t1 > 0.0 && t2 <= 0.0) && ((eps - t) + t1) + t2 < 0.0) && t1 + t2 > 0.0
+                                                                                        let c41 = csch(t1 / 2.0)
+                                                                                            begin
+                                                                                                ((cosh(t2 / 2.0) * cosh((t1 + t2) / 2.0)) * c41) / 2.0 + ((c41 * sinh(t2 / 2.0)) * sinh((t1 + t2) / 2.0)) / 2.0
+                                                                                            end
+                                                                                        end
+                                                                                    else
+                                                                                        if (((eps - t) + t1) + t2 < 0.0 && t1 <= 0.0) && t1 + t2 > 0.0
+                                                                                            let c42 = cosh(t1 / 2.0), c43 = csch(t2 / 2.0)
+                                                                                                begin
+                                                                                                    ((c42 * cosh((t1 + t2) / 2.0)) * c43) / 2.0 - (((c42 * coth(t2 / 2.0)) * c43) * sinh((t1 + t2) / 2.0)) / 2.0
+                                                                                                end
+                                                                                            end
+                                                                                        else
+                                                                                            0.0
+                                                                                        end
+                                                                                    end
+                                                                                end
+                                                                            end
+                                                                        end
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end) + if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps + t) - t1 <= 0.0) && (eps + t) - t2 > 0.0
+                                c1 / (2.0 * (-1.0 + noinline_pow(exp(1), t1)))
+                            else
+                                if ((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && ((eps + t) - t1) - t2 > 0.0
+                                    let c44 = noinline_pow(exp(1), t1)
+                                        begin
+                                            ((-1.0 + c1) / (2.0 * (-1.0 + c44)) + (c44 + c1) / (2.0 * (-1.0 + c44))) - ((-1.0 + c1) * (c44 + c1)) / ((2.0c1) * (-1.0 + c44))
+                                        end
+                                    end
+                                else
+                                    if ((((eps + t) - t1) - t2 <= 0.0 && t1 <= 0.0) && t1 + t2 > 0.0) && eps + t > 0.0
+                                        let c45 = noinline_pow(exp(1), t1), c46 = noinline_pow(exp(1), eps + t)
+                                            begin
+                                                ((-1.0 / 2.0) * ((noinline_pow(exp(1), (-eps - t) + 2.0t2) * (-1.0 + c46)) * (1.0 + c45))) / noinline_pow(-1.0 + c1, 2.0) + ((noinline_pow(exp(1), (-eps - t) + t2) * (-1.0 + c46)) * (1.0 + c45)) / (2.0 * (-1.0 + c1))
+                                            end
+                                        end
+                                    else
+                                        if (((t1 > 0.0 && t2 <= 0.0) && eps + t > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 + t2 > 0.0
+                                            let c47 = noinline_pow(exp(1), t1), c48 = noinline_pow(exp(1), eps + t)
+                                                begin
+                                                    (-1.0 + c48) / (2.0 * (-1.0 + c47)) - ((-1.0 + c48) * (1.0 + c1)) / ((2.0c1) * (-1.0 + c47))
+                                                end
+                                            end
+                                        else
+                                            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps + t) - t1 > 0.0) && (eps + t) - t2 <= 0.0
+                                                let c49 = noinline_pow(exp(1), t1), c50 = noinline_pow(exp(1), eps + t)
+                                                    begin
+                                                        ((-1.0 / 2.0) * (noinline_pow(exp(1), (-eps - t) + 2.0t2) * ((-1.0 + 2.0c50) - c49))) / noinline_pow(-1.0 + c1, 2.0) + (noinline_pow(exp(1), (-eps - t) + t2) * ((-1.0 + 2.0c50) - c49)) / (2.0 * (-1.0 + c1))
+                                                    end
+                                                end
+                                            else
+                                                if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps + t) - t1 <= 0.0) && (eps + t) - t2 > 0.0
+                                                    noinline_pow(exp(1), (eps + t) - t2) / (2.0 - 2.0 * noinline_pow(exp(1), t1))
+                                                else
+                                                    if ((((t1 - t2 == 0.0 && (eps + t) - t1 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t2 > 0.0
+                                                        let c51 = noinline_pow(exp(1), t1)
+                                                            begin
+                                                                ((-1.0 / 2.0) * (c1 * ((noinline_pow(-1.0 + c1, 2.0) - (2.0c51) * cosh(((eps + t) - t1) - t2)) + (2.0c51) * cosh(t2)))) / ((-1.0 + c51) * noinline_pow(-1.0 + c1, 2.0)) + (((2.0c1) * (-1.0 + c1) + (2.0c51) * sinh(((eps + t) - t1) - t2)) + (2.0c51) * sinh(t2)) / ((2.0 * (-1.0 + c51)) * (-1.0 + c1))
+                                                            end
+                                                        end
+                                                    else
+                                                        if (((t1 > 0.0 && t2 > 0.0) && eps + t > 0.0) && (eps + t) - t1 <= 0.0) && (eps + t) - t2 <= 0.0
+                                                            let c52 = cosh(eps + t), c53 = noinline_pow(exp(1), t1)
+                                                                begin
+                                                                    -((noinline_pow(exp(1), 2.0t2) * (-1.0 + c52)) / ((-1.0 + c53) * noinline_pow(-1.0 + c1, 2.0))) + (c1 * (-1.0 + c52)) / ((-1.0 + c53) * (-1.0 + c1))
+                                                                end
+                                                            end
+                                                        else
+                                                            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 == 0.0) && (eps + t) - t1 > 0.0) && (eps + t) - t2 <= 0.0
+                                                                let c54 = cosh(eps + t), c55 = noinline_pow(exp(1), t1)
+                                                                    begin
+                                                                        -((c1 * ((c1 * (-1.0 + c54) - c55 * cosh(((eps + t) - t1) - t2)) + c55 * cosh(t2))) / ((-1.0 + c55) * noinline_pow(-1.0 + c1, 2.0))) + ((c1 * (-1.0 + c54) + c55 * sinh(((eps + t) - t1) - t2)) + c55 * sinh(t2)) / ((-1.0 + c55) * (-1.0 + c1))
+                                                                    end
+                                                                end
+                                                            else
+                                                                if ((t1 - t2 != 0.0 && ((eps + t) - t1) - t2 > 0.0) && t1 > 0.0) && t2 > 0.0
+                                                                    0.0
+                                                                else
+                                                                    if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && (eps + t) - t1 <= 0.0
+                                                                        let c56 = cosh(eps + t), c57 = noinline_pow(exp(1), t1), c58 = sinh(eps + t), c59 = noinline_pow(exp(1), t1 + t2), c60 = noinline_pow(exp(1), -t1 + t2), c61 = noinline_pow(exp(1), 2.0 * (t1 + t2)), c62 = noinline_pow(exp(1), 2.0t1 + t2)
+                                                                            begin
+                                                                                (((((-2.0c1 - c60) + c59) + ((c3 + 2.0c1) - c62) * c56) + (2.0 * noinline_pow(exp(1), -t2 + 2.0 * (t1 + t2))) * c58) - ((-1.0 + c61) * c58) / c1) / ((2.0 * (-1.0 + c57)) * (-1.0 + c1)) - (c1 * (((((2.0 - 2.0c1) - c60) + c59) + ((-c3 + 2.0c1) - c62) * c56) + ((-1.0 + c61) * c58) / c1)) / ((2.0 * (-1.0 + c57)) * noinline_pow(-1.0 + c1, 2.0))
+                                                                            end
+                                                                        end
+                                                                    else
+                                                                        if (((((((eps + t) - t1 > 0.0 && t1 - t2 > 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t2 > 0.0 || (((((eps + t) - t1 > 0.0 && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && eps + t <= 0.0) && t1 > 0.0) || (((((eps + t) - t1 > 0.0 && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t2 > 0.0) || (((((eps + t) - t1 > 0.0 && t1 - t2 < 0.0) && (eps + t) - t2 > 0.0) && ((eps + t) - t1) - t2 <= 0.0) && t1 > 0.0) && t1 + t2 <= 0.0
+                                                                            let c63 = cosh(eps + t), c64 = noinline_pow(exp(1), t1), c65 = sinh(eps + t), c66 = noinline_pow(exp(1), t1 + t2), c67 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                begin
+                                                                                    (((((2.0c1) * (-c1 + c66) + (2.0c1) * ((1.0 - c1) + c66)) - (2.0c67) * c63) + (2.0c67) * c65) / (((2.0c1) * (-1.0 + c64)) * (-1.0 + c1)) - (((2.0c1) * ((1.0 - c1) + c66) - (1.0 + c67) * c63) + (-1.0 + c67) * c65) / ((2.0 * (-1.0 + c64)) * noinline_pow(-1.0 + c1, 2.0))) - (((2.0c1) * ((1.0 - c1) + c66) - (1.0 + c67) * c63) + (-1.0 + c67) * c65) / (((2.0c1) * (-1.0 + c64)) * (-1.0 + c1))
+                                                                                end
+                                                                            end
+                                                                        else
+                                                                            if (((t1 > 0.0 && t2 > 0.0) && t1 - t2 > 0.0) && (eps + t) - t1 > 0.0) && (eps + t) - t2 <= 0.0
+                                                                                let c68 = cosh(eps + t), c69 = noinline_pow(exp(1), t1), c70 = sinh(eps + t), c71 = noinline_pow(exp(1), 2.0t2), c72 = noinline_pow(exp(1), t1 + t2), c73 = noinline_pow(exp(1), 2.0 * (t1 + t2))
+                                                                                    begin
+                                                                                        ((((-(c1 * (((-1.0 + 2.0c1) + c71) - 2.0c72)) - c1 * ((2.0c1 + 2.0c71) - 2.0c72)) - (-4.0c71 + 2.0c73) * c68) + (2.0c73) * c70) / (((2.0c1) * (-1.0 + c69)) * (-1.0 + c1)) - ((-(c1 * (((-1.0 + 2.0c1) + c71) - 2.0c72)) - ((1.0 - 2.0c71) + c73) * c68) + (-1.0 + c73) * c70) / ((2.0 * (-1.0 + c69)) * noinline_pow(-1.0 + c1, 2.0))) - ((-(c1 * (((-1.0 + 2.0c1) + c71) - 2.0c72)) - ((1.0 - 2.0c71) + c73) * c68) + (-1.0 + c73) * c70) / (((2.0c1) * (-1.0 + c69)) * (-1.0 + c1))
+                                                                                    end
+                                                                                end
+                                                                            else
+                                                                                if ((t1 > 0.0 && t2 <= 0.0) && ((eps + t) - t1) - t2 > 0.0) && t1 + t2 > 0.0
+                                                                                    let c74 = csch(t1 / 2.0)
+                                                                                        begin
+                                                                                            ((cosh(t2 / 2.0) * cosh((t1 + t2) / 2.0)) * c74) / 2.0 + ((c74 * sinh(t2 / 2.0)) * sinh((t1 + t2) / 2.0)) / 2.0
+                                                                                        end
+                                                                                    end
+                                                                                else
+                                                                                    if (((eps + t) - t1) - t2 > 0.0 && t1 <= 0.0) && t1 + t2 > 0.0
+                                                                                        let c75 = cosh(t1 / 2.0), c76 = csch(t2 / 2.0)
+                                                                                            begin
+                                                                                                ((c75 * cosh((t1 + t2) / 2.0)) * c76) / 2.0 - (((c75 * coth(t2 / 2.0)) * c76) * sinh((t1 + t2) / 2.0)) / 2.0
+                                                                                            end
+                                                                                        end
+                                                                                    else
+                                                                                        0.0
+                                                                                    end
+                                                                                end
+                                                                            end
+                                                                        end
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end)) / (2.0 * eps)
+        end
+end
+
+function smooth_df_ab_c_d_dt2_part5(t::Float64, t1::Float64, t2::Float64, eps::Float64)
+    return let c1 = noinline_pow(exp(1), t2), c2 = noinline_pow(exp(1), 2.0t2)
+            (noinline_pow(exp(1), -t1 - 3.0t2) * ((((((((5.0 * noinline_pow(-1.0 + c1, 2.0)) * (1.0 + 2.0c1)) * (if t2 > 0.0 && (eps + t) - t2 > 0.0
+                                                        0.0
+                                                    else
+                                                        if (t2 > 0.0 && eps + t > 0.0) && (eps + t) - t2 <= 0.0
+                                                            let c3 = noinline_pow(exp(1), 3.0t2), c4 = noinline_pow(exp(1), 2.0 * (eps + t)), c5 = noinline_pow(exp(1), (-eps - t) + 3.0t2)
+                                                                begin
+                                                                    ((6.0c3 - 6.0c5) / (noinline_pow(-1.0 + c1, 2.0) * (1.0 + 2.0c1)) - ((2.0c1) * (((1.0 - c4) + 2.0c3) - 2.0c5)) / (noinline_pow(-1.0 + c1, 2.0) * noinline_pow(1.0 + 2.0c1, 2.0))) - ((2.0c1) * (((1.0 - c4) + 2.0c3) - 2.0c5)) / (noinline_pow(-1.0 + c1, 3.0) * (1.0 + 2.0c1))
+                                                                end
+                                                            end
+                                                        else
+                                                            0.0
+                                                        end
+                                                    end - if t2 > 0.0 && (eps - t) + t2 < 0.0
+                                                        0.0
+                                                    else
+                                                        if (t2 > 0.0 && eps - t < 0.0) && (eps - t) + t2 >= 0.0
+                                                            let c6 = noinline_pow(exp(1), 3.0t2), c7 = noinline_pow(exp(1), (eps - t) + 3.0t2), c8 = noinline_pow(exp(1), -2.0 * eps + 2.0t)
+                                                                begin
+                                                                    ((6.0c6 - 6.0c7) / (noinline_pow(-1.0 + c1, 2.0) * (1.0 + 2.0c1)) - ((2.0c1) * (((1.0 - c8) + 2.0c6) - 2.0c7)) / (noinline_pow(-1.0 + c1, 2.0) * noinline_pow(1.0 + 2.0c1, 2.0))) - ((2.0c1) * (((1.0 - c8) + 2.0c6) - 2.0c7)) / (noinline_pow(-1.0 + c1, 3.0) * (1.0 + 2.0c1))
+                                                                end
+                                                            end
+                                                        else
+                                                            0.0
+                                                        end
+                                                    end) + ((10.0c1) * noinline_pow(-1.0 + c1, 2.0)) * (if t2 > 0.0 && t2 < eps + t
+                                                        1.0
+                                                    else
+                                                        if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
+                                                            (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c1, 2.0) * (1.0 + 2.0c1))
+                                                        else
+                                                            0.0
+                                                        end
+                                                    end - if t2 > 0.0 && eps + t2 < t
+                                                        1.0
+                                                    else
+                                                        if (t2 > 0.0 && t > eps) && eps + t2 >= t
+                                                            (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c1, 2.0) * (1.0 + 2.0c1))
+                                                        else
+                                                            0.0
+                                                        end
+                                                    end)) + (((10.0c1) * (-1.0 + c1)) * (1.0 + 2.0c1)) * (if t2 > 0.0 && t2 < eps + t
+                                                    1.0
+                                                else
+                                                    if (t2 > 0.0 && eps + t > 0.0) && t2 >= eps + t
+                                                        (((1.0 - noinline_pow(exp(1), 2.0 * (eps + t))) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (-eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c1, 2.0) * (1.0 + 2.0c1))
+                                                    else
+                                                        0.0
+                                                    end
+                                                end - if t2 > 0.0 && eps + t2 < t
+                                                    1.0
+                                                else
+                                                    if (t2 > 0.0 && t > eps) && eps + t2 >= t
+                                                        (((1.0 - noinline_pow(exp(1), -2.0 * eps + 2.0t)) + 2.0 * noinline_pow(exp(1), 3.0t2)) - 2.0 * noinline_pow(exp(1), (eps - t) + 3.0t2)) / (noinline_pow(-1.0 + c1, 2.0) * (1.0 + 2.0c1))
+                                                    else
+                                                        0.0
+                                                    end
+                                                end)) - (20.0c2) * (if t2 < 0.0 && t <= eps + t2
+                                                let c9 = noinline_pow(exp(1), 3.0t2)
+                                                    begin
+                                                        (((noinline_pow(-1.0 + c1, 2.0) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c9) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0c9)
+                                                    end
+                                                end
+                                            else
+                                                if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
+                                                    let c10 = noinline_pow(exp(1), 3.0t)
+                                                        begin
+                                                            (((-(noinline_pow(exp(1), 3.0 * eps)) + c10) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0c10)
+                                                        end
+                                                    end
+                                                else
+                                                    if t2 > 0.0 && eps + t2 < t
+                                                        ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2))) * (-1.0 + coth(t2))) / 10.0
+                                                    else
+                                                        if (eps + t2 >= t && t2 > 0.0) && t > eps
+                                                            (-1.0 / 5.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
+                                                        else
+                                                            0.0
+                                                        end
+                                                    end
+                                                end
+                                            end - if t2 < 0.0 && eps + t <= t2
+                                                let c11 = noinline_pow(exp(1), 3.0t2)
+                                                    begin
+                                                        (((noinline_pow(-1.0 + c1, 2.0) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c11) + noinline_pow(exp(1), 4.0t2))) * (-1.0 + coth(t2))) / (5.0c11)
+                                                    end
+                                                end
+                                            else
+                                                if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
+                                                    let c12 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                        begin
+                                                            (((-1.0 + c12) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * (-1.0 + coth(t2))) / (5.0c12)
+                                                        end
+                                                    end
+                                                else
+                                                    if t2 > 0.0 && t2 < eps + t
+                                                        let c13 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                            begin
+                                                                ((((2.0 - 5.0c13) - 2.0 * noinline_pow(exp(1), 5.0t2)) + 5.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) * (-1.0 + coth(t2))) / (10.0c13)
+                                                            end
+                                                        end
+                                                    else
+                                                        if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
+                                                            let c14 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                                begin
+                                                                    ((-1.0 + coth(t2)) * ((1.0 - c14) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (5.0c14)
+                                                                end
+                                                            end
+                                                        else
+                                                            0.0
+                                                        end
+                                                    end
+                                                end
+                                            end)) - (10.0c2) * (if t2 < 0.0 && t <= eps + t2
+                                            let c15 = noinline_pow(exp(1), 3.0t2), c16 = noinline_pow(exp(1), 5.0t2), c17 = noinline_pow(exp(1), 8.0t2), c18 = noinline_pow(exp(1), (11.0t2) / 2.0), c19 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                                begin
+                                                    ((((((1.0 - 12.0c19) + 11.0c15) + 11.0c16) - 12.0c18) + c17) + (((((-1.0 + 12.0c19) - 11.0c15) - 11.0c16) + 12.0c18) - c17) * coth(t2)) / (25.0c15)
+                                                end
+                                            end
+                                        else
+                                            if t > eps && (t2 == 0.0 || eps + t2 < t && t2 <= 0.0) || (t2 < 0.0 && eps + t2 < t) && t < eps
+                                                ((((noinline_pow(exp(1), eps / 2.0) - noinline_pow(exp(1), t / 2.0)) * (-1.0 + noinline_pow(exp(1), (5.0t2) / 2.0))) * (((((((((((noinline_pow(exp(1), (5.0 * eps) / 2.0) + noinline_pow(exp(1), 2.0 * eps + t / 2.0)) - 11.0 * noinline_pow(exp(1), (5.0t) / 2.0)) + noinline_pow(exp(1), (3.0 * eps) / 2.0 + t)) + noinline_pow(exp(1), eps + (3.0t) / 2.0)) + noinline_pow(exp(1), eps / 2.0 + 2.0t)) + noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0)) + noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0)) + noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2))) / (25.0 * noinline_pow(exp(1), 3.0t))
+                                            else
+                                                if t2 > 0.0 && eps + t2 < t
+                                                    ((noinline_pow(exp(1), 3.0 * eps - 3.0t) * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)) / 2.0)) * (-1.0 + coth(t2))) / 25.0
+                                                else
+                                                    if (eps + t2 >= t && t2 > 0.0) && t > eps
+                                                        (-1.0 / 25.0) * ((noinline_pow(exp(1), -eps - 3.0t) * (-1.0 + coth(t2))) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t)))
+                                                    else
+                                                        0.0
+                                                    end
+                                                end
+                                            end
+                                        end - if t2 < 0.0 && eps + t <= t2
+                                            let c20 = noinline_pow(exp(1), 3.0t2), c21 = noinline_pow(exp(1), 5.0t2), c22 = noinline_pow(exp(1), 8.0t2), c23 = noinline_pow(exp(1), (11.0t2) / 2.0), c24 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                                begin
+                                                    ((((((1.0 - 12.0c24) + 11.0c20) + 11.0c21) - 12.0c23) + c22) + (((((-1.0 + 12.0c24) - 11.0c20) - 11.0c21) + 12.0c23) - c22) * coth(t2)) / (25.0c20)
+                                                end
+                                            end
+                                        else
+                                            if eps + t > 0.0 && (t2 == 0.0 || t2 < eps + t && t2 <= 0.0) || (t2 < 0.0 && t2 < eps + t) && eps + t < 0.0
+                                                let c25 = noinline_pow(exp(1), (5.0t2) / 2.0), c26 = noinline_pow(exp(1), (eps + t) / 2.0)
+                                                    begin
+                                                        ((-1.0 / 25.0) * ((((-1.0 + c26) * (-1.0 + c25)) * (((((((((((1.0 + c26) + noinline_pow(exp(1), eps + t)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t))) - 11.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) + c25) + noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)) + noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0)) + noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0))) * (-1.0 + coth(t2)))) / noinline_pow(exp(1), 3.0 * (eps + t))
+                                                    end
+                                                end
+                                            else
+                                                if t2 > 0.0 && t2 < eps + t
+                                                    let c27 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                        begin
+                                                            ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0c27) / 2.0) + noinline_pow(exp(1), 5.0t2)) - 12.0 * noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0)) + (25.0 * noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)) / 2.0) * (-1.0 + coth(t2))) / (25.0c27)
+                                                        end
+                                                    end
+                                                else
+                                                    if (t2 >= eps + t && t2 > 0.0) && eps + t > 0.0
+                                                        let c28 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                            begin
+                                                                ((-1.0 + coth(t2)) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0c28) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t))) / (25.0c28)
+                                                            end
+                                                        end
+                                                    else
+                                                        0.0
+                                                    end
+                                                end
+                                            end
+                                        end)) - (10.0 * (-1.0 + c2)) * (if t2 < 0.0 && (eps - t) + t2 >= 0.0
+                                        let c29 = coth(t2), c30 = noinline_pow(exp(1), 3.0t2), c31 = noinline_pow(exp(1), 4.0t2)
+                                            begin
+                                                (((((((2.0 * (-1.0 + c1)) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c30) + c31)) * (-1.0 + c29)) / (5.0c2) - ((((3.0 * noinline_pow(-1.0 + c1, 2.0)) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c30) + c31)) * (-1.0 + c29)) / (5.0c30)) + (((noinline_pow(-1.0 + c1, 2.0) * (c1 + 2.0c2)) * ((((1.0 + c1) + c2) + c30) + c31)) * (-1.0 + c29)) / (5.0c30)) + (((noinline_pow(-1.0 + c1, 2.0) * ((1.0 + c1) + c2)) * (((c1 + 2.0c2) + 3.0c30) + 4.0c31)) * (-1.0 + c29)) / (5.0c30)) - (((noinline_pow(-1.0 + c1, 2.0) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c30) + c31)) * noinline_pow(csch(t2), 2.0)) / (5.0c30)
+                                            end
+                                        end
+                                    else
+                                        if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
+                                            let c32 = noinline_pow(exp(1), 3.0 * eps), c33 = noinline_pow(exp(1), 3.0t)
+                                                begin
+                                                    (noinline_pow(exp(1), -3.0t + 5.0t2) * (-c32 + c33)) * (-1.0 + coth(t2)) - (((-c32 + c33) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0c33)
+                                                end
+                                            end
+                                        else
+                                            if t2 > 0.0 && (eps - t) + t2 < 0.0
+                                                let c34 = noinline_pow(exp(1), 5.0t2), c35 = noinline_pow(exp(1), 3.0 * eps - 3.0t), c36 = noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)
+                                                    begin
+                                                        ((c35 * (-10.0c34 + 10.0c36)) * (-1.0 + coth(t2))) / 10.0 - ((c35 * (((2.0 - 5.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) - 2.0c34) + 5.0c36)) * noinline_pow(csch(t2), 2.0)) / 10.0
+                                                    end
+                                                end
+                                            else
+                                                if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
+                                                    ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * ((-(noinline_pow(exp(1), 4.0 * eps)) + noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 5.0
+                                                else
+                                                    0.0
+                                                end
+                                            end
+                                        end
+                                    end - if t2 < 0.0 && (eps + t) - t2 <= 0.0
+                                        let c37 = coth(t2), c38 = noinline_pow(exp(1), 3.0t2), c39 = noinline_pow(exp(1), 4.0t2)
+                                            begin
+                                                (((((((2.0 * (-1.0 + c1)) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c38) + c39)) * (-1.0 + c37)) / (5.0c2) - ((((3.0 * noinline_pow(-1.0 + c1, 2.0)) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c38) + c39)) * (-1.0 + c37)) / (5.0c38)) + (((noinline_pow(-1.0 + c1, 2.0) * (c1 + 2.0c2)) * ((((1.0 + c1) + c2) + c38) + c39)) * (-1.0 + c37)) / (5.0c38)) + (((noinline_pow(-1.0 + c1, 2.0) * ((1.0 + c1) + c2)) * (((c1 + 2.0c2) + 3.0c38) + 4.0c39)) * (-1.0 + c37)) / (5.0c38)) - (((noinline_pow(-1.0 + c1, 2.0) * ((1.0 + c1) + c2)) * ((((1.0 + c1) + c2) + c38) + c39)) * noinline_pow(csch(t2), 2.0)) / (5.0c38)
+                                            end
+                                        end
+                                    else
+                                        if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
+                                            let c40 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                begin
+                                                    (noinline_pow(exp(1), -3.0 * (eps + t) + 5.0t2) * (-1.0 + c40)) * (-1.0 + coth(t2)) - (((-1.0 + c40) * (-1.0 + noinline_pow(exp(1), 5.0t2))) * noinline_pow(csch(t2), 2.0)) / (5.0c40)
+                                                end
+                                            end
+                                        else
+                                            if t2 > 0.0 && (eps + t) - t2 > 0.0
+                                                let c41 = noinline_pow(exp(1), 5.0t2), c42 = noinline_pow(exp(1), 3.0 * (eps + t)), c43 = noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)
+                                                    begin
+                                                        ((-10.0c41 + 10.0c43) * (-1.0 + coth(t2))) / (10.0c42) - ((((2.0 - 5.0c42) - 2.0c41) + 5.0c43) * noinline_pow(csch(t2), 2.0)) / (10.0c42)
+                                                    end
+                                                end
+                                            else
+                                                if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
+                                                    let c44 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                        begin
+                                                            ((-1.0 / 5.0) * (noinline_pow(csch(t2), 2.0) * ((1.0 - c44) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / c44
+                                                        end
+                                                    end
+                                                else
+                                                    0.0
+                                                end
+                                            end
+                                        end
+                                    end)) - (5.0 * (-1.0 + c2)) * (if t2 < 0.0 && (eps - t) + t2 >= 0.0
+                                    let c45 = coth(t2), c46 = noinline_pow(exp(1), 3.0t2), c47 = noinline_pow(exp(1), 5.0t2), c48 = noinline_pow(exp(1), 8.0t2), c49 = noinline_pow(exp(1), (11.0t2) / 2.0), c50 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                        begin
+                                            (-3.0 * ((((((1.0 - 12.0c50) + 11.0c46) + 11.0c47) - 12.0c49) + c48) + (((((-1.0 + 12.0c50) - 11.0c46) - 11.0c47) + 12.0c49) - c48) * c45)) / (25.0c46) + ((((((-30.0c50 + 33.0c46) + 55.0c47) - 66.0c49) + 8.0c48) + ((((30.0c50 - 33.0c46) - 55.0c47) + 66.0c49) - 8.0c48) * c45) - (((((-1.0 + 12.0c50) - 11.0c46) - 11.0c47) + 12.0c49) - c48) * noinline_pow(csch(t2), 2.0)) / (25.0c46)
+                                        end
+                                    end
+                                else
+                                    if (t2 == 0.0 && eps - t < 0.0 || (t2 <= 0.0 && eps - t < 0.0) && (eps - t) + t2 < 0.0) || (t2 < 0.0 && eps - t > 0.0) && (eps - t) + t2 < 0.0
+                                        let c51 = coth(t2), c52 = noinline_pow(exp(1), 3.0t), c53 = noinline_pow(exp(1), eps / 2.0), c54 = noinline_pow(exp(1), t / 2.0), c55 = noinline_pow(exp(1), (5.0 * eps) / 2.0), c56 = noinline_pow(exp(1), (5.0t) / 2.0), c57 = noinline_pow(exp(1), (5.0t2) / 2.0), c58 = noinline_pow(exp(1), (3.0 * eps) / 2.0 + t), c59 = noinline_pow(exp(1), (5.0 * (eps + t2)) / 2.0), c60 = noinline_pow(exp(1), (5.0 * (t + t2)) / 2.0), c61 = noinline_pow(exp(1), 2.0 * eps + t / 2.0), c62 = noinline_pow(exp(1), eps + (3.0t) / 2.0), c63 = noinline_pow(exp(1), eps / 2.0 + 2.0t), c64 = noinline_pow(exp(1), ((4.0 * eps + t) + 5.0t2) / 2.0), c65 = noinline_pow(exp(1), ((eps + 4.0t) + 5.0t2) / 2.0), c66 = noinline_pow(exp(1), ((3.0 * eps) / 2.0 + t) + (5.0t2) / 2.0), c67 = noinline_pow(exp(1), (eps + (3.0t) / 2.0) + (5.0t2) / 2.0)
+                                            begin
+                                                ((((noinline_pow(exp(1), -3.0t + (5.0t2) / 2.0) * (c53 - c54)) * (((((((((((c55 + c61) - 11.0c56) + c58) + c62) + c63) + c59) + c60) + c66) + c67) + c64) + c65)) * (-1.0 + c51)) / 10.0 + ((((c53 - c54) * (-1.0 + c57)) * ((((((5.0c59) / 2.0 + (5.0c60) / 2.0) + (5.0c66) / 2.0) + (5.0c67) / 2.0) + (5.0c64) / 2.0) + (5.0c65) / 2.0)) * (-1.0 + c51)) / (25.0c52)) - ((((c53 - c54) * (-1.0 + c57)) * (((((((((((c55 + c61) - 11.0c56) + c58) + c62) + c63) + c59) + c60) + c66) + c67) + c64) + c65)) * noinline_pow(csch(t2), 2.0)) / (25.0c52)
+                                            end
+                                        end
+                                    else
+                                        if t2 > 0.0 && (eps - t) + t2 < 0.0
+                                            let c68 = noinline_pow(exp(1), 5.0t2), c69 = noinline_pow(exp(1), 3.0 * eps - 3.0t), c70 = noinline_pow(exp(1), (5.0 * ((-eps + t) + t2)) / 2.0), c71 = noinline_pow(exp(1), (-3.0 * eps + 3.0t) + 2.0t2)
+                                                begin
+                                                    ((c69 * ((5.0c68 - 30.0c70) + 25.0c71)) * (-1.0 + coth(t2))) / 25.0 - ((c69 * (((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (-eps + t)) / 2.0)) - (25.0 * noinline_pow(exp(1), -3.0 * eps + 3.0t)) / 2.0) + c68) - 12.0c70) + (25.0c71) / 2.0)) * noinline_pow(csch(t2), 2.0)) / 25.0
+                                                end
+                                            end
+                                        else
+                                            if ((eps - t) + t2 >= 0.0 && t2 > 0.0) && eps - t < 0.0
+                                                ((noinline_pow(exp(1), -eps - 3.0t) * noinline_pow(csch(t2), 2.0)) * (((noinline_pow(exp(1), 4.0 * eps) - 12.0 * noinline_pow(exp(1), (3.0 * eps) / 2.0 + (5.0t) / 2.0)) + 11.0 * noinline_pow(exp(1), eps + 3.0t)) + (3.0 * noinline_pow(exp(1), 4.0t)) * sinh(eps - t))) / 25.0
+                                            else
+                                                0.0
+                                            end
+                                        end
+                                    end
+                                end - if t2 < 0.0 && (eps + t) - t2 <= 0.0
+                                    let c72 = coth(t2), c73 = noinline_pow(exp(1), 3.0t2), c74 = noinline_pow(exp(1), 5.0t2), c75 = noinline_pow(exp(1), 8.0t2), c76 = noinline_pow(exp(1), (11.0t2) / 2.0), c77 = noinline_pow(exp(1), (5.0t2) / 2.0)
+                                        begin
+                                            (-3.0 * ((((((1.0 - 12.0c77) + 11.0c73) + 11.0c74) - 12.0c76) + c75) + (((((-1.0 + 12.0c77) - 11.0c73) - 11.0c74) + 12.0c76) - c75) * c72)) / (25.0c73) + ((((((-30.0c77 + 33.0c73) + 55.0c74) - 66.0c76) + 8.0c75) + ((((30.0c77 - 33.0c73) - 55.0c74) + 66.0c76) - 8.0c75) * c72) - (((((-1.0 + 12.0c77) - 11.0c73) - 11.0c74) + 12.0c76) - c75) * noinline_pow(csch(t2), 2.0)) / (25.0c73)
+                                        end
+                                    end
+                                else
+                                    if (t2 == 0.0 && eps + t > 0.0 || (t2 <= 0.0 && eps + t > 0.0) && (eps + t) - t2 > 0.0) || (t2 < 0.0 && eps + t < 0.0) && (eps + t) - t2 > 0.0
+                                        let c78 = coth(t2), c79 = noinline_pow(exp(1), eps + t), c80 = noinline_pow(exp(1), (5.0t2) / 2.0), c81 = noinline_pow(exp(1), (eps + t) / 2.0), c82 = noinline_pow(exp(1), 2.0 * (eps + t)), c83 = noinline_pow(exp(1), 3.0 * (eps + t)), c84 = noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0), c85 = noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0), c86 = noinline_pow(exp(1), ((eps + t) + 5.0t2) / 2.0), c87 = noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0), c88 = noinline_pow(exp(1), (eps + t) + (5.0t2) / 2.0), c89 = noinline_pow(exp(1), 2.0 * (eps + t) + (5.0t2) / 2.0), c90 = noinline_pow(exp(1), (3.0 * (eps + t)) / 2.0 + (5.0t2) / 2.0)
+                                            begin
+                                                ((-1.0 / 10.0) * (((noinline_pow(exp(1), -3.0 * (eps + t) + (5.0t2) / 2.0) * (-1.0 + c81)) * (((((((((((1.0 + c81) + c79) + c84) + c82) - 11.0c85) + c80) + c87) + c88) + c90) + c89) + c86)) * (-1.0 + c78)) - ((((-1.0 + c81) * (-1.0 + c80)) * ((((((5.0c80) / 2.0 + (5.0c87) / 2.0) + (5.0c88) / 2.0) + (5.0c90) / 2.0) + (5.0c89) / 2.0) + (5.0c86) / 2.0)) * (-1.0 + c78)) / (25.0c83)) + ((((-1.0 + c81) * (-1.0 + c80)) * (((((((((((1.0 + c81) + c79) + c84) + c82) - 11.0c85) + c80) + c87) + c88) + c90) + c89) + c86)) * noinline_pow(csch(t2), 2.0)) / (25.0c83)
+                                            end
+                                        end
+                                    else
+                                        if t2 > 0.0 && (eps + t) - t2 > 0.0
+                                            let c91 = noinline_pow(exp(1), 5.0t2), c92 = noinline_pow(exp(1), 3.0 * (eps + t)), c93 = noinline_pow(exp(1), (5.0 * ((eps + t) + t2)) / 2.0), c94 = noinline_pow(exp(1), 3.0 * (eps + t) + 2.0t2)
+                                                begin
+                                                    (((5.0c91 - 30.0c93) + 25.0c94) * (-1.0 + coth(t2))) / (25.0c92) - ((((((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - (25.0c92) / 2.0) + c91) - 12.0c93) + (25.0c94) / 2.0) * noinline_pow(csch(t2), 2.0)) / (25.0c92)
+                                                end
+                                            end
+                                        else
+                                            if ((eps + t) - t2 <= 0.0 && t2 > 0.0) && eps + t > 0.0
+                                                let c95 = noinline_pow(exp(1), 3.0 * (eps + t))
+                                                    begin
+                                                        ((-1.0 / 25.0) * (noinline_pow(csch(t2), 2.0) * (((-1.0 + 12.0 * noinline_pow(exp(1), (5.0 * (eps + t)) / 2.0)) - 11.0c95) + (3.0 * noinline_pow(exp(1), 4.0 * (eps + t))) * sinh(eps + t)))) / c95
+                                                    end
+                                                end
+                                            else
+                                                0.0
+                                            end
+                                        end
+                                    end
+                                end))) / (60.0 * eps)
+        end
 end

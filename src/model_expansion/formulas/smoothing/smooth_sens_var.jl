@@ -74,18 +74,23 @@ function smooth_df(d::MyDist, j::Int64, t::Float64, eps::Float64, gammavec, npar
 	t1 = sumt(d.t1_edges, numbermap);
 	t2 = sumt(d.t2_edges, numbermap);
 
-	# Deriv wrt edges
-	for tnum in d.t1_edges
-		iparam = numbermap[tnum][2]
-		grad[iparam] += p(gammavec) * (d.even ?
+	# Deriv wrt edges (identical for every edge in `t1_edges`, and for every edge in `t2_edges`,
+	# so each is only computed once)
+	if length(d.t1_edges) > 0
+		dt1 = p(gammavec) * (d.even ?
 			smooth_df_ab_cd_dt1(j == d.whichmajor, t, t1, t2, eps) :
 			smooth_df_ab_c_d_dt1(j == d.whichmajor, t, t1, t2, eps))
+		for tnum in d.t1_edges
+			grad[numbermap[tnum][2]] += dt1
+		end
 	end
-	for tnum in d.t2_edges
-		iparam = numbermap[tnum][2]
-		grad[iparam] += p(gammavec) * (d.even ?
+	if length(d.t2_edges) > 0
+		dt2 = p(gammavec) * (d.even ?
 			smooth_df_ab_cd_dt2(j == d.whichmajor, t, t1, t2, eps) :
 			smooth_df_ab_c_d_dt2(j == d.whichmajor, t, t1, t2, eps))
+		for tnum in d.t2_edges
+			grad[numbermap[tnum][2]] += dt2
+		end
 	end
 	length(gammavec) == 0 && return grad
 
@@ -122,47 +127,62 @@ function smooth_d2f(d::MyDist, j::Int64, t::Float64, eps::Float64, gammavec, npa
 	t1 = sumt(d.t1_edges, numbermap);
 	t2 = sumt(d.t2_edges, numbermap);
 
+	# Second derivatives wrt edges (identical for every pair of edges in the same pair of
+	# `t1_edges` / `t2_edges` sets, so each is only computed once)
+
 	# dt1dt1
-	for tnum in d.t1_edges
-		iparam = numbermap[tnum][2]
-		for tnum2 in d.t1_edges
-			jparam = numbermap[tnum2][2]
-			∇[iparam, jparam] += p(gammavec) * (d.even ?
-				smooth_d2f_ab_cd_dt1dt1(j == d.whichmajor, t, t1, t2, eps) :
-				smooth_d2f_ab_c_d_dt1dt1(j == d.whichmajor, t, t1, t2, eps))
+	if length(d.t1_edges) > 0
+		dt1dt1 = p(gammavec) * (d.even ?
+			smooth_d2f_ab_cd_dt1dt1(j == d.whichmajor, t, t1, t2, eps) :
+			smooth_d2f_ab_c_d_dt1dt1(j == d.whichmajor, t, t1, t2, eps))
+		for tnum in d.t1_edges
+			iparam = numbermap[tnum][2]
+			for tnum2 in d.t1_edges
+				jparam = numbermap[tnum2][2]
+				∇[iparam, jparam] += dt1dt1
+			end
 		end
 	end
 
 	# dt1dt2
-	for tnum in d.t1_edges
-		iparam = numbermap[tnum][2]
-		for tnum2 in d.t2_edges
-			jparam = numbermap[tnum2][2]
-			∇[iparam, jparam] += p(gammavec) * (d.even ?
-				smooth_d2f_ab_cd_dt1dt2(j == d.whichmajor, t, t1, t2, eps) :
-				smooth_d2f_ab_c_d_dt1dt2(j == d.whichmajor, t, t1, t2, eps))
+	if length(d.t1_edges) > 0 && length(d.t2_edges) > 0
+		dt1dt2 = p(gammavec) * (d.even ?
+			smooth_d2f_ab_cd_dt1dt2(j == d.whichmajor, t, t1, t2, eps) :
+			smooth_d2f_ab_c_d_dt1dt2(j == d.whichmajor, t, t1, t2, eps))
+		for tnum in d.t1_edges
+			iparam = numbermap[tnum][2]
+			for tnum2 in d.t2_edges
+				jparam = numbermap[tnum2][2]
+				∇[iparam, jparam] += dt1dt2
+			end
 		end
 	end
 
 	# dt2dt1
-	for tnum in d.t2_edges
-		iparam = numbermap[tnum][2]
-		for tnum2 in d.t1_edges
-			jparam = numbermap[tnum2][2]
-			∇[iparam, jparam] += p(gammavec) * (d.even ?
-				smooth_d2f_ab_cd_dt2dt1(j == d.whichmajor, t, t1, t2, eps) :
-				smooth_d2f_ab_c_d_dt2dt1(j == d.whichmajor, t, t1, t2, eps))
+	if length(d.t2_edges) > 0 && length(d.t1_edges) > 0
+		dt2dt1 = p(gammavec) * (d.even ?
+			smooth_d2f_ab_cd_dt2dt1(j == d.whichmajor, t, t1, t2, eps) :
+			smooth_d2f_ab_c_d_dt2dt1(j == d.whichmajor, t, t1, t2, eps))
+		for tnum in d.t2_edges
+			iparam = numbermap[tnum][2]
+			for tnum2 in d.t1_edges
+				jparam = numbermap[tnum2][2]
+				∇[iparam, jparam] += dt2dt1
+			end
 		end
 	end
 
 	# dt2dt2
-	for tnum in d.t2_edges
-		iparam = numbermap[tnum][2]
-		for tnum2 in d.t2_edges
-			jparam = numbermap[tnum2][2]
-			∇[iparam, jparam] += p(gammavec) * (d.even ?
-				smooth_d2f_ab_cd_dt2dt2(j == d.whichmajor, t, t1, t2, eps) :
-				smooth_d2f_ab_c_d_dt2dt2(j == d.whichmajor, t, t1, t2, eps))
+	if length(d.t2_edges) > 0
+		dt2dt2 = p(gammavec) * (d.even ?
+			smooth_d2f_ab_cd_dt2dt2(j == d.whichmajor, t, t1, t2, eps) :
+			smooth_d2f_ab_c_d_dt2dt2(j == d.whichmajor, t, t1, t2, eps))
+		for tnum in d.t2_edges
+			iparam = numbermap[tnum][2]
+			for tnum2 in d.t2_edges
+				jparam = numbermap[tnum2][2]
+				∇[iparam, jparam] += dt2dt2
+			end
 		end
 	end
 	length(gammavec) == 0 && return ∇

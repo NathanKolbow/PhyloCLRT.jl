@@ -197,6 +197,31 @@ function faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Floa
 	return LL, ∇LL
 end
 
+"""
+Equivalent to `(smooth_logf(mixds, tD, eps), smooth_∇logf(mixds, tD, eps))`, but only
+evaluates the smoothed density once per observation instead of twice.
+"""
+function smooth_faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, eps::Float64)::Tuple{Float64, Vector{Float64}}
+	nmap = mixds[1].numbermap
+	npar = length(nmap)
+
+	LL::Float64 = 0.0
+	∇LL::Vector{Float64} = zeros(npar)
+
+	for iq in axes(tD, 1)
+		d = mixds[iq];
+		for j = 1:3
+			for t in tD[iq, j]
+				fval = smooth_f(d, j, t, eps)
+				LL += fval <= 0.0 ? 0.0 : log(fval)
+				∇LL .+= smooth_df(d, j, t, eps) ./ fval
+			end
+		end
+	end
+
+	return LL, ∇LL
+end
+
 function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.1, maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
 	mixds = gather_mixture_distributions(net);
 
@@ -251,8 +276,7 @@ function smooth_loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, i
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	logfval = smooth_logf(mixds, tD, eps)
-	g = smooth_∇logf(mixds, tD, eps)
+	logfval, g = smooth_faster_logf_∇logf(mixds, tD, eps)
 	Lmax[1] = max(Lmax[1], logfval)
 
 	itercount[1] += 1

@@ -31,9 +31,9 @@ struct MyDistConcat <: ContinuousUnivariateDistribution
 	gammas::Vector{Vector{Tuple{Node,Bool}}}	# node: the hybrid node corresponding to the γ parameter
 												# bool: whether this contribution is from the major edge (i.e. 1-γ)
 												# this is needed for derivatives but not for anything else
-	numbermap::Dict	# maps the values in `t1_edges` and `t2_edges`
-					# to the edge objects in the actual `HybridNetwork`
-					# and the optimization indices of each parameter
+	numbermap::Dict{Int64, Tuple{Union{Node,Edge}, Int64}}	# maps the values in `t1_edges` and `t2_edges`
+															# to the edge objects in the actual `HybridNetwork`
+															# and the optimization indices of each parameter
 end
 MyDistConcat(ds::Vector{MyDist}) = MyDistConcat(ds, [])
 # function Distributions.cdf(d::MyDistConcat, x::Real)

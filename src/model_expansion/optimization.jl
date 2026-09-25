@@ -207,6 +207,7 @@ function smooth_faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vect
 
 	LL::Float64 = 0.0
 	∇LL::Vector{Float64} = zeros(npar)
+	ws = SmoothWorkspace(npar)
 
 	for iq in axes(tD, 1)
 		d = mixds[iq];
@@ -214,7 +215,7 @@ function smooth_faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vect
 			for t in tD[iq, j]
 				fval = smooth_f(d, j, t, eps)
 				LL += fval <= 0.0 ? 0.0 : log(fval)
-				∇LL .+= smooth_df(d, j, t, eps) ./ fval
+				∇LL .+= smooth_df!(ws.grad, ws.graddist, d, j, t, eps) ./ fval
 			end
 		end
 	end

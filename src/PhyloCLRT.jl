@@ -43,6 +43,8 @@ module PhyloCLRT
 	include("model_expansion/formulas/density_integrals.jl")
 	include("model_expansion/formulas/first_derivatives.jl")
 	include("model_expansion/formulas/second_derivatives.jl")
+	include("model_expansion/formulas/smoothing/smooth_memo.jl")
+	include("model_expansion/formulas/smoothing/smooth_workspace.jl")
 	include("model_expansion/formulas/smoothing/smooth_sens_var.jl")
 	include("bootstrapping/bootstrapping.jl")
 	include("bootstrapping/bootstrapping-simple.jl")
@@ -62,5 +64,7 @@ module PhyloCLRT
 		mdm_optimize_parameters∇!, mdm_optimize_root_placement
 
 	include("precompile.jl")
+
+	__init__() = init_smooth_memos()
 
 end # module

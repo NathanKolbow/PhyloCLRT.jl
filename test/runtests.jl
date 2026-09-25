@@ -12,4 +12,5 @@ include("helpers.jl")
     @testset "Displayed trees" begin include("test_displayedtrees.jl") end
     @testset "Hypothesis tests" begin include("test_hypothesis_tests.jl") end
     @testset "Smoothed densities (generated code)" begin include("test_smoothing_split.jl") end
+    @testset "Smoothed derivatives (in-place)" begin include("test_smoothing_inplace.jl") end
 end

@@ -178,6 +178,8 @@ function faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Floa
 
 	LL::Float64 = 0.0
 	∇LL::Vector{Float64} = zeros(npar)
+	grad = zeros(npar)
+	graddist = zeros(npar)
 
 	ii = 0
 	for iq in axes(tD, 1)
@@ -186,7 +188,7 @@ function faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Floa
 			for t in tD[iq, j]
 				ii += 1
 				fval = max(0.0, f(d, j, t))
-				dfval = df(d, j, t)
+				dfval = df!(grad, graddist, d, j, t)
 
 				LL += fval <= 0.0 ? 0.0 : log(fval)
 				∇LL .+= dfval ./ fval
@@ -557,8 +559,10 @@ function loglik(mixds::Vector{MyDistConcat}, idxobjmap::Dict, xs::Vector{Float64
 end
 
 
-function optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
-	tD = t_distribution(gts);
+optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
+	optimize_root_placement(net, t_distribution(gts), ϵ; kwargs...)
+
+function optimize_root_placement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
 	bestLL::Float64 = -Inf
 	bestnet::HybridNetwork = SNaQ.deepcopynetwork(net)
 	
@@ -593,8 +597,10 @@ function optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork},
 	return bestnet
 end
 
-function mdm_optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
-	tD = t_distribution(gts);
+mdm_optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
+	mdm_optimize_root_placement(net, t_distribution(gts), ϵ; kwargs...)
+
+function mdm_optimize_root_placement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
 	bestLL::Float64 = -Inf
 	bestnet::HybridNetwork = net
 	

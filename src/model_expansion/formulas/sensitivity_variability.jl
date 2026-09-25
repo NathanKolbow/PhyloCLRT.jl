@@ -28,8 +28,11 @@ function dγ(d::MyDist, j::Int64, t::Float64, wrt::Node, gammas::Vector{Tuple{No
 	return dγ(wrt, gammas) * f(d, j, t, numbermap)
 end
 
-function df(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Vector{Float64}
-	grad = zeros(nparam);
+df(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Vector{Float64} =
+	df!(zeros(nparam), d, j, t, gammavec, numbermap)
+
+function df!(grad::Vector{Float64}, d::MyDist, j::Int64, t::Float64, gammavec, numbermap::Dict)::Vector{Float64}
+	fill!(grad, 0.0)
 	t1 = sumt(d.t1_edges, numbermap);
 	t2 = sumt(d.t2_edges, numbermap);
 
@@ -64,15 +67,17 @@ function df(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap:
 	return grad
 end
 
-function df(d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64}
-	nmap = d.numbermap;
-	nparam = length(nmap)
+df(d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64} =
+	df!(zeros(length(d.numbermap)), zeros(length(d.numbermap)), d, j, t)
 
-	grad = zeros(nparam);
+function df!(grad::Vector{Float64}, graddist::Vector{Float64}, d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64}
+	nmap = d.numbermap;
+
+	fill!(grad, 0.0)
 	for i in eachindex(d.dists)
 		dist = d.dists[i]
-		gammavec = length(d.gammas) == 0 ? [] : d.gammas[i]
-		grad .+= df(dist, j, t, gammavec, nparam, nmap)
+		gammavec = length(d.gammas) == 0 ? NO_GAMMAS : d.gammas[i]
+		grad .+= df!(graddist, dist, j, t, gammavec, nmap)
 	end
 	return grad
 end
@@ -268,27 +273,31 @@ function ∇2logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Matrix
 	return ∇2LL
 end
 
-function sensitivity(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matrix{Float64}
+sensitivity(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matrix{Float64} =
+	sensitivity(ds, gene_tree_t_distributions(gts))
+
+function sensitivity(ds::Vector{MyDistConcat}, tDs::Vector{Matrix{Vector{Float64}}})::Matrix{Float64}
 	numbermap = ds[1].numbermap;
 	npar = length(numbermap)
 	H = zeros(npar, npar)
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		H .+= ∇2logf(ds, tD)
 	end
-	return H ./ length(gts)
+	return H ./ length(tDs)
 end
 
-function variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matrix{Float64}
+variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matrix{Float64} =
+	variability(ds, gene_tree_t_distributions(gts))
+
+function variability(ds::Vector{MyDistConcat}, tDs::Vector{Matrix{Vector{Float64}}})::Matrix{Float64}
 	numbermap = ds[1].numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		grad = ∇logf(ds, tD)
 		J .+= grad * grad'
 	end
-	return J ./ length(gts)
+	return J ./ length(tDs)
 end
 
 
@@ -362,27 +371,31 @@ function ∇2logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Matrix
 	return sum∇2LL
 end
 
-function sensitivity(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork})::Matrix{Float64}
+sensitivity(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork})::Matrix{Float64} =
+	sensitivity(d, gene_tree_t_distributions(gts))
+
+function sensitivity(d::MyDistMarginalizedAllQuartets, tDs::Vector{Matrix{Vector{Float64}}})::Matrix{Float64}
 	numbermap = d.mdms[1].mdc.numbermap;
 	npar = length(numbermap)
 	H = zeros(npar, npar)
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		H .+= ∇2logf(d, reduce(vcat, tD))
 	end
-	return H ./ length(gts)
+	return H ./ length(tDs)
 end
 
-function variability(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork})::Matrix{Float64}
+variability(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork})::Matrix{Float64} =
+	variability(d, gene_tree_t_distributions(gts))
+
+function variability(d::MyDistMarginalizedAllQuartets, tDs::Vector{Matrix{Vector{Float64}}})::Matrix{Float64}
 	numbermap = d.mdms[1].mdc.numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		grad = ∇logf(d, reduce(vcat, tD))
 		J .+= grad * grad'
 	end
-	return J ./ length(gts)
+	return J ./ length(tDs)
 end
 ################### FUNCTIONS FOR WHEN MARGINALIZING ACROSS ALL QUARTETS ###################
 
@@ -457,26 +470,30 @@ function ∇2logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64})::Matrix{F
 	end
 end
 
-function sensitivity(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork})::Matrix{Float64}
+sensitivity(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork})::Matrix{Float64} =
+	sensitivity(ds, gene_tree_t_distributions(gts))
+
+function sensitivity(ds::Vector{MyDistMarginalized}, tDs::Vector{Matrix{Vector{Float64}}})::Matrix{Float64}
 	numbermap = ds[1].mdc.numbermap;
 	npar = length(numbermap)
 	H = zeros(npar, npar)
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		H .+= ∇2logf(ds, marginalize_tD(tD))
 	end
-	return H ./ length(gts)
+	return H ./ length(tDs)
 end
 
-function variability(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork})::Matrix{Float64}
+variability(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork})::Matrix{Float64} =
+	variability(ds, gene_tree_t_distributions(gts))
+
+function variability(ds::Vector{MyDistMarginalized}, tDs::Vector{Matrix{Vector{Float64}}})::Matrix{Float64}
 	numbermap = ds[1].mdc.numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
-	for gt in gts
-		tD = marginalize_tD(t_distribution(HybridNetwork[gt]));
-		grad = ∇logf(ds, tD)
+	for tD in tDs
+		grad = ∇logf(ds, marginalize_tD(tD))
 		J .+= grad * grad'
 	end
-	return J ./ length(gts)
+	return J ./ length(tDs)
 end
 ################### FUNCTIONS FOR WHEN MARGINALIZING WITHIN QUARTETS ###################

@@ -49,6 +49,7 @@ Distributions.minimum(d::MyDistConcat) = 0.0
 Distributions.maximum(d::MyDistConcat) = Inf
 p(gtup::Vector{Tuple{Node,Bool}}) = prod(maj ? getparentedge(H).gamma : getparentedgeminor(H).gamma for (H, maj) in gtup; init=1.0)
 p(gtup::Vector{Any}) = length(gtup) == 0 ? 1.0 : error("Vector{Any} only expected from an empty Vector.")
+const NO_GAMMAS = Tuple{Node,Bool}[]
 
 """
 Equivalent to `MyDistConcat` but restricted to a given Q (i.e.

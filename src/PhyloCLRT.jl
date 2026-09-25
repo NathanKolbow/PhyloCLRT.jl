@@ -55,7 +55,7 @@ module PhyloCLRT
 		# Distributions
 		MyDist, MyDistConcat, MyDistMarginalized, MyDistMarginalizedAllQuartets,
 		# Key utility functions
-		gts2DCF, gts2CFs, t_distribution, marginalize_tD,
+		gts2DCF, gts2CFs, t_distribution, gene_tree_t_distributions, marginalize_tD,
 		gather_mixture_distributions,
 		# Hypothesis test functions
 		cwP, cw, CLIC, cLRI, cLR, cLR1, cLR2,

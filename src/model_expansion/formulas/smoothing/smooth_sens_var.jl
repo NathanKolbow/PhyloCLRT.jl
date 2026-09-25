@@ -330,27 +330,31 @@ function smooth_∇2logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, 
 	return ∇2LL
 end
 
-function smooth_sensitivity(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+smooth_sensitivity(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64} =
+	smooth_sensitivity(ds, gene_tree_t_distributions(gts), eps)
+
+function smooth_sensitivity(ds::Vector{MyDistConcat}, tDs::Vector{Matrix{Vector{Float64}}}, eps::Float64)::Matrix{Float64}
 	numbermap = ds[1].numbermap;
 	npar = length(numbermap)
 	H = zeros(npar, npar)
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		H .+= smooth_∇2logf(ds, tD, eps)
 	end
-	return H ./ length(gts)
+	return H ./ length(tDs)
 end
 
-function smooth_variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+smooth_variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64} =
+	smooth_variability(ds, gene_tree_t_distributions(gts), eps)
+
+function smooth_variability(ds::Vector{MyDistConcat}, tDs::Vector{Matrix{Vector{Float64}}}, eps::Float64)::Matrix{Float64}
 	numbermap = ds[1].numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		grad = smooth_∇logf(ds, tD, eps)
 		J .+= grad * grad'
 	end
-	return J ./ length(gts)	# was  .* (length(gts) - 1) / length(gts)
+	return J ./ length(tDs)	# was  .* (length(gts) - 1) / length(gts)
 end
 
 
@@ -424,27 +428,31 @@ function smooth_∇2logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64}, 
 	return sum∇2LL
 end
 
-function smooth_sensitivity(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+smooth_sensitivity(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64} =
+	smooth_sensitivity(d, gene_tree_t_distributions(gts), eps)
+
+function smooth_sensitivity(d::MyDistMarginalizedAllQuartets, tDs::Vector{Matrix{Vector{Float64}}}, eps::Float64)::Matrix{Float64}
 	numbermap = d.mdms[1].mdc.numbermap;
 	npar = length(numbermap)
 	H = zeros(npar, npar)
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		H .+= smooth_∇2logf(d, reduce(vcat, tD), eps)
 	end
-	return H ./ length(gts)
+	return H ./ length(tDs)
 end
 
-function smooth_variability(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+smooth_variability(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64} =
+	smooth_variability(d, gene_tree_t_distributions(gts), eps)
+
+function smooth_variability(d::MyDistMarginalizedAllQuartets, tDs::Vector{Matrix{Vector{Float64}}}, eps::Float64)::Matrix{Float64}
 	numbermap = d.mdms[1].mdc.numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+	for tD in tDs
 		grad = smooth_∇logf(d, reduce(vcat, tD), eps)
 		J .+= grad * grad'
 	end
-	return J ./ length(gts)	# was  .* (length(gts) - 1) / length(gts)
+	return J ./ length(tDs)	# was  .* (length(gts) - 1) / length(gts)
 end
 ################### FUNCTIONS FOR WHEN MARGINALIZING ACROSS ALL QUARTETS ###################
 
@@ -479,7 +487,7 @@ function smooth_∇2logf!(ws::SmoothWorkspace, d::MyDistMarginalized, t::Float64
 	return sumd2fs .= sumd2fs ./ smooth_f(d, t, eps) .- g .* g'
 end
 
-function smooth_logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64)::Float64
+function smooth_logf(d::MyDistMarginalized, ts::AbstractVector{Float64}, eps::Float64)::Float64
 	sumlogf::Vector{Float64} = zeros(Threads.maxthreadid())
 	Threads.@threads :static for t in ts
 		sumlogf[Threads.threadid()] += smooth_logf(d, t, eps)
@@ -487,7 +495,7 @@ function smooth_logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64)::
 	return sum(sumlogf)
 end
 
-function smooth_∇logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64, workspaces=threaded_workspaces(d))::Vector{Float64}
+function smooth_∇logf(d::MyDistMarginalized, ts::AbstractVector{Float64}, eps::Float64, workspaces=threaded_workspaces(d))::Vector{Float64}
 	sum∇logf::Matrix{Float64} = zeros(Threads.maxthreadid(), length(d.mdc.numbermap))
 	Threads.@threads :static for t in ts
 		@views sum∇logf[Threads.threadid(), :] .+= smooth_∇logf!(workspaces[Threads.threadid()], d, t, eps)
@@ -495,61 +503,65 @@ function smooth_∇logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64
 	return sum(sum∇logf; dims=1)[1,:]
 end
 
-function smooth_∇2logf(d::MyDistMarginalized, ts::Vector{Float64}, eps::Float64, workspaces=threaded_workspaces(d))::Matrix{Float64}
-	npar = length(d.mdc.numbermap);
-	∇2LL::Array{Float64} = zeros(Threads.maxthreadid(), npar, npar)
+function smooth_∇2logf(d::MyDistMarginalized, ts::AbstractVector{Float64}, eps::Float64, workspaces=threaded_workspaces(d))::Matrix{Float64}
+	foreach(ws -> fill!(ws.hesstotal, 0.0), workspaces)
 	Threads.@threads :static for t in ts
-		@views ∇2LL[Threads.threadid(), :, :] .+= smooth_∇2logf!(workspaces[Threads.threadid()], d, t, eps)
+		ws = workspaces[Threads.threadid()]
+		ws.hesstotal .+= smooth_∇2logf!(ws, d, t, eps)
 	end
 
-	sum∇2LL::Matrix{Float64} = Matrix{Float64}(∇2LL[1, :, :])
+	sum∇2LL::Matrix{Float64} = copy(workspaces[1].hesstotal)
 	for i = 2:Threads.maxthreadid()
-		sum∇2LL .+= ∇2LL[i, :, :]
+		sum∇2LL .+= workspaces[i].hesstotal
 	end
 	return sum∇2LL
 end
 
 function smooth_logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64)::Float64
 	return sum(1:length(ds)) do i
-		smooth_logf(ds[i], ts[i,:], eps)
+		smooth_logf(ds[i], view(ts, i, :), eps)
 	end
 end
 
-function smooth_∇logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64)::Vector{Float64}
-	workspaces = threaded_workspaces(ds[1])
+function smooth_∇logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64, workspaces=threaded_workspaces(ds[1]))::Vector{Float64}
 	return sum(1:length(ds)) do i
-		smooth_∇logf(ds[i], ts[i, :], eps, workspaces)
+		smooth_∇logf(ds[i], view(ts, i, :), eps, workspaces)
 	end
 end
 
-function smooth_∇2logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64)::Matrix{Float64}
-	workspaces = threaded_workspaces(ds[1])
+function smooth_∇2logf(ds::Vector{MyDistMarginalized}, ts::Matrix{Float64}, eps::Float64, workspaces=threaded_workspaces(ds[1]))::Matrix{Float64}
 	return sum(1:length(ds)) do i
-		smooth_∇2logf(ds[i], ts[i, :], eps, workspaces)
+		smooth_∇2logf(ds[i], view(ts, i, :), eps, workspaces)
 	end
 end
 
-function smooth_sensitivity(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+smooth_sensitivity(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64} =
+	smooth_sensitivity(ds, gene_tree_t_distributions(gts), eps)
+
+function smooth_sensitivity(ds::Vector{MyDistMarginalized}, tDs::Vector{Matrix{Vector{Float64}}}, eps::Float64)::Matrix{Float64}
 	numbermap = ds[1].mdc.numbermap;
 	npar = length(numbermap)
 	H = zeros(npar, npar)
-	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
-		H .+= smooth_∇2logf(ds, marginalize_tD(tD), eps)
+	workspaces = threaded_workspaces(ds[1])
+	for tD in tDs
+		H .+= smooth_∇2logf(ds, marginalize_tD(tD), eps, workspaces)
 	end
-	return H ./ length(gts)
+	return H ./ length(tDs)
 end
 
-function smooth_variability(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64}
+smooth_variability(ds::Vector{MyDistMarginalized}, gts::Vector{HybridNetwork}, eps::Float64)::Matrix{Float64} =
+	smooth_variability(ds, gene_tree_t_distributions(gts), eps)
+
+function smooth_variability(ds::Vector{MyDistMarginalized}, tDs::Vector{Matrix{Vector{Float64}}}, eps::Float64)::Matrix{Float64}
 	numbermap = ds[1].mdc.numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
-	for gt in gts
-		tD = marginalize_tD(t_distribution(HybridNetwork[gt]));
-		grad = smooth_∇logf(ds, tD, eps)
+	workspaces = threaded_workspaces(ds[1])
+	for tD in tDs
+		grad = smooth_∇logf(ds, marginalize_tD(tD), eps, workspaces)
 		J .+= grad * grad'
 	end
-	return J ./ length(gts)	# was  .* (length(gts) - 1) / length(gts)
+	return J ./ length(tDs)	# was  .* (length(gts) - 1) / length(gts)
 end
 ################### FUNCTIONS FOR WHEN MARGINALIZING WITHIN QUARTETS ###################
 

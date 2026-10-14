@@ -13,9 +13,9 @@ for E in vcat(net.edge, bal.edge, cat.edge)
 end
 
 ts = 0:0.01:5;
-logf_nets = getlogfs(gather_mixture_distributions(net)[1], ts);
-logf_bal  = getlogfs(gather_mixture_distributions(bal)[1], ts);
-logf_cat  = getlogfs(gather_mixture_distributions(cat)[1], ts);
+logf_nets = getlogfs(gathermixturedistributions(net)[1], ts);
+logf_bal  = getlogfs(gathermixturedistributions(bal)[1], ts);
+logf_cat  = getlogfs(gathermixturedistributions(cat)[1], ts);
 
 plotlogfs(logf_nets, ts)
 plotlogfs(logf_bal, ts)

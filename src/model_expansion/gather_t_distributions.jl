@@ -1,5 +1,5 @@
 
-function t_distribution(gts::Vector{HybridNetwork})::Matrix{Vector{Float64}}
+function observedtdistribution(gts::Vector{HybridNetwork})::Matrix{Vector{Float64}}
 	uqtax = sort(unique(reduce(vcat, [tiplabels(gt) for gt in gts])))
 	tmat = Matrix{Vector{Float64}}(undef, binomial(length(uqtax), 4), 3)
 	for i in eachindex(tmat)
@@ -12,10 +12,10 @@ function t_distribution(gts::Vector{HybridNetwork})::Matrix{Vector{Float64}}
 	return tmat
 end
 
-gene_tree_t_distributions(gts::Vector{HybridNetwork})::Vector{Matrix{Vector{Float64}}} =
-	[t_distribution(HybridNetwork[gt]) for gt in gts]
+genetreeobservedtdistributions(gts::Vector{HybridNetwork})::Vector{Matrix{Vector{Float64}}} =
+	[observedtdistribution(HybridNetwork[gt]) for gt in gts]
 
-function marginalize_tD(tD::Matrix{Vector{Float64}})::Matrix{Float64}
+function marginalizetD(tD::Matrix{Vector{Float64}})::Matrix{Float64}
 	ngt = length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3])
 	ts::Matrix{Float64} = Matrix{Float64}(undef, size(tD, 1), ngt)
 	for i in axes(tD, 1)

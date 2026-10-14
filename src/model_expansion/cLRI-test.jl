@@ -16,8 +16,8 @@ function CLICstatistic_expandedmodel(varmat::Matrix{Float64}, hessian::Matrix{Fl
 		printstyled("\t$(round(H1stat, digits=2)) = $(-round(logfval, digits=2)) + $(round(adder, digits=2))\n", color=:red)
 	return H1stat
 end
-CLICstatistic_expandedmodel(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, gts::Vector{HybridNetwork}; verbose=false) =
-	CLICstatistic_expandedmodel(variability(mixds, gts), ∇2logf(mixds, tD), logf(mixds, tD); verbose=verbose)
+CLICstatistic_expandedmodel(qtdists::Vector{QTDistribution}, tD::Matrix{Vector{Float64}}, gts::Vector{HybridNetwork}; verbose=false) =
+	CLICstatistic_expandedmodel(variability(qtdists, gts), ∇2logf(qtdists, tD), logf(qtdists, tD); verbose=verbose)
 
 
 # C_net = CLICstatistic_expandedmodel(H1ds, tD, gts; verbose=true)
@@ -32,10 +32,10 @@ CLICstatistic_expandedmodel(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Float
 # # try optimized with negative adder example
 # netboot, tDboot, individualtDs = bootstrapped_data(N; samples=1_000)
 # mtreboot = SNaQ.deepcopynetwork(mtre);
-# optimize_parameters∇!(netboot, tDboot; maxeval=1000)
-# optimize_parameters∇!(mtreboot, tDboot; maxeval=1000)
-# H0dsboot = gather_mixture_distributions(mtreboot);
-# H1dsboot = gather_mixture_distributions(netboot);
+# optimizeparameters∇!(netboot, tDboot; maxeval=1000)
+# optimizeparameters∇!(mtreboot, tDboot; maxeval=1000)
+# H0dsboot = gathermixturedistributions(mtreboot);
+# H1dsboot = gathermixturedistributions(netboot);
 
 # C_netboot = CLICstatistic_expandedmodel(H1dsboot, tDboot, gts; verbose=true)	# gt from net: 31049, -0.27
 # C_treboot = CLICstatistic_expandedmodel(H0dsboot, tDboot, gts; verbose=true)	# gt from net: 32448, -2.0

@@ -1,12 +1,12 @@
 
-function subset_optimize_parameters∇!(net::HybridNetwork, mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
-	length(mixds) == size(tD, 1) || error("length(mixds) := $(length(mixds)) != $(size(tD, 1)) =: size(tD, 1)")
-	length(mixds) > 0 || error("length(mixds) == 0")
+function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDistribution}, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+	length(qtdists) == size(tD, 1) || error("length(qtdists) := $(length(qtdists)) != $(size(tD, 1)) =: size(tD, 1)")
+	length(qtdists) > 0 || error("length(qtdists) == 0")
 	
 	# Reduce the problem to only use relevant edges
-	nmap = mixds[1].numbermap;
+	nmap = qtdists[1].numbermap;
 	Enums = collect(keys(nmap));
-	rel_iEnums = findall([any(mdc -> any(md -> Enums[i] in md.t1_edges || Enums[i] in md.t2_edges, mdc.dists), mixds) for i in eachindex(Enums)])
+	rel_iEnums = findall([any(qtdist -> any(md -> Enums[i] in md.t1_edges || Enums[i] in md.t2_edges, qtdist.dists), qtdists) for i in eachindex(Enums)])
 	relevant_Enums = Enums[rel_iEnums];
 
 	@info "Only optimizing edge indices $(rel_iEnums)"
@@ -30,11 +30,11 @@ function subset_optimize_parameters∇!(net::HybridNetwork, mixds::Vector{MyDist
 	xtol_rel!(opt, 1e-12)
 
 	itercount = Int64[0]
-	L0 = Float64[logf(mixds, tD)];
+	L0 = Float64[logf(qtdists, tD)];
 	Lmax = Float64[L0[1]];
 	t0 = Float64[time()];
 
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> subset_loglik∇!(mixds, g, idxobjmap, rel_iEnums, x, tD, itercount, L0, Lmax, t0, verbose)
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> subset_loglik∇!(qtdists, g, idxobjmap, rel_iEnums, x, tD, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
 	verbose && println(" [$(ret)]")
 
@@ -49,11 +49,11 @@ function subset_optimize_parameters∇!(net::HybridNetwork, mixds::Vector{MyDist
 		end
 	end
 
-	return logf(mixds, tD)
+	return logf(qtdists, tD)
 end
 
-function optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
-	mixds = gather_mixture_distributions(net);
+function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+	qtdists = gathermixturedistributions(net);
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap)))]
@@ -74,10 +74,10 @@ function optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 	xtol_rel!(opt, 1e-5)
 
 	itercount = Int64[0]
-	L0 = Float64[logf(mixds, tD)];
+	L0 = Float64[logf(qtdists, tD)];
 	Lmax = Float64[L0[1]];
 	t0 = Float64[time()];
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> loglik∇!(mixds, g, idxobjmap, x, tD, itercount, L0, Lmax, t0, verbose)
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> loglik∇!(qtdists, g, idxobjmap, x, tD, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
 	verbose && println(" [$(ret)]")
 
@@ -92,14 +92,14 @@ function optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 		end
 	end
 
-	return logf(mixds, tD)
+	return logf(qtdists, tD)
 end
-optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64; kwargs...) =
+optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64; kwargs...) =
 	ϵ == 0.0 ?
-		optimize_parameters∇!(net, tD; kwargs...) :
+		optimizeparameters∇!(net, tD; kwargs...) :
 		smooth_optimize_parameters∇!(net, tD; eps=ϵ, kwargs...)
 
-function subset_loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, idxobjmap::Dict, idxmap::Vector{Int64}, xs::Vector{Float64}, tD::Matrix{Vector{Float64}}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
+function subset_loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64}, idxobjmap::Dict, idxmap::Vector{Int64}, xs::Vector{Float64}, tD::Matrix{Vector{Float64}}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
 	for i in eachindex(xs)
 		i = idxmap[i];
 		o = idxobjmap[i]
@@ -110,8 +110,8 @@ function subset_loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, i
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	logfval = logf(mixds, tD)
-	g = ∇logf(mixds, tD) ./ (length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3]))
+	logfval = logf(qtdists, tD)
+	g = ∇logf(qtdists, tD) ./ (length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3]))
 	Lmax[1] = max(Lmax[1], logfval)
 
 	itercount[1] += 1
@@ -136,7 +136,7 @@ function subset_loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, i
 	return logfval
 end
 
-function loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, tD::Matrix{Vector{Float64}}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
+function loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, tD::Matrix{Vector{Float64}}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
 	for i in eachindex(xs)
 		o = idxobjmap[i]
 		if typeof(o) <: Edge
@@ -146,7 +146,7 @@ function loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, idxobjma
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	logfval, g = faster_logf_∇logf(mixds, tD)
+	logfval, g = faster_logf_∇logf(qtdists, tD)
 	g ./= (length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3]))
 	Lmax[1] = max(Lmax[1], logfval)
 
@@ -172,8 +172,8 @@ function loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, idxobjma
 	return logfval
 end
 
-function faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Tuple{Float64, Vector{Float64}}
-	nmap = mixds[1].numbermap
+function faster_logf_∇logf(qtdists::Vector{QTDistribution}, tD::Matrix{Vector{Float64}})::Tuple{Float64, Vector{Float64}}
+	nmap = qtdists[1].numbermap
 	npar = length(nmap)
 
 	LL::Float64 = 0.0
@@ -183,7 +183,7 @@ function faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Floa
 
 	ii = 0
 	for iq in axes(tD, 1)
-		d = mixds[iq];
+		d = qtdists[iq];
 		for j = 1:3
 			for t in tD[iq, j]
 				ii += 1
@@ -200,11 +200,11 @@ function faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Floa
 end
 
 """
-Equivalent to `(smooth_logf(mixds, tD, eps), smooth_∇logf(mixds, tD, eps))`, but only
+Equivalent to `(smoothlogf(qtdists, tD, eps), smooth∇logf(qtdists, tD, eps))`, but only
 evaluates the smoothed density once per observation instead of twice.
 """
-function smooth_faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}}, eps::Float64)::Tuple{Float64, Vector{Float64}}
-	nmap = mixds[1].numbermap
+function smooth_faster_logf_∇logf(qtdists::Vector{QTDistribution}, tD::Matrix{Vector{Float64}}, eps::Float64)::Tuple{Float64, Vector{Float64}}
+	nmap = qtdists[1].numbermap
 	npar = length(nmap)
 
 	LL::Float64 = 0.0
@@ -212,7 +212,7 @@ function smooth_faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vect
 	ws = SmoothWorkspace(npar)
 
 	for iq in axes(tD, 1)
-		d = mixds[iq];
+		d = qtdists[iq];
 		for j = 1:3
 			for t in tD[iq, j]
 				fval = smooth_f(d, j, t, eps)
@@ -226,7 +226,7 @@ function smooth_faster_logf_∇logf(mixds::Vector{MyDistConcat}, tD::Matrix{Vect
 end
 
 function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.1, maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
-	mixds = gather_mixture_distributions(net);
+	qtdists = gathermixturedistributions(net);
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap)))]
@@ -247,11 +247,11 @@ function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Fl
 	xtol_rel!(opt, 1e-12)
 
 	itercount = Int64[0]
-	L0 = Float64[logf(mixds, tD)];
+	L0 = Float64[logf(qtdists, tD)];
 	Lmax = Float64[L0[1]];
 	t0 = Float64[time()];
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> smooth_loglik∇!(mixds, g, idxobjmap, x, tD, eps, itercount, L0, Lmax, t0, verbose)
-	loglik∇!(mixds, zeros(length(x0)), idxobjmap, x0, tD, itercount, L0, Lmax, t0, verbose)
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> smooth_loglik∇!(qtdists, g, idxobjmap, x, tD, eps, itercount, L0, Lmax, t0, verbose)
+	loglik∇!(qtdists, zeros(length(x0)), idxobjmap, x0, tD, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
 	verbose && println(" [$(ret)]")
 
@@ -266,10 +266,10 @@ function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Fl
 		end
 	end
 
-	return smooth_logf(mixds, tD, eps)
+	return smoothlogf(qtdists, tD, eps)
 end
 
-function smooth_loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, tD::Matrix{Vector{Float64}}, eps::Float64, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
+function smooth_loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, tD::Matrix{Vector{Float64}}, eps::Float64, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
 	for i in eachindex(xs)
 		o = idxobjmap[i]
 		if typeof(o) <: Edge
@@ -279,7 +279,7 @@ function smooth_loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, i
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	logfval, g = smooth_faster_logf_∇logf(mixds, tD, eps)
+	logfval, g = smooth_faster_logf_∇logf(qtdists, tD, eps)
 	Lmax[1] = max(Lmax[1], logfval)
 
 	itercount[1] += 1
@@ -304,9 +304,9 @@ function smooth_loglik∇!(mixds::Vector{MyDistConcat}, grad::Vector{Float64}, i
 	return logfval
 end
 
-function mdmaq_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
-	mixds = gather_mixture_distributions(net);
-	mdmaq = MyDistMarginalizedAllQuartets([MyDistMarginalized(d) for d in mixds]);
+function optimize_pooled_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+	qtdists = gathermixturedistributions(net);
+	ptdist = PooledTDistribution([TDistribution(d) for d in qtdists]);
 	ts = reduce(vcat, tD)
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
@@ -328,10 +328,10 @@ function mdmaq_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Flo
 	xtol_rel!(opt, 1e-12)
 
 	itercount = Int64[0]
-	L0 = Float64[logf(mdmaq, ts)];
+	L0 = Float64[logf(ptdist, ts)];
 	Lmax = Float64[L0[1]];
 	t0 = Float64[time()];
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> mdmaq_loglik∇!(mdmaq, g, idxobjmap, x, ts, itercount, L0, Lmax, t0, verbose)
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> pooled_t_loglik∇!(ptdist, g, idxobjmap, x, ts, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
 	verbose && println(" [$(ret)]")
 
@@ -349,7 +349,7 @@ function mdmaq_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Flo
 	return fmax
 end
 
-function mdmaq_loglik∇!(mdmaq::MyDistMarginalizedAllQuartets, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, ts::Vector{Float64}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
+function pooled_t_loglik∇!(ptdist::PooledTDistribution, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, ts::Vector{Float64}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
 	for i in eachindex(xs)
 		o = idxobjmap[i]
 		if typeof(o) <: Edge
@@ -359,8 +359,8 @@ function mdmaq_loglik∇!(mdmaq::MyDistMarginalizedAllQuartets, grad::Vector{Flo
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	logfval = logf(mdmaq, ts)
-	g = ∇logf(mdmaq, ts)
+	logfval = logf(ptdist, ts)
+	g = ∇logf(ptdist, ts)
 	Lmax[1] = max(Lmax[1], logfval)
 
 	itercount[1] += 1
@@ -383,10 +383,10 @@ function mdmaq_loglik∇!(mdmaq::MyDistMarginalizedAllQuartets, grad::Vector{Flo
 	return logfval
 end
 
-function mdm_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
-	mixds = gather_mixture_distributions(net);
-	mdms = [MyDistMarginalized(d) for d in mixds];
-	mts = marginalize_tD(tD);
+function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+	qtdists = gathermixturedistributions(net);
+	tdists = [TDistribution(d) for d in qtdists];
+	mts = marginalizetD(tD);
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap)))]
@@ -407,10 +407,10 @@ function mdm_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float
 	xtol_rel!(opt, 1e-20)
 
 	itercount = Int64[0]
-	L0 = Float64[logf(mdms, mts)];
+	L0 = Float64[logf(tdists, mts)];
 	Lmax = Float64[L0[1]];
 	t0 = Float64[time()];
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> mdm_loglik∇!(mdms, g, idxobjmap, x, mts, itercount, L0, Lmax, t0, verbose)
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> t_loglik∇!(tdists, g, idxobjmap, x, mts, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
 	verbose && println(" [$(ret)]")
 
@@ -427,12 +427,12 @@ function mdm_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float
 
 	return fmax
 end
-mdm_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64; kwargs...) =
+optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64; kwargs...) =
 	ϵ == 0.0 ?
-		mdm_optimize_parameters∇!(net, tD; kwargs...) :
-		smooth_mdm_optimize_parameters∇!(net, tD; eps=ϵ, kwargs...)
+		optimizetparameters∇!(net, tD; kwargs...) :
+		smooth_optimize_t_parameters∇!(net, tD; eps=ϵ, kwargs...)
 
-function mdm_loglik∇!(mdms::Vector{MyDistMarginalized}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, ts::Matrix{Float64}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
+function t_loglik∇!(tdists::Vector{TDistribution}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, ts::Matrix{Float64}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
 	for i in eachindex(xs)
 		o = idxobjmap[i]
 		if typeof(o) <: Edge
@@ -442,8 +442,8 @@ function mdm_loglik∇!(mdms::Vector{MyDistMarginalized}, grad::Vector{Float64},
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	logfval = logf(mdms, ts)
-	g = ∇logf(mdms, ts)
+	logfval = logf(tdists, ts)
+	g = ∇logf(tdists, ts)
 	Lmax[1] = max(Lmax[1], logfval)
 
 	itercount[1] += 1
@@ -466,10 +466,10 @@ function mdm_loglik∇!(mdms::Vector{MyDistMarginalized}, grad::Vector{Float64},
 	return logfval
 end
 
-function smooth_mdm_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.001, maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
-	mixds = gather_mixture_distributions(net);
-	mdms = [MyDistMarginalized(d) for d in mixds];
-	mts = marginalize_tD(tD);
+function smooth_optimize_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.001, maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+	qtdists = gathermixturedistributions(net);
+	tdists = [TDistribution(d) for d in qtdists];
+	mts = marginalizetD(tD);
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap)))]
@@ -490,10 +490,10 @@ function smooth_mdm_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vecto
 	xtol_rel!(opt, 1e-20)
 
 	itercount = Int64[0]
-	L0 = Float64[logf(mdms, mts)];
+	L0 = Float64[logf(tdists, mts)];
 	Lmax = Float64[L0[1]];
 	t0 = Float64[time()];
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> smooth_mdm_loglik∇!(mdms, g, idxobjmap, x, mts, eps, itercount, L0, Lmax, t0, verbose)
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> smooth_t_loglik∇!(tdists, g, idxobjmap, x, mts, eps, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
 	verbose && println(" [$(ret)]")
 
@@ -511,7 +511,7 @@ function smooth_mdm_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vecto
 	return fmax
 end
 
-function smooth_mdm_loglik∇!(mdms::Vector{MyDistMarginalized}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, ts::Matrix{Float64}, eps::Float64, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
+function smooth_t_loglik∇!(tdists::Vector{TDistribution}, grad::Vector{Float64}, idxobjmap::Dict, xs::Vector{Float64}, ts::Matrix{Float64}, eps::Float64, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
 	for i in eachindex(xs)
 		o = idxobjmap[i]
 		if typeof(o) <: Edge
@@ -521,8 +521,8 @@ function smooth_mdm_loglik∇!(mdms::Vector{MyDistMarginalized}, grad::Vector{Fl
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	logfval = smooth_logf(mdms, ts, eps)
-	g = smooth_∇logf(mdms, ts, eps)
+	logfval = smoothlogf(tdists, ts, eps)
+	g = smooth∇logf(tdists, ts, eps)
 	Lmax[1] = max(Lmax[1], logfval)
 
 	itercount[1] += 1
@@ -545,7 +545,7 @@ function smooth_mdm_loglik∇!(mdms::Vector{MyDistMarginalized}, grad::Vector{Fl
 	return logfval
 end
 
-function loglik(mixds::Vector{MyDistConcat}, idxobjmap::Dict, xs::Vector{Float64}, tD::Matrix{Vector{Float64}})::Float64
+function loglik(qtdists::Vector{QTDistribution}, idxobjmap::Dict, xs::Vector{Float64}, tD::Matrix{Vector{Float64}})::Float64
 	for i in eachindex(xs)
 		o = idxobjmap[i]
 		if typeof(o) <: Edge
@@ -555,14 +555,14 @@ function loglik(mixds::Vector{MyDistConcat}, idxobjmap::Dict, xs::Vector{Float64
 			getparentedge(o).gamma = 1-xs[i]
 		end
 	end
-	return logf(mixds, tD)
+	return logf(qtdists, tD)
 end
 
 
-optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
-	optimize_root_placement(net, t_distribution(gts), ϵ; kwargs...)
+optimizerootplacement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
+	optimizerootplacement(net, observedtdistribution(gts), ϵ; kwargs...)
 
-function optimize_root_placement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
+function optimizerootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
 	bestLL::Float64 = -Inf
 	bestnet::HybridNetwork = SNaQ.deepcopynetwork(net)
 	
@@ -580,7 +580,7 @@ function optimize_root_placement(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 			E.gamma = E.hybrid ? max(0.1, min(0.9, E.gamma)) : 1.0
 		end
 		try
-			LL = optimize_parameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)
+			LL = optimizeparameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)
 			if LL > bestLL
 				bestLL = LL
 				bestnet = curr
@@ -597,10 +597,10 @@ function optimize_root_placement(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 	return bestnet
 end
 
-mdm_optimize_root_placement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
-	mdm_optimize_root_placement(net, t_distribution(gts), ϵ; kwargs...)
+optimizetrootplacement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
+	optimizetrootplacement(net, observedtdistribution(gts), ϵ; kwargs...)
 
-function mdm_optimize_root_placement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
+function optimizetrootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
 	bestLL::Float64 = -Inf
 	bestnet::HybridNetwork = net
 	
@@ -612,7 +612,7 @@ function mdm_optimize_root_placement(net::HybridNetwork, tD::Matrix{Vector{Float
 		catch e
 			continue
 		end
-		LL = mdm_optimize_parameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)
+		LL = optimizetparameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)
 		if LL > bestLL
 			bestLL = LL
 			bestnet = curr
@@ -627,7 +627,7 @@ end
 function optimize_root_bls!(net::HybridNetwork, tD::Matrix{Vector{Float64}})::Float64
 	length(getroot(net).edge) == 2 || error("`net` must be rooted (root has $(length(getroot(net).edge)) attached edges instead of 2)")
 
-	mixds = gather_mixture_distributions(net);
+	qtdists = gathermixturedistributions(net);
 	E1, E2 = getroot(net).edge;
 	U = E1.length + E2.length;
 	
@@ -636,21 +636,21 @@ function optimize_root_bls!(net::HybridNetwork, tD::Matrix{Vector{Float64}})::Fl
 	opt.lower_bounds = [0.0]
 	opt.upper_bounds = [U]
 	opt.xtol_rel = 1e-8
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> loglik(net, mixds, U-x[1], x[1], tD)
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> loglik(net, qtdists, U-x[1], x[1], tD)
 	fmax, xmax, ret = optimize(opt, [E2.length])
-	return logf(mixds, tD)
+	return logf(qtdists, tD)
 end
 
 
-function loglik(net::HybridNetwork, mixds::Vector{MyDistConcat}, e1t::Float64, e2t::Float64, tD::Matrix{Vector{Float64}})::Float64
+function loglik(net::HybridNetwork, qtdists::Vector{QTDistribution}, e1t::Float64, e2t::Float64, tD::Matrix{Vector{Float64}})::Float64
 	E1, E2 = getroot(net).edge;
 	E1.length = e1t
 	E2.length = e2t
-	return logf(mixds, tD)
+	return logf(qtdists, tD)
 end
 
 function loglik(net::HybridNetwork, tD::Matrix{Vector{Float64}})
-	distns = gather_mixture_distributions(net);  #gather_quartet_distributions(net);
+	distns = gathermixturedistributions(net);  #gather_quartet_distributions(net);
 	LL::Float64 = 0.0
 
 	# The commented out portions below were actually computing

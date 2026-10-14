@@ -98,7 +98,7 @@ function get_diagnosis_objective(net::HybridNetwork, tD::Matrix{Vector{Float64}}
     if type == "mixds" || type == "joint"
         return get_joint_diagnosis_objective(net, tD)
     elseif type == "mdm" || type == "marginal"
-        return get_marginal_diagnosis_objective(net, marginalize_tD(tD))
+        return get_marginal_diagnosis_objective(net, marginalizetD(tD))
     else
         return get_supermarginal_diagnosis_objective(net, reduce(vcat, tD))
     end
@@ -108,9 +108,9 @@ function get_joint_diagnosis_objective(net::HybridNetwork, tD::Matrix{Vector{Flo
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap)))]
 	x0 = [typeof(o) <: Edge ? o.length : getparentedgeminor(o).gamma for o in relobjs]
-	mixds = gather_mixture_distributions(net);
+	qtdists = gathermixturedistributions(net);
 	return x0, (x::Vector{Float64}, g::Vector{Float64}) -> loglik∇!(
-		mixds, g, idxobjmap, x, tD,
+		qtdists, g, idxobjmap, x, tD,
 		Int64[0], Float64[0.0], Float64[0.0], Float64[0.0], false
 	)
 end
@@ -119,9 +119,9 @@ function get_marginal_diagnosis_objective(net::HybridNetwork, mts::Vector{Vector
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap)))]
 	x0 = [typeof(o) <: Edge ? o.length : getparentedgeminor(o).gamma for o in relobjs]
-	mixds = [MyDistMarginalized(d) for d in gather_mixture_distributions(net)];
-	return x0, (x::Vector{Float64}, g::Vector{Float64}) -> mdm_loglik∇!(
-		mixds, g, idxobjmap, x, mts,
+	tdists = [TDistribution(d) for d in gathermixturedistributions(net)];
+	return x0, (x::Vector{Float64}, g::Vector{Float64}) -> t_loglik∇!(
+		tdists, g, idxobjmap, x, mts,
 		Int64[0], Float64[0.0], Float64[0.0], Float64[0.0], false
 	)
 end
@@ -130,14 +130,14 @@ function get_supermarginal_diagnosis_objective(net::HybridNetwork, ts::Vector{Fl
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap)))]
 	x0 = [typeof(o) <: Edge ? o.length : getparentedgeminor(o).gamma for o in relobjs]
-	mdmaq = MyDistMarginalizedAllQuartets([MyDistMarginalized(d) for d in gather_mixture_distributions(net)]);
-	return x0, (x::Vector{Float64}, g::Vector{Float64}) -> mdmaq_loglik∇!(
-		mdmaq, g, idxobjmap, x, ts,
+	ptdist = PooledTDistribution([TDistribution(d) for d in gathermixturedistributions(net)]);
+	return x0, (x::Vector{Float64}, g::Vector{Float64}) -> pooled_t_loglik∇!(
+		ptdist, g, idxobjmap, x, ts,
 		Int64[0], Float64[0.0], Float64[0.0], Float64[0.0], false
 	)
 end
 
-function numericalgrad(obj, idx::Int64, h::Float64, ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})
+function numericalgrad(obj, idx::Int64, h::Float64, ds::Vector{QTDistribution}, tD::Matrix{Vector{Float64}})
 	setobjval!(v::Float64) = if typeof(obj) <: Edge
 		obj.length = v
 	else
@@ -160,8 +160,8 @@ function numericalgrad(obj, idx::Int64, h::Float64, ds::Vector{MyDistConcat}, tD
 end
 
 function plot_verify_manual_range(idxnumber::Int64, poi::Float64, paramLB::Float64, paramUB::Float64, npoints::Int64, net::HybridNetwork, tD::Matrix{Vector{Float64}}; verbose::Bool=true, showd2::Bool=false)
-    mixds = gather_mixture_distributions(net);
-    nmap = mixds[1].numbermap;
+    qtdists = gathermixturedistributions(net);
+    nmap = qtdists[1].numbermap;
 
 	paramnumber = [num for num in keys(nmap) if nmap[num][2] == idxnumber][1];
 	obj, paridx = nmap[paramnumber];
@@ -175,10 +175,10 @@ function plot_verify_manual_range(idxnumber::Int64, poi::Float64, paramLB::Float
 		verbose && print("\rSampling point $(i) / $(npoints+1)")
 		if typeof(obj) <: Edge obj.length = θ else getparentedgeminor(obj).gamma = θ; getparentedge(obj).gamma = 1.0 - θ end
 
-		logfs[i] = logf(mixds, tD)
-		dlogf_dθs[i] = ∇logf(mixds, tD)[paridx];
+		logfs[i] = logf(qtdists, tD)
+		dlogf_dθs[i] = ∇logf(qtdists, tD)[paridx];
         if showd2
-            d2logf_dθ2s[:, i] .= ∇2logf(mixds, tD)[paridx, :];
+            d2logf_dθ2s[:, i] .= ∇2logf(qtdists, tD)[paridx, :];
         end
 	end
 	verbose && println()
@@ -200,7 +200,7 @@ end
 
 
 # # Diagnosis area
-# optimize_parameters∇!(net, tD; maxeval=1000)
+# optimizeparameters∇!(net, tD; maxeval=1000)
 
 # net0 = SNaQ.deepcopynetwork(net);
 # x0, fn = get_diagnosis_objective(deepcopy(net0), tD);

@@ -16,15 +16,15 @@ function build_tD(bdat::BootstrappedGTData, gtidx::Int64)::Matrix{Vector{Float64
 end
 
 function bootstrapped_data(net::HybridNetwork; getoptnet::Bool=true, verbose::Bool=true, samples::Int64=10_000, optargs...)
-	mixds = gather_mixture_distributions(net);
-	tDboot = Matrix{Vector{Float64}}(undef, length(mixds), 3)
-	qs = Array{Int64}(undef, length(mixds), samples)
-	ts = Array{Float64}(undef, length(mixds), samples)
-	for i in eachindex(mixds)
+	qtdists = gathermixturedistributions(net);
+	tDboot = Matrix{Vector{Float64}}(undef, length(qtdists), 3)
+	qs = Array{Int64}(undef, length(qtdists), samples)
+	ts = Array{Float64}(undef, length(qtdists), samples)
+	for i in eachindex(qtdists)
 		verbose && print("\rGenerating bootstrap data ($(i) / $(size(tDboot, 1)))   ")
 		tDboot[i, 1] = Float64[]; tDboot[i, 2] = Float64[]; tDboot[i, 3] = Float64[];
 		for j = 1:samples
-			q, t = draw(mixds[i])
+			q, t = draw(qtdists[i])
 			qs[i, j] = q
 			ts[i, j] = t
 			push!(tDboot[i, q], t)
@@ -33,14 +33,14 @@ function bootstrapped_data(net::HybridNetwork; getoptnet::Bool=true, verbose::Bo
 	
 	if getoptnet
 		bootnet = SNaQ.deepcopynetwork(net);
-		optimize_parameters∇!(bootnet, tDboot; verbose=verbose, optargs...)
+		optimizeparameters∇!(bootnet, tDboot; verbose=verbose, optargs...)
 		return bootnet, tDboot, BootstrappedGTData(qs, ts)
 	else
 		return tDboot, BootstrappedGTData(qs, ts)
 	end
 end
 
-function variability(ds::Vector{MyDistConcat}, bdat::BootstrappedGTData)::Matrix{Float64}
+function variability(ds::Vector{QTDistribution}, bdat::BootstrappedGTData)::Matrix{Float64}
 	numbermap = ds[1].numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);

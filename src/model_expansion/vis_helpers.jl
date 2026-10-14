@@ -1,5 +1,5 @@
 
-function histogramtest(obs::Vector{Float64}, exp::Vector{Float64}, d::MyDist; binwidth::Float64=0.2, kwargs...)
+function histogramtest(obs::Vector{Float64}, exp::Vector{Float64}, d::QTSingleQuartetDistribution; binwidth::Float64=0.2, kwargs...)
 	U = min(quantile(obs, 0.99), quantile(exp, 0.99));
 	p = histogram(obs, label="O", alpha=0.25, bins=0:binwidth:U)
 	histogram!(p, exp, label="E", alpha=0.25, bins=0:binwidth:U)
@@ -20,7 +20,7 @@ function histogramtest(obs::Vector{Float64}, exp::Vector{Float64}, d::MyDist; bi
 end
 
 
-function histogramtest(obsV::Vector{Vector{Float64}}, expV::Vector{Vector{Float64}}, d::MyDist; binwidth::Float64=0.2, kwargs...)
+function histogramtest(obsV::Vector{Vector{Float64}}, expV::Vector{Vector{Float64}}, d::QTSingleQuartetDistribution; binwidth::Float64=0.2, kwargs...)
 	ps = [];
 	for j = 1:3
 		obs = obsV[j]; exp = expV[j];
@@ -58,7 +58,7 @@ function histogramcompare(obsV::Vector{Vector{Float64}}, expV::Vector{Vector{Flo
 end
 
 
-function histogramtest(obsV::Vector{Vector{Float64}}, d::MyDistConcat; binwidth::Float64=0.2, kwargs...)
+function histogramtest(obsV::Vector{Vector{Float64}}, d::QTDistribution; binwidth::Float64=0.2, kwargs...)
 	ps = [];
 	for j = 1:3
 		obs = obsV[j];
@@ -81,7 +81,7 @@ function histogramtest(obsV::Vector{Vector{Float64}}, d::MyDistConcat; binwidth:
 end
 
 
-function histogramtest2(obsV::Vector{Vector{Float64}}, d::MyDistConcat, ttl::String=""; binwidth::Float64=0.2, kwargs...)
+function histogramtest2(obsV::Vector{Vector{Float64}}, d::QTDistribution, ttl::String=""; binwidth::Float64=0.2, kwargs...)
 	ps = [];
 	for j = 1:3
 		obs = obsV[j];
@@ -101,20 +101,20 @@ function histogramtest2(obsV::Vector{Vector{Float64}}, d::MyDistConcat, ttl::Str
 end
 
 
-function qcdftest(obsV::Vector{Vector{Float64}}, d::MyDistConcat, ttl::String=""; kwargs...)
+function qcdftest(obsV::Vector{Vector{Float64}}, d::QTDistribution, ttl::String=""; kwargs...)
 	p = plot([0,1],[0,1], color=:black, alpha=0.25, label=nothing, ylab="Expected", xlab="Observed", title=ttl);
 	for j = 1:3
 		obs = sort(obsV[j]);
 		xx = [quantilerank(obs, o) for o in obs]
 		# xx = (1:length(obs)) ./ length(obs)
-		y = [Distributions.cdf(MyDistConcatQ(d, j), o) for o in obs]
+		y = [Distributions.cdf(TGivenQDistribution(d, j), o) for o in obs]
 		plot!(p, xx, y, label="Q$(j) (L=$(length(obs)))")
 	end
 	return p
 end
 
 
-function splithistogramtest(obsV::Vector{Vector{Float64}}, d1::MyDist, d2::MyDist, pd1::Float64; binwidth::Float64=0.2, kwargs...)
+function splithistogramtest(obsV::Vector{Vector{Float64}}, d1::QTSingleQuartetDistribution, d2::QTSingleQuartetDistribution, pd1::Float64; binwidth::Float64=0.2, kwargs...)
 	ps = [];
 	for j = 1:3
 		obs = obsV[j];
@@ -288,12 +288,12 @@ end
 
 function gather_ydyd2y_1var(distn, data, xx::AV, paramidx::Int64; smooth=false, ϵ=0.001, verbose=true)
 	smooth = smooth && ϵ != 0.0
-	nmap = if typeof(distn) <: Vector{MyDistConcat}
+	nmap = if typeof(distn) <: Vector{QTDistribution}
 		distn[1].numbermap
-	elseif typeof(distn) <: Vector{MyDistMarginalized}
-		distn[1].mdc.numbermap
-	elseif typeof(distn) <: MyDistMarginalizedAllQuartets
-		distn.mdms[1].mdc.numbermap
+	elseif typeof(distn) <: Vector{TDistribution}
+		distn[1].qtdist.numbermap
+	elseif typeof(distn) <: PooledTDistribution
+		distn.tdists[1].qtdist.numbermap
 	else
 		error("Unknown type of `distn` ($(typeof(distn)))")
 	end
@@ -316,8 +316,8 @@ function gather_ydyd2y_1var(distn, data, xx::AV, paramidx::Int64; smooth=false, 
 		verbose && print("\rGathering... ($(i) / $(length(xx)))")
 		setX!(x)
 
-		logfs[i] = smooth ? smooth_logf(distn, data, ϵ) : logf(distn, data)
-		dlogfs[i, :] .= smooth ? smooth_∇logf(distn, data, ϵ) : ∇logf(distn, data)
+		logfs[i] = smooth ? smoothlogf(distn, data, ϵ) : logf(distn, data)
+		dlogfs[i, :] .= smooth ? smooth∇logf(distn, data, ϵ) : ∇logf(distn, data)
 		d2logfs[i, :, :] .= smooth ? smooth_∇2logf(distn, data, ϵ) : ∇2logf(distn, data)
 	end
 	verbose && println()

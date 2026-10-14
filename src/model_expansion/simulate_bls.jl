@@ -178,8 +178,8 @@ function simulate_expected_bls(tre::HybridNetwork, ngt::Int64)::Matrix{Vector{Fl
 end
 
 
-function gather_quartet_distributions(tre::HybridNetwork)::Vector{MyDist}
-	distns = Vector{MyDist}();
+function gather_quartet_distributions(tre::HybridNetwork)::Vector{QTSingleQuartetDistribution}
+	distns = Vector{QTSingleQuartetDistribution}();
 	ts=[1,2,3,4];
 	taxa = sort(tiplabels(tre));
 	for i = 1:binomial(tre.numtaxa, 4)
@@ -196,13 +196,13 @@ function gather_quartet_distributions(tre::HybridNetwork)::Vector{MyDist}
 		sibs, is_ab_c_d, t1_edges, t2_edges = get_qtype_t1_t2(qtre)
 		Qremap = get_Q_remap(sibs, taxa[ts])
 
-		push!(distns, MyDist(!is_ab_c_d, Qremap[1], [e.number for e in t1_edges], [e.number for e in t2_edges]))
+		push!(distns, QTSingleQuartetDistribution(!is_ab_c_d, Qremap[1], [e.number for e in t1_edges], [e.number for e in t2_edges]))
 		SNaQ.incrtaxaidx!(ts);
 	end
 	return distns
 end
 
-function gather_mixture_distributions(net::HybridNetwork)
+function gathermixturedistributions(net::HybridNetwork)
 	SNaQ.gatheroptimizationinfo(net);	# just makes sure edge and node numbers
 										# are set properly b/c we use them as keys later
 
@@ -210,9 +210,9 @@ function gather_mixture_distributions(net::HybridNetwork)
 	numbermap = getnumbermap(net);
 
 	qdists = [gather_quartet_distributions(n) for n in dtres]
-	concat_distns = Array{MyDistConcat}(undef, length(qdists[1]))
+	concat_distns = Array{QTDistribution}(undef, length(qdists[1]))
 	for i in eachindex(concat_distns)
-		concat_distns[i] = MyDistConcat(
+		concat_distns[i] = QTDistribution(
 			[qd[i] for qd in qdists],
 			hybtuples,
 			numbermap
@@ -221,13 +221,13 @@ function gather_mixture_distributions(net::HybridNetwork)
 	return concat_distns
 end
 
-gather_marginalized_distributions(net::HybridNetwork) =
-	MyDistMarginalized.(gather_mixture_distributions(net));
+gathertdistributions(net::HybridNetwork) =
+	TDistribution.(gathermixturedistributions(net));
 
 ### This implementation would be faster but for some reason doesn't work (very hard to find bug)
-# function gather_mixture_distributions(net::HybridNetwork)
+# function gathermixturedistributions(net::HybridNetwork)
 # 	numbermap = getnumbermap(net);
-# 	distns = Vector{MyDistConcat}();
+# 	distns = Vector{QTDistribution}();
 # 	ts = [1, 2, 3, 4];
 # 	taxa = sort(tiplabels(net));
 
@@ -250,19 +250,19 @@ gather_marginalized_distributions(net::HybridNetwork) =
 # 	return n
 # end
 
-# function get_qnet_mixture_distribution(qnet::HybridNetwork, numbermap::Dict)::MyDistConcat
+# function get_qnet_mixture_distribution(qnet::HybridNetwork, numbermap::Dict)::QTDistribution
 # 	dtres, hybtuples = get_displayed_trees_and_hybrid_combinations(qnet);
 	
-# 	dists = Array{MyDist}(undef, length(dtres));
+# 	dists = Array{QTSingleQuartetDistribution}(undef, length(dtres));
 # 	for i in eachindex(dtres)
 # 		PhyloNetworks.deleteaboveLSA!(dtres[i])
 # 		sibs, is_ab_c_d, t1_edges, t2_edges = get_qtype_t1_t2(dtres[i])
 # 		Qremap = get_Q_remap(sibs, sort(tiplabels(qnet)))
 
-# 		dists[i] = MyDist(!is_ab_c_d, Qremap[1], [e.number for e in t1_edges], [e.number for e in t2_edges])
+# 		dists[i] = QTSingleQuartetDistribution(!is_ab_c_d, Qremap[1], [e.number for e in t1_edges], [e.number for e in t2_edges])
 # 	end
 
-# 	return MyDistConcat(
+# 	return QTDistribution(
 # 		dists,
 # 		hybtuples,
 # 		numbermap
@@ -283,7 +283,7 @@ Developer note: we gather displayed trees with our own code
 Returns a named Tuple with the following values:
 - `dtres::Vector{HybridNetwork}`: the displayed trees of `net`
 - `hybsettings::Vector{Vector{Tuple{PhyloNetworks.Node,Bool}}}`:
-	this is a vector of vectors of `Tuple` objects used by `MyDistConcat`
+	this is a vector of vectors of `Tuple` objects used by `QTDistribution`
 	to keep track of whether the major or minor edge of each hybrid edge is
 	being traversed to obtain the displayed tree. This is used to compute
 	the probability of each displayed tree (the product of the gammas)
@@ -368,9 +368,9 @@ end
 Returns `Tuple{Int64, Float64}` where the `Int64` is the
 quartet index, and `Float64` is the branch length.
 """
-function draw(mdc::MyDistConcat; atol::Float64=1e-8)::Tuple{Int64, Float64}
+function draw(qtdist::QTDistribution; atol::Float64=1e-8)::Tuple{Int64, Float64}
 	r = rand();
-	p1 = fQ(mdc, 1); p2 = fQ(mdc, 2);
+	p1 = fQ(qtdist, 1); p2 = fQ(qtdist, 2);
 	whichQ = if r < p1
 		1
 	elseif r < p1 + p2
@@ -379,16 +379,16 @@ function draw(mdc::MyDistConcat; atol::Float64=1e-8)::Tuple{Int64, Float64}
 		3
 	end
 
-	return (whichQ, draw(MyDistConcatQ(mdc, whichQ), atol=atol))
+	return (whichQ, draw(TGivenQDistribution(qtdist, whichQ), atol=atol))
 end
 
-function draw(mdcQ::MyDistConcatQ; atol::Float64=1e-8)::Float64
+function draw(tgqdist::TGivenQDistribution; atol::Float64=1e-8)::Float64
 	rcrit = rand();
-	root_equation(x::Float64) = Distributions.cdf(mdcQ, x) - rcrit
+	root_equation(x::Float64) = Distributions.cdf(tgqdist, x) - rcrit
 	try
 		return find_zero(root_equation, (0., 100.); atol=atol)
 	catch e
-		@show mdcQ
+		@show tgqdist
 		@show root_equation(0.0)
 		@show root_equation(100.0)
 		@show rcrit
@@ -396,11 +396,11 @@ function draw(mdcQ::MyDistConcatQ; atol::Float64=1e-8)::Float64
 	end
 end
 
-function draw(mdc::MyDistConcat, samples::Int64; atol::Float64=1e-8)::Array{Vector{Float64}}
+function draw(qtdist::QTDistribution, samples::Int64; atol::Float64=1e-8)::Array{Vector{Float64}}
 	samples >= 1 || error("`samples` must be at least 1.")
 	vals = Array{Vector{Float64}}(undef, 3)
 
-	p1 = fQ(mdc, 1); p2 = fQ(mdc, 2);
+	p1 = fQ(qtdist, 1); p2 = fQ(qtdist, 2);
 	rqs = rand(samples);
 	nq1 = sum(rqs .<= p1)
 	nq3 = sum(rqs .> p1 + p2)
@@ -410,17 +410,17 @@ function draw(mdc::MyDistConcat, samples::Int64; atol::Float64=1e-8)::Array{Vect
 	vals[2] = Array{Float64}(undef, nq2)
 	vals[3] = Array{Float64}(undef, nq3)
 
-	mdcQ1 = MyDistConcatQ(mdc, 1)
+	tgqdist1 = TGivenQDistribution(qtdist, 1)
 	for i = 1:nq1
-		vals[1][i] = draw(mdcQ1, atol=atol)
+		vals[1][i] = draw(tgqdist1, atol=atol)
 	end
-	mdcQ2 = MyDistConcatQ(mdc, 2)
+	tgqdist2 = TGivenQDistribution(qtdist, 2)
 	for i = 1:nq2
-		vals[2][i] = draw(mdcQ2, atol=atol)
+		vals[2][i] = draw(tgqdist2, atol=atol)
 	end
-	mdcQ3 = MyDistConcatQ(mdc, 3)
+	tgqdist3 = TGivenQDistribution(qtdist, 3)
 	for i = 1:nq3
-		vals[3][i] = draw(mdcQ3, atol=atol)
+		vals[3][i] = draw(tgqdist3, atol=atol)
 	end
 
 	return vals

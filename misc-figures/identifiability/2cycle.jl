@@ -15,8 +15,8 @@ for E in vcat(tre.edge, net.edge)
 	E.gamma = E.hybrid ? (E.ismajor ? gamma : 1-gamma) : -1
 end
 
-d1 = gather_mixture_distributions(tre)[1];
-d2 = gather_mixture_distributions(net)[1];
+d1 = gathermixturedistributions(tre)[1];
+d2 = gathermixturedistributions(net)[1];
 
 trange = 0:0.01:10.0;
 logf1s = getlogfs(d1, trange);

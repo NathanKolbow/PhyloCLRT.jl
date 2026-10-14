@@ -27,11 +27,11 @@ function dγ(wrt::Node, gammas::Vector{Tuple{Node, Bool}})::Float64
 	return deriv
 end
 
-function dγ(d::MyDist, j::Int64, t::Float64, wrt::Node, gammas::Vector{Tuple{Node, Bool}}, numbermap::Dict)::Float64
+function dγ(d::QTSingleQuartetDistribution, j::Int64, t::Float64, wrt::Node, gammas::Vector{Tuple{Node, Bool}}, numbermap::Dict)::Float64
 	return dγ(wrt, gammas) * f(d, j, t, numbermap)
 end
 
-function df(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Vector{Float64}
+function df(d::QTSingleQuartetDistribution, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Vector{Float64}
 	grad = zeros(nparam);
 	t1 = sumt(d.t1_edges, numbermap);
 	t2 = sumt(d.t2_edges, numbermap);
@@ -62,7 +62,7 @@ function df(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap:
 	return grad
 end
 
-function df(d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64}
+function df(d::QTDistribution, j::Int64, t::Float64)::Vector{Float64}
 	nmap = d.numbermap;
 	nparam = length(nmap)
 
@@ -75,11 +75,11 @@ function df(d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64}
 	return grad
 end
 
-function dlogf(d::MyDistConcat, j::Int64, t::Float64)::Vector{Float64}
+function dlogf(d::QTDistribution, j::Int64, t::Float64)::Vector{Float64}
 	return df(d, j, t) ./ f(d, j, t)
 end
 
-function d2f(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Matrix{Float64}
+function d2f(d::QTSingleQuartetDistribution, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap::Dict)::Matrix{Float64}
 	∇ = zeros(nparam, nparam);
 	t1 = sumt(d.t1_edges, numbermap);
 	t2 = sumt(d.t2_edges, numbermap);
@@ -180,7 +180,7 @@ function d2f(d::MyDist, j::Int64, t::Float64, gammavec, nparam::Int64, numbermap
 	return ∇
 end
 
-function d2f(d::MyDistConcat, j::Int64, t::Float64)::Matrix{Float64}
+function d2f(d::QTDistribution, j::Int64, t::Float64)::Matrix{Float64}
 	numbermap = d.numbermap;
 	nparam = length(numbermap);
 	∇ = zeros(nparam, nparam);
@@ -194,7 +194,7 @@ function d2f(d::MyDistConcat, j::Int64, t::Float64)::Matrix{Float64}
 	return ∇
 end
 
-function d2f!(sumd2fs::Matrix{Float64}, d::MyDistConcat, j::Int64, t::Float64)
+function d2f!(sumd2fs::Matrix{Float64}, d::QTDistribution, j::Int64, t::Float64)
 	numbermap = d.numbermap;
 	nparam = length(numbermap);
 
@@ -205,7 +205,7 @@ function d2f!(sumd2fs::Matrix{Float64}, d::MyDistConcat, j::Int64, t::Float64)
 	end
 end
 
-function logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Float64
+function logf(ds::Vector{QTDistribution}, tD::Matrix{Vector{Float64}})::Float64
 	LL::Float64 = 0.0
 	for iq in axes(tD, 1)
 		d = ds[iq];
@@ -223,7 +223,7 @@ function logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Float64
 	return LL
 end
 
-function ∇logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Vector{Float64}
+function ∇logf(ds::Vector{QTDistribution}, tD::Matrix{Vector{Float64}})::Vector{Float64}
 	numbermap = ds[1].numbermap
 	npar = length(numbermap)
 
@@ -239,7 +239,7 @@ function ∇logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Vector{
 	return ∇LL
 end
 
-function ∇2logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Matrix{Float64}
+function ∇2logf(ds::Vector{QTDistribution}, tD::Matrix{Vector{Float64}})::Matrix{Float64}
 	numbermap = ds[1].numbermap
 	npar = length(numbermap)
 	
@@ -259,12 +259,12 @@ function ∇2logf(ds::Vector{MyDistConcat}, tD::Matrix{Vector{Float64}})::Matrix
 	return ∇2LL
 end
 
-function variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matrix{Float64}
+function variability(ds::Vector{QTDistribution}, gts::Vector{HybridNetwork})::Matrix{Float64}
 	numbermap = ds[1].numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
 	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+		tD = observedtdistribution(HybridNetwork[gt]);
 		grad = ∇logf(ds, tD)
 		J .+= grad * grad'
 	end
@@ -272,48 +272,48 @@ function variability(ds::Vector{MyDistConcat}, gts::Vector{HybridNetwork})::Matr
 end
 
 
-# Now code for `MyDistMarginalizedAllQuartets`
-function logf(d::MyDistMarginalizedAllQuartets, t::Float64)::Float64
+# Now code for `PooledTDistribution`
+function logf(d::PooledTDistribution, t::Float64)::Float64
 	fval::Float64 = 0.0
-	for mdm in d.mdms
-		fval += f(mdm, t)
+	for tdist in d.tdists
+		fval += f(tdist, t)
 	end
-	return (fval <= 0.0 ? 0.0 : log(fval)) - log(length(d.mdms))
+	return (fval <= 0.0 ? 0.0 : log(fval)) - log(length(d.tdists))
 end
 
-function ∇logf!(∇LL::Vector{Float64}, d::MyDistMarginalizedAllQuartets, t::Float64)
+function ∇logf!(∇LL::Vector{Float64}, d::PooledTDistribution, t::Float64)
 	sumfvals::Float64 = 0.0
-	for mdm in d.mdms
-		sumfvals += f(mdm, t)
+	for tdist in d.tdists
+		sumfvals += f(tdist, t)
 	end
 
-	for mdm in d.mdms
-		∇LL .+= df(mdm.mdc, 1, t) / sumfvals
-		∇LL .+= df(mdm.mdc, 2, t) / sumfvals
-		∇LL .+= df(mdm.mdc, 3, t) / sumfvals
+	for tdist in d.tdists
+		∇LL .+= df(tdist.qtdist, 1, t) / sumfvals
+		∇LL .+= df(tdist.qtdist, 2, t) / sumfvals
+		∇LL .+= df(tdist.qtdist, 3, t) / sumfvals
 	end
 end
 
-function ∇2logf!(∇2LL::Matrix{Float64}, d::MyDistMarginalizedAllQuartets, t::Float64)
+function ∇2logf!(∇2LL::Matrix{Float64}, d::PooledTDistribution, t::Float64)
 	sumfs::Float64 = 0.0
-	for mdm in d.mdms
-		sumfs += f(mdm, t)
+	for tdist in d.tdists
+		sumfs += f(tdist, t)
 	end
 
-	npar = length(d.mdms[1].mdc.numbermap);
+	npar = length(d.tdists[1].qtdist.numbermap);
 	sumd2fs::Matrix{Float64} = zeros(npar, npar);
-	for mdm in d.mdms
+	for tdist in d.tdists
 		for j = 1:3
-			d2f!(sumd2fs, mdm.mdc, j, t)
+			d2f!(sumd2fs, tdist.qtdist, j, t)
 		end
 	end
 	g = zeros(size(∇2LL, 1))
 	∇logf!(g, d, t)
-	g /= length(d.mdms)
+	g /= length(d.tdists)
 	∇2LL .+= sumd2fs ./ sumfs .- g*g'
 end
 
-function logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Float64
+function logf(d::PooledTDistribution, ts::Vector{Float64})::Float64
 	sumlogfvals::Float64 = 0.0
 	for t in ts
 		sumlogfvals += logf(d, t)
@@ -321,16 +321,16 @@ function logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Float64
 	return sumlogfvals
 end
 
-function ∇logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Vector{Float64}
-	sum∇logf::Vector{Float64} = zeros(length(d.mdms[1].mdc.numbermap))
+function ∇logf(d::PooledTDistribution, ts::Vector{Float64})::Vector{Float64}
+	sum∇logf::Vector{Float64} = zeros(length(d.tdists[1].qtdist.numbermap))
 	for t in ts
 		∇logf!(sum∇logf, d, t)
 	end
 	return sum∇logf
 end
 
-function ∇2logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Matrix{Float64}
-	npar = length(d.mdms[1].mdc.numbermap);
+function ∇2logf(d::PooledTDistribution, ts::Vector{Float64})::Matrix{Float64}
+	npar = length(d.tdists[1].qtdist.numbermap);
 	∇2LL::Matrix{Float64} = zeros(npar, npar)
 	for t in ts
 		∇2logf!(∇2LL, d, t)
@@ -338,12 +338,12 @@ function ∇2logf(d::MyDistMarginalizedAllQuartets, ts::Vector{Float64})::Matrix
 	return ∇2LL
 end
 
-function variability(d::MyDistMarginalizedAllQuartets, gts::Vector{HybridNetwork})::Matrix{Float64}
-	numbermap = d.mdms[1].mdc.numbermap;
+function variability(d::PooledTDistribution, gts::Vector{HybridNetwork})::Matrix{Float64}
+	numbermap = d.tdists[1].qtdist.numbermap;
 	npar = length(numbermap);
 	J = zeros(npar, npar);
 	for gt in gts
-		tD = t_distribution(HybridNetwork[gt]);
+		tD = observedtdistribution(HybridNetwork[gt]);
 		grad = ∇logf(d, reduce(vcat, tD))
 		J .+= grad * grad'
 	end

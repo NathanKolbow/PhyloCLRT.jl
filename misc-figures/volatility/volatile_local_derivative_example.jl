@@ -17,16 +17,16 @@ for E in net.edge
 end
 
 gts = simulatecoalescent(net, NGT, 1);
-tD = t_distribution(gts);
+tD = observedtdistribution(gts);
 
-mixds = gather_mixture_distributions(net);
-optimize_parameters∇!(net, tD; maxeval=100)
+qtdists = gathermixturedistributions(net);
+optimizeparameters∇!(net, tD; maxeval=100)
 x0 = SNaQ.gatherparams(net);
 ioi = 1
 
 ϵs = collect(range(0.0, 1.0, 1000));
 xx = range(0.5, 1.5, 1000);
-ydyd2ys = [gather_ydyd2y_1var(mixds, tD, xx, ioi; smooth=true, ϵ=ϵ, verbose=false) for ϵ in ϵs];
+ydyd2ys = [gather_ydyd2y_1var(qtdists, tD, xx, ioi; smooth=true, ϵ=ϵ, verbose=false) for ϵ in ϵs];
 
 plotdf = DataFrame(
 	eps = repeat(ϵs, inner=length(xx)),

@@ -2,15 +2,15 @@ using PhyloPlots
 
 net = readnewick("((a:0.5)#H1:0.5::0.5,((b:0.5,#H2:0.5::0.5):0.5,(((i:0.5,#H1:0.5::0.5):0.5,j:0.5):0.5,((k:0.5)#H2:0.5::0.5,l:0.5):0.5):0.5):0.5);");
 gts = simulatecoalescent(net, 1_000, 1);
-tD = t_distribution(gts);
-mts = marginalize_tD(tD)
+tD = observedtdistribution(gts);
+mts = marginalizetD(tD)
 
 
 
 # MYDISTMARGINALIZED CHECKS
 ########## Check for edges ##########
-mixds = gather_mixture_distributions(net);
-mdms = [MyDistMarginalized(d) for d in mixds];
+qtdists = gathermixturedistributions(net);
+tdists = [TDistribution(d) for d in qtdists];
 idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 ie = findfirst(i -> net.edge[i].number == 32, 1:length(net.edge))	# 31: good, 32: bad
 ks = collect(keys(idxobjmap));
@@ -18,11 +18,11 @@ it = ks[findfirst(i -> idxobjmap[ks[i]] == net.edge[ie], eachindex(ks))];
 truet = 0.75;
 net.edge[ie].length = truet;
 gts = simulatecoalescent(net, 100, 1; inheritancecorrelation=1.0);
-tD = t_distribution(gts);
-mts = marginalize_tD(tD);
+tD = observedtdistribution(gts);
+mts = marginalizetD(tD);
 numbermap = getnumbermap(net);
 npar = length(numbermap);
-mdm_optimize_parameters∇!(net, tD)
+optimizetparameters∇!(net, tD)
 
 xx = [];
 yy = [];
@@ -33,9 +33,9 @@ for newt in newts
 	println("newt = $(newt)")
 	net.edge[ie].length = newt;
 
-	LL = logf(mdms, mts)
-	∇LL = ∇logf(mdms, mts)
-	∇2LL = ∇2logf(mdms, mts)
+	LL = logf(tdists, mts)
+	∇LL = ∇logf(tdists, mts)
+	∇2LL = ∇2logf(tdists, mts)
 
 	push!(xx, newt)
 	push!(yy, LL)
@@ -52,16 +52,16 @@ plot!(xx, d2yy ./ maximum(abs.(d2yy)), label="d2f", color=:green)
 
 
 ########## Check for γs ##########
-mixds = gather_mixture_distributions(net);
-mdms = [MyDistMarginalized(d) for d in mixds];
+qtdists = gathermixturedistributions(net);
+tdists = [TDistribution(d) for d in qtdists];
 idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 iH = findfirst(i -> idxobjmap[i] == net.hybrid[1], sort(collect(keys(idxobjmap))))
 trueγ = 0.3;
 getparentedgeminor(idxobjmap[iH]).gamma = trueγ;
 getparentedge(idxobjmap[iH]).gamma = 1.0 - trueγ;
 gts = simulatecoalescent(net, 100, 1);
-tD = t_distribution(gts);
-mts = marginalize_tD(tD);
+tD = observedtdistribution(gts);
+mts = marginalizetD(tD);
 numbermap = getnumbermap(net);
 npar = length(numbermap);
 
@@ -76,9 +76,9 @@ for (iγ, newγ) in enumerate(newγs)
 	getparentedgeminor(idxobjmap[iH]).gamma = newγ;
 	getparentedge(idxobjmap[iH]).gamma = 1.0 - newγ;
 
-	LL = logf(mixds, tD)
-	∇LL = ∇logf(mixds, tD)
-	∇2LL = ∇2logf(mixds, tD)
+	LL = logf(qtdists, tD)
+	∇LL = ∇logf(qtdists, tD)
+	∇2LL = ∇2logf(qtdists, tD)
 
 	push!(xx, newγ)
 	push!(yy, LL)
@@ -99,7 +99,7 @@ plot!(xx, d2yy ./ maximum(abs.(d2yy)), label="d2f", color=:green)
 
 # MYDISTCONCAT CHECKS
 ########## Check for edges ##########
-mixds = gather_mixture_distributions(net);
+qtdists = gathermixturedistributions(net);
 idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 ie = findfirst(i -> net.edge[i].number == 31, 1:length(net.edge))	# 31: good, 32: bad
 ks = collect(keys(idxobjmap));
@@ -107,7 +107,7 @@ it = ks[findfirst(i -> idxobjmap[ks[i]] == net.edge[ie], eachindex(ks))];
 truet = 0.75;
 net.edge[ie].length = truet;
 gts = simulatecoalescent(net, 100, 1; inheritancecorrelation=1.0);
-tD = t_distribution(gts);
+tD = observedtdistribution(gts);
 numbermap = getnumbermap(net);
 npar = length(numbermap);
 
@@ -121,9 +121,9 @@ for newt in newts
 	println("newt = $(newt)")
 	net.edge[ie].length = newt;
 
-	LL = logf(mixds, tD)
-	∇LL = ∇logf(mixds, tD)
-	∇2LL = ∇2logf(mixds, tD)
+	LL = logf(qtdists, tD)
+	∇LL = ∇logf(qtdists, tD)
+	∇2LL = ∇2logf(qtdists, tD)
 
 	push!(xx, newt)
 	push!(yy, LL)
@@ -140,14 +140,14 @@ plot!(xx, d2yy ./ maximum(abs.(d2yy)), label="d2f", color=:green)
 
 
 ########## Check for γs ##########
-mixds = gather_mixture_distributions(net);
+qtdists = gathermixturedistributions(net);
 idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 iH = findfirst(i -> idxobjmap[i] == net.hybrid[1], sort(collect(keys(idxobjmap))))
 trueγ = 0.3;
 getparentedgeminor(idxobjmap[iH]).gamma = trueγ;
 getparentedge(idxobjmap[iH]).gamma = 1.0 - trueγ;
 gts = simulatecoalescent(net, 100, 1);
-tD = t_distribution(gts);
+tD = observedtdistribution(gts);
 numbermap = getnumbermap(net);
 npar = length(numbermap);
 
@@ -161,9 +161,9 @@ for (iγ, newγ) in enumerate(newγs)
 	getparentedgeminor(idxobjmap[iH]).gamma = newγ;
 	getparentedge(idxobjmap[iH]).gamma = 1.0 - newγ;
 
-	LL = logf(mixds, tD)
-	∇LL = ∇logf(mixds, tD)
-	∇2LL = ∇2logf(mixds, tD)
+	LL = logf(qtdists, tD)
+	∇LL = ∇logf(qtdists, tD)
+	∇2LL = ∇2logf(qtdists, tD)
 
 	push!(xx, newγ)
 	push!(yy, LL)
@@ -184,8 +184,8 @@ plot!(xx, d2yy ./ maximum(abs.(d2yy)), label="d2f", color=:green)
 
 # MDMAQ CHECKS
 ########## Check for edges ##########
-mixds = gather_mixture_distributions(net);
-mdmaq = MyDistMarginalizedAllQuartets([MyDistMarginalized(d) for d in mixds]);
+qtdists = gathermixturedistributions(net);
+ptdist = PooledTDistribution([TDistribution(d) for d in qtdists]);
 idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 ie = findfirst(i -> net.edge[i].number == 32, 1:length(net.edge))	# 31: good, 32: bad
 ks = collect(keys(idxobjmap));
@@ -193,7 +193,7 @@ it = ks[findfirst(i -> idxobjmap[ks[i]] == net.edge[ie], eachindex(ks))];
 truet = 0.75;
 net.edge[ie].length = truet;
 gts = simulatecoalescent(net, 100, 1; inheritancecorrelation=1.0);
-tD = t_distribution(gts);
+tD = observedtdistribution(gts);
 ts = reduce(vcat, tD);
 numbermap = getnumbermap(net);
 npar = length(numbermap);
@@ -212,22 +212,22 @@ for newt in newts
 	net.edge[ie].length = newt;
 
 	# This doesn't work ???
-	LL = logf(mdmaq, ts)
-	∇LL = ∇logf(mdmaq, ts)
-	∇2LL = ∇2logf(mdmaq, ts)
-	# LL = logf(mdmaq, ts)
-	# ∇LL = ∇logf(mdmaq, ts)
-	# ∇2LL = ∇2logf(mdmaq, ts)
+	LL = logf(ptdist, ts)
+	∇LL = ∇logf(ptdist, ts)
+	∇2LL = ∇2logf(ptdist, ts)
+	# LL = logf(ptdist, ts)
+	# ∇LL = ∇logf(ptdist, ts)
+	# ∇2LL = ∇2logf(ptdist, ts)
 
 	# # This works
-	# push!(notlogyy, f(mdmaq.mdms[12], ts[13]))
-	# push!(notlogdyy, sum(df(mdmaq.mdms[12].mdc, j, ts[13])[it] for j = 1:3))
-	# push!(notlogd2yy, sum(d2f(mdmaq.mdms[12].mdc, j, ts[13])[it,it] for j=1:3))
+	# push!(notlogyy, f(ptdist.tdists[12], ts[13]))
+	# push!(notlogdyy, sum(df(ptdist.tdists[12].qtdist, j, ts[13])[it] for j = 1:3))
+	# push!(notlogd2yy, sum(d2f(ptdist.tdists[12].qtdist, j, ts[13])[it,it] for j=1:3))
 	
 	# # This also works
-	# push!(notlogyy, f(mdmaq, ts[300]))
-	# push!(notlogdyy, sum(df(mdm.mdc, j, ts[300])[it] for mdm in mdmaq.mdms, j = 1:3))
-	# push!(notlogd2yy, sum(d2f(mdm.mdc, j, ts[300])[it,it] for mdm in mdmaq.mdms, j=1:3))
+	# push!(notlogyy, f(ptdist, ts[300]))
+	# push!(notlogdyy, sum(df(tdist.qtdist, j, ts[300])[it] for tdist in ptdist.tdists, j = 1:3))
+	# push!(notlogd2yy, sum(d2f(tdist.qtdist, j, ts[300])[it,it] for tdist in ptdist.tdists, j=1:3))
 
 	push!(xx, newt)
 	push!(yy, LL)
@@ -243,14 +243,14 @@ plot!(xx, d2yy ./ maximum(abs.(d2yy)), label="d2f", color=:green)
 
 
 ########## Check for γs ##########
-mixds = gather_mixture_distributions(net);
+qtdists = gathermixturedistributions(net);
 idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 iH = findfirst(i -> idxobjmap[i] == net.hybrid[1], sort(collect(keys(idxobjmap))))
 trueγ = 0.3;
 getparentedgeminor(idxobjmap[iH]).gamma = trueγ;
 getparentedge(idxobjmap[iH]).gamma = 1.0 - trueγ;
 gts = simulatecoalescent(net, 100, 1);
-tD = t_distribution(gts);
+tD = observedtdistribution(gts);
 numbermap = getnumbermap(net);
 npar = length(numbermap);
 
@@ -264,9 +264,9 @@ for (iγ, newγ) in enumerate(newγs)
 	getparentedgeminor(idxobjmap[iH]).gamma = newγ;
 	getparentedge(idxobjmap[iH]).gamma = 1.0 - newγ;
 
-	LL = logf(mixds, tD)
-	∇LL = ∇logf(mixds, tD)
-	∇2LL = ∇2logf(mixds, tD)
+	LL = logf(qtdists, tD)
+	∇LL = ∇logf(qtdists, tD)
+	∇2LL = ∇2logf(qtdists, tD)
 
 	push!(xx, newγ)
 	push!(yy, LL)

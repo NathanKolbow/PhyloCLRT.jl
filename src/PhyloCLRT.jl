@@ -48,20 +48,21 @@ module PhyloCLRT
 	include("model_expansion/formulas/smoothing/smooth_sens_var.jl")
 	include("bootstrapping/bootstrapping.jl")
 	include("bootstrapping/bootstrapping-simple.jl")
+	include("deprecated.jl")
 
 	export # Densities and such
 		logf, ∇logf, sensitivity, variability,
-		smooth_logf, smooth_∇logf, smooth_sensitivity, smooth_variability,
+		smoothlogf, smooth∇logf, smoothsensitivity, smoothvariability,
 		# Distributions
-		MyDist, MyDistConcat, MyDistMarginalized, MyDistMarginalizedAllQuartets,
+		QTSingleQuartetDistribution, QTDistribution, TDistribution, PooledTDistribution,
 		# Key utility functions
-		gts2DCF, gts2CFs, t_distribution, gene_tree_t_distributions, marginalize_tD,
-		gather_mixture_distributions,
-		# Hypothesis test functions
+		gts2DCF, gts2CFs, observedtdistribution, genetreeobservedtdistributions, marginalizetD,
+		gathermixturedistributions,
+		# Hypothesis test/information criteria functions
 		cwP, cw, CLIC, cLRI, cLR, cLR1, cLR2,
 		# Optimization
-		optimize_parameters∇!, optimize_root_placement,
-		mdm_optimize_parameters∇!, mdm_optimize_root_placement
+		optimizeparameters∇!, optimizerootplacement,
+		optimizetparameters∇!, optimizetrootplacement
 
 	include("precompile.jl")
 

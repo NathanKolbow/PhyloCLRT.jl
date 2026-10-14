@@ -11,9 +11,9 @@ tre3 = readnewick("(a,(b,(c,d):$(t)));");
 
 for E in vcat(tre1.edge, tre2.edge, tre3.edge) E.length = E.length == 1.0 ? 1.0 : othert end
 
-d1 = gather_mixture_distributions(tre1)[1];
-d2 = gather_mixture_distributions(tre2)[1];
-d3 = gather_mixture_distributions(tre3)[1];
+d1 = gathermixturedistributions(tre1)[1];
+d2 = gathermixturedistributions(tre2)[1];
+d3 = gathermixturedistributions(tre3)[1];
 
 trange = 0:0.01:10.0;
 logf1s = getlogfs(d1, trange);

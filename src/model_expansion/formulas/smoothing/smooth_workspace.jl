@@ -16,7 +16,7 @@ SmoothWorkspace(nparam::Int64) = SmoothWorkspace(
 	zeros(nparam), zeros(nparam), zeros(nparam),
 	zeros(nparam, nparam), zeros(nparam, nparam), zeros(nparam, nparam), zeros(nparam, nparam)
 )
-SmoothWorkspace(d::MyDistConcat) = SmoothWorkspace(length(d.numbermap))
-SmoothWorkspace(d::MyDistMarginalized) = SmoothWorkspace(d.mdc)
+SmoothWorkspace(d::QTDistribution) = SmoothWorkspace(length(d.numbermap))
+SmoothWorkspace(d::TDistribution) = SmoothWorkspace(d.qtdist)
 
 threaded_workspaces(d) = [SmoothWorkspace(d) for _ = 1:Threads.maxthreadid()]

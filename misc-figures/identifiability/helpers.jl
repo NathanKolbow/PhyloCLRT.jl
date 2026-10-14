@@ -1,11 +1,11 @@
 import Plots: plot, plot!
 
-function getlogf(d::MyDistConcat, q::Int64, t::Float64)::Float64
+function getlogf(d::QTDistribution, q::Int64, t::Float64)::Float64
 	fval = PhyloCLRT.f(d, q, t)
 	return fval <= 0.0 ? 0.0 : log(fval);
 end
 
-function getlogfs(d::MyDistConcat, tvals::AbstractVector{Float64})::Matrix{Float64}
+function getlogfs(d::QTDistribution, tvals::AbstractVector{Float64})::Matrix{Float64}
 	vals = zeros(2, length(tvals));
 	for (i, tv) in enumerate(tvals)
 		vals[1, i] = getlogf(d, 1, tv)

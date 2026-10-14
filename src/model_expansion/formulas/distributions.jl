@@ -1,33 +1,34 @@
 
-struct MyDist
+struct QTSingleQuartetDistribution
 	even::Bool			# true: ((a,b),(c,d));	false: (((a,b),c),d);
 	whichmajor::Int64	# 1: ab|cd, 2: ac|bd, 3: ad|bc
 	t1_edges::Vector{Int}
 	t2_edges::Vector{Int}
 end
 sumt(es::Vector{Int}, numbermap::Dict) = sum(numbermap[e][1].length for e in es; init=0.0)
-f(d::MyDist, q::Int64, t::Float64, numbermap::Dict)::Float64 = d.even ?
+f(d::QTSingleQuartetDistribution, q::Int64, t::Float64, numbermap::Dict)::Float64 = d.even ?
 	f_ab_cd(q == d.whichmajor, t, sumt(d.t1_edges, numbermap), sumt(d.t2_edges, numbermap)) :
 	f_ab_c_d(q == d.whichmajor, t, sumt(d.t1_edges, numbermap), sumt(d.t2_edges, numbermap))
 
-# fT(d::MyDist, t::Float64)::Float64 = d.even ? fT_ab_cd(t, d.t1, d.t2) : fT_ab_c_d(t, d.t1, d.t2);
-# f(d::MyDist, q::Int64, t::Float64)::Float64 = d.even ? f_ab_cd(q == d.whichmajor, t, d.t1, d.t2) : f_ab_c_d(q == d.whichmajor, t, d.t1, d.t2);
-# fTQ(d::MyDist, q::Int64, t::Float64)::Float64 = d.even ? fTQ_ab_cd(q == d.whichmajor, t, d.t1, d.t2) : fTQ_ab_c_d(q == d.whichmajor, t, d.t1, d.t2);
+# fT(d::QTSingleQuartetDistribution, t::Float64)::Float64 = d.even ? fT_ab_cd(t, d.t1, d.t2) : fT_ab_c_d(t, d.t1, d.t2);
+# f(d::QTSingleQuartetDistribution, q::Int64, t::Float64)::Float64 = d.even ? f_ab_cd(q == d.whichmajor, t, d.t1, d.t2) : f_ab_c_d(q == d.whichmajor, t, d.t1, d.t2);
+# fTQ(d::QTSingleQuartetDistribution, q::Int64, t::Float64)::Float64 = d.even ? fTQ_ab_cd(q == d.whichmajor, t, d.t1, d.t2) : fTQ_ab_c_d(q == d.whichmajor, t, d.t1, d.t2);
 
 
 """
-Models the linear combinations of `MyDist` distributions.
+Models the joint density f_{Q,T} (the QT model) as a linear combination
+of `QTSingleQuartetDistribution` distributions (one per displayed tree).
 Note that `gammas` is a `Vector` of `Vector` objects, where
-each `Vector` holds information corresponding to a `MyDist`
+each `Vector` holds information corresponding to a `QTSingleQuartetDistribution`
 distribution in `dists`. Each of these `Vector`s consists of
 `Tuple{PhyloNetworks.Node, Bool}` objects that are used to 
-compute the associated probability of each `MyDist` object
+compute the associated probability of each `QTSingleQuartetDistribution` object
 (i.e. the product of gammas, (1-gamma1)*gamma2*gamma3*...).
 The `PhyloNetworks.Node` in the relevant hybrid node, and the
 `Bool` signifies whether the major or minor edge is involved.
 """
-struct MyDistConcat <: ContinuousUnivariateDistribution
-	dists::Vector{MyDist}
+struct QTDistribution <: ContinuousUnivariateDistribution
+	dists::Vector{QTSingleQuartetDistribution}
 	gammas::Vector{Vector{Tuple{Node,Bool}}}	# node: the hybrid node corresponding to the γ parameter
 												# bool: whether this contribution is from the major edge (i.e. 1-γ)
 												# this is needed for derivatives but not for anything else
@@ -35,8 +36,8 @@ struct MyDistConcat <: ContinuousUnivariateDistribution
 															# to the edge objects in the actual `HybridNetwork`
 															# and the optimization indices of each parameter
 end
-MyDistConcat(ds::Vector{MyDist}) = MyDistConcat(ds, [])
-# function Distributions.cdf(d::MyDistConcat, x::Real)
+QTDistribution(ds::Vector{QTSingleQuartetDistribution}) = QTDistribution(ds, [])
+# function Distributions.cdf(d::QTDistribution, x::Real)
 # 	val::Float64 = 0.0
 # 	for i in eachindex(d.dists)
 # 		subd = d.dists[i]
@@ -45,35 +46,35 @@ MyDistConcat(ds::Vector{MyDist}) = MyDistConcat(ds, [])
 # 	end
 # 	return val
 # end
-Distributions.minimum(d::MyDistConcat) = 0.0
-Distributions.maximum(d::MyDistConcat) = Inf
+Distributions.minimum(d::QTDistribution) = 0.0
+Distributions.maximum(d::QTDistribution) = Inf
 p(gtup::Vector{Tuple{Node,Bool}}) = prod(maj ? getparentedge(H).gamma : getparentedgeminor(H).gamma for (H, maj) in gtup; init=1.0)
 p(gtup::Vector{Any}) = length(gtup) == 0 ? 1.0 : error("Vector{Any} only expected from an empty Vector.")
 const NO_GAMMAS = Tuple{Node,Bool}[]
 
 """
-Equivalent to `MyDistConcat` but restricted to a given Q (i.e.
+Equivalent to `QTDistribution` but restricted to a given Q (i.e.
 unrooted quartet topology). I.e. models densities for f_{T|Q}
 instead of f_{T,Q}.
 
 `whichQ` is which unrooted quartet (1=ab|cd, 2=ac|bd, 3=ad|bc),
-`dists` are the `MyDist` distributions and `gammas` contains the
+`qtdist.dists` are the `QTSingleQuartetDistribution` distributions and `qtdist.gammas` contains the
 information needed to discern probabilities associated with
 each distribution in `dists`, along with first and second
 derivatives of those probabilities.
 """
-struct MyDistConcatQ <: ContinuousUnivariateDistribution
-	mdc::MyDistConcat
+struct TGivenQDistribution <: ContinuousUnivariateDistribution
+	qtdist::QTDistribution
 	whichQ::Int64
 end
-function Distributions.cdf(d::MyDistConcatQ, x::Real)::Float64
-	probQ_dist = [p(gtup) * fQ(dist, d.whichQ, d.mdc.numbermap) for (dist, gtup) in zip(d.mdc.dists, d.mdc.gammas)]
+function Distributions.cdf(d::TGivenQDistribution, x::Real)::Float64
+	probQ_dist = [p(gtup) * fQ(dist, d.whichQ, d.qtdist.numbermap) for (dist, gtup) in zip(d.qtdist.dists, d.qtdist.gammas)]
 	probQ_dist = [p / sum(probQ_dist) for p in probQ_dist]
 	if length(probQ_dist) == 0 probQ_dist = [1.0] end
 
 	totalcdf::Float64 = 0.0
-	nmap = d.mdc.numbermap;
-	for (dist, probdist) in zip(d.mdc.dists, probQ_dist)
+	nmap = d.qtdist.numbermap;
+	for (dist, probdist) in zip(d.qtdist.dists, probQ_dist)
 		t1 = sumt(dist.t1_edges, nmap)
 		t2 = sumt(dist.t2_edges, nmap)
 		totalcdf += probdist * (dist.even ?
@@ -81,10 +82,10 @@ function Distributions.cdf(d::MyDistConcatQ, x::Real)::Float64
 			cdf_f_ab_c_d(d.whichQ == dist.whichmajor, x, t1, t2)
 		) # / fQ(dist, d.whichQ, nmap)
 	end
-	return totalcdf / fQ(d.mdc, d.whichQ)
+	return totalcdf / fQ(d.qtdist, d.whichQ)
 end
 
-function f(d::MyDistConcat, j::Int64, t::Real)::Float64
+function f(d::QTDistribution, j::Int64, t::Real)::Float64
 	val::Float64 = 0.0
 	for i in eachindex(d.dists)
 		dist = d.dists[i]
@@ -96,7 +97,7 @@ function f(d::MyDistConcat, j::Int64, t::Real)::Float64
 	end
 	return val
 end
-function fTQ(d::MyDistConcat, j::Int64, t::Real)::Float64
+function fTQ(d::QTDistribution, j::Int64, t::Real)::Float64
 	val::Float64 = 0.0
 	for i in eachindex(d.dists)
 		dist = d.dists[i]
@@ -108,9 +109,9 @@ function fTQ(d::MyDistConcat, j::Int64, t::Real)::Float64
 	end
 	return val
 end
-viscdf(d::MyDistConcat, j::Int64, t::Float64) = quadgk(x -> f(d, j, x), 0.0, t)[1]
+viscdf(d::QTDistribution, j::Int64, t::Float64) = quadgk(x -> f(d, j, x), 0.0, t)[1]
 
-function fQ(d::MyDistConcat, q::Int64)::Float64
+function fQ(d::QTDistribution, q::Int64)::Float64
 	val::Float64 = 0.0
 	for i in eachindex(d.dists)
 		dist = d.dists[i]
@@ -120,7 +121,7 @@ function fQ(d::MyDistConcat, q::Int64)::Float64
 	return val
 end
 
-function fQ(d::MyDist, q::Int64, numbermap::Dict)::Float64
+function fQ(d::QTSingleQuartetDistribution, q::Int64, numbermap::Dict)::Float64
 	t1 = sumt(d.t1_edges, numbermap)
 	t2 = sumt(d.t2_edges, numbermap)
 
@@ -140,33 +141,33 @@ function fQ(d::MyDist, q::Int64, numbermap::Dict)::Float64
 end
 
 
-struct MyDistMarginalized <: ContinuousUnivariateDistribution
-	mdc::MyDistConcat
+struct TDistribution <: ContinuousUnivariateDistribution
+	qtdist::QTDistribution
 end
-Distributions.minimum(d::MyDistMarginalized) = 0.0
-Distributions.maximum(d::MyDistMarginalized) = Inf
-function Distributions.cdf(d::MyDistMarginalized, x::Real)::Float64
-	p1 = fQ(d.mdc, 1);
-	p2 = fQ(d.mdc, 2);
-	p3 = fQ(d.mdc, 3);
+Distributions.minimum(d::TDistribution) = 0.0
+Distributions.maximum(d::TDistribution) = Inf
+function Distributions.cdf(d::TDistribution, x::Real)::Float64
+	p1 = fQ(d.qtdist, 1);
+	p2 = fQ(d.qtdist, 2);
+	p3 = fQ(d.qtdist, 3);
 
-	return p1 * Distributions.cdf(MyDistConcatQ(d.mdc, 1), x) +
-		p2 * Distributions.cdf(MyDistConcatQ(d.mdc, 2), x) +
-		p3 * Distributions.cdf(MyDistConcatQ(d.mdc, 3), x)
+	return p1 * Distributions.cdf(TGivenQDistribution(d.qtdist, 1), x) +
+		p2 * Distributions.cdf(TGivenQDistribution(d.qtdist, 2), x) +
+		p3 * Distributions.cdf(TGivenQDistribution(d.qtdist, 3), x)
 end
-function f(d::MyDistMarginalized, t::Float64)::Float64
-	return f(d.mdc, 1, t) +	f(d.mdc, 2, t) + f(d.mdc, 3, t)
+function f(d::TDistribution, t::Float64)::Float64
+	return f(d.qtdist, 1, t) +	f(d.qtdist, 2, t) + f(d.qtdist, 3, t)
 end
 
 
-struct MyDistMarginalizedAllQuartets <: ContinuousUnivariateDistribution
-	mdms::Vector{MyDistMarginalized}
+struct PooledTDistribution <: ContinuousUnivariateDistribution
+	tdists::Vector{TDistribution}
 end
-Distributions.minimum(d::MyDistMarginalizedAllQuartets) = 0.0
-Distributions.maximum(d::MyDistMarginalizedAllQuartets) = Inf
-function Distributions.cdf(d::MyDistMarginalizedAllQuartets, x::Real)::Float64
-	return sum(Distributions.cdf(mdc, x) for mdc in d.mdms) / length(d.mdms)
+Distributions.minimum(d::PooledTDistribution) = 0.0
+Distributions.maximum(d::PooledTDistribution) = Inf
+function Distributions.cdf(d::PooledTDistribution, x::Real)::Float64
+	return sum(Distributions.cdf(tdist, x) for tdist in d.tdists) / length(d.tdists)
 end
-function f(d::MyDistMarginalizedAllQuartets, t::Float64)::Float64
-	return sum(f(mdm, t) for mdm in d.mdms) / length(d.mdms)
+function f(d::PooledTDistribution, t::Float64)::Float64
+	return sum(f(tdist, t) for tdist in d.tdists) / length(d.tdists)
 end

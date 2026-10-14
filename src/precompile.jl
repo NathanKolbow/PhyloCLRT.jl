@@ -1,6 +1,6 @@
 #=
 Precompilation workload. Runs a small version of the typical workflow (optimization under the
-joint and marginal models, then the likelihood components used by the hypothesis tests) once,
+QT (joint) and T (marginal) models, then the likelihood components used by the hypothesis tests) once,
 when the package is precompiled, so that the resulting compiled code is cached and does not
 need to be compiled again in every new Julia session. This matters mostly for the smoothed
 (ϵ > 0) densities, whose machine-generated formulas are slow to compile.
@@ -21,30 +21,30 @@ using PrecompileTools: @setup_workload, @compile_workload
 		for newick in newicks
 			net = readnewick(newick)
 			gts = simulatecoalescent(net, 10, 1)
-			tD = t_distribution(gts)
+			tD = observedtdistribution(gts)
 
-			# Joint model: optimization
+			# QT model: optimization
 			for eps in (0.0, ϵ)
-				optnet = optimize_root_placement(net, gts, eps; maxeval=2, verbose=false)
-				optimize_parameters∇!(optnet, tD, eps; maxeval=2, verbose=false)
+				optnet = optimizerootplacement(net, gts, eps; maxeval=2, verbose=false)
+				optimizeparameters∇!(optnet, tD, eps; maxeval=2, verbose=false)
 			end
 
-			# Joint model: likelihood components
-			ds = gather_mixture_distributions(net)
+			# QT model: likelihood components
+			ds = gathermixturedistributions(net)
 			logf(ds, tD); ∇logf(ds, tD); sensitivity(ds, gts); variability(ds, gts)
-			smooth_logf(ds, tD, ϵ); smooth_∇logf(ds, tD, ϵ); smooth_sensitivity(ds, gts, ϵ); smooth_variability(ds, gts, ϵ)
+			smoothlogf(ds, tD, ϵ); smooth∇logf(ds, tD, ϵ); smoothsensitivity(ds, gts, ϵ); smoothvariability(ds, gts, ϵ)
 
-			# Marginal model: optimization
+			# T model: optimization
 			for eps in (0.0, ϵ)
-				optnet = mdm_optimize_root_placement(net, gts, eps; maxeval=2, verbose=false)
-				mdm_optimize_parameters∇!(optnet, tD, eps; maxeval=2, verbose=false)
+				optnet = optimizetrootplacement(net, gts, eps; maxeval=2, verbose=false)
+				optimizetparameters∇!(optnet, tD, eps; maxeval=2, verbose=false)
 			end
 
-			# Marginal model: likelihood components
-			mds = MyDistMarginalized.(ds)
-			mts = marginalize_tD(tD)
+			# T model: likelihood components
+			mds = TDistribution.(ds)
+			mts = marginalizetD(tD)
 			logf(mds, mts); ∇logf(mds, mts); sensitivity(mds, gts); variability(mds, gts)
-			smooth_logf(mds, mts, ϵ); smooth_∇logf(mds, mts, ϵ); smooth_sensitivity(mds, gts, ϵ); smooth_variability(mds, gts, ϵ)
+			smoothlogf(mds, mts, ϵ); smooth∇logf(mds, mts, ϵ); smoothsensitivity(mds, gts, ϵ); smoothvariability(mds, gts, ϵ)
 		end
 	end
 end

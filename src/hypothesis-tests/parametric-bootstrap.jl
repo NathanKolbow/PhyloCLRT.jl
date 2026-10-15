@@ -217,8 +217,8 @@ const BOOTSTRAP_STATISTICS = BootstrapStatistic[
 		CLICstatistic(variability(f0), sensitivity(f0), f0.loglik) - CLICstatistic(variability(f1), sensitivity(f1), f1.loglik), :ic),
 	BootstrapStatistic(:AIC, (f0, f1) -> AIC(f0.loglik, npar(f0)) - AIC(f1.loglik, npar(f1)), :ic),
 	BootstrapStatistic(:BIC, (f0, f1) -> BIC(f0.loglik, length(f0.data.gts), npar(f0)) - BIC(f1.loglik, length(f1.data.gts), npar(f1)), :ic),
-	BootstrapStatistic(:qAIC, (f0, f1) -> qAIC(f0.net) - qAIC(f1.net), :ic),
-	BootstrapStatistic(:qBIC, (f0, f1) -> qBIC(f0.net, length(f0.data.gts)) - qAIC(f1.net, length(f1.data.gts)), :ic)
+	BootstrapStatistic(:qAIC, (f0, f1) -> qAIC(f0.loglik, findquartetequations(f0.net)[1]) - qAIC(f1.loglik, findquartetequations(f1.net)[1]), :ic),
+	BootstrapStatistic(:qBIC, (f0, f1) -> qBIC(f0.loglik, findquartetequations(f0.net)[1], length(f0.data.gts)) - qBIC(f1.loglik, findquartetequations(f1.net)[1], length(f1.data.gts)), :ic)
 ]
 
 function _getstatistic(stat::Symbol)::BootstrapStatistic

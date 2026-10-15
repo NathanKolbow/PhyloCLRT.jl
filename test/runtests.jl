@@ -4,14 +4,30 @@ using Random, LinearAlgebra, Distributions
 
 include("helpers.jl")
 
-@testset "PhyloCLRT" begin
-    @testset "Densities, derivatives, and CDFs" begin include("test_densities.jl") end
-    @testset "Observed CFs" begin include("test_cfs.jl") end
-    @testset "Hessian" begin include("test_hessian.jl") end
-    @testset "Jacobian" begin include("test_jacobian.jl") end
-    @testset "Displayed trees" begin include("test_displayedtrees.jl") end
-    @testset "Hypothesis tests" begin include("test_hypothesis_tests.jl") end
-    @testset "Smoothed densities (generated code)" begin include("test_smoothing_split.jl") end
-    @testset "In-place derivatives" begin include("test_inplace_derivatives.jl") end
-    @testset "Gene tree t-distributions" begin include("test_gene_tree_t_distributions.jl") end
+# Run one test file inside its own testset, printing progress messages.
+function run_testfile(name::String, file::String)
+    @testset "$name" begin
+        println("Running tests: $name ($file)")
+        include(file)
+        println("  done: $name")
+    end
 end
+
+println("Starting PhyloCLRT test suite")
+@testset "PhyloCLRT" begin
+    for (name, file) in [
+        "Densities, derivatives, and CDFs" => "test_densities.jl",
+        "Observed CFs" => "test_cfs.jl",
+        "Hessian" => "test_hessian.jl",
+        "Jacobian" => "test_jacobian.jl",
+        "Displayed trees" => "test_displayedtrees.jl",
+        "Hypothesis tests" => "test_hypothesis_tests.jl",
+        "Information criteria" => "test_information_criteria.jl",
+        "Smoothed densities (generated code)" => "test_smoothing_split.jl",
+        "In-place derivatives" => "test_inplace_derivatives.jl",
+        "Gene tree t-distributions" => "test_gene_tree_t_distributions.jl",
+    ]
+        run_testfile(name, file)
+    end
+end
+println("Finished PhyloCLRT test suite")

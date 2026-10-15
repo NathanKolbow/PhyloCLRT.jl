@@ -5,7 +5,7 @@ module PhyloCLRT
 
 	import PhyloNetworks: Node, Edge, displayedtrees!, isTree, displayednetworks!
 	import SNaQ: QuartetData, RecursiveCFEquation, tcgidentifiable, multisearch,
-		semidirect_network!, findquartetequations, computeexpectedCFs
+		semidirect_network!, findquartetequations, computeexpectedCFs, gatherparams
 	import Plots: plot, plot!
 	import StatsPlots: histogram, density, histogram!, density!
 	
@@ -21,16 +21,10 @@ module PhyloCLRT
 	include("data/data_generation.jl")
 	
 	include("hypothesis-tests.jl")
+	include("information-criteria.jl")
 	include("hypothesis-tests/capushe.jl")
 	include("hypothesis-tests/universal.jl")
 	include("hypothesis-tests/vuong.jl")
-
-	## these hypothesis tests now stored in `src/hypothesis-tests.jl`
-	# include("hypothesis-tests/clic.jl")
-	# include("hypothesis-tests/cwP.jl")
-	# include("hypothesis-tests/cLRI.jl")
-
-	# include("hypothesis-tests/bootstrap.jl")	# never used
 
 	include("model_expansion/formulas/distributions.jl")
 	include("model_expansion/gather_t_distributions.jl")
@@ -58,8 +52,10 @@ module PhyloCLRT
 		# Key utility functions
 		gts2DCF, gts2CFs, observedtdistribution, genetreeobservedtdistributions, marginalizetD,
 		gathermixturedistributions,
-		# Hypothesis test/information criteria functions
-		cwP, cw, CLIC, cLRI, cLR, cLR1, cLR2,
+		# Hypothesis test functions
+		cwP, cw, cLRI, cLR, cLR1, cLR2,
+		# Information criteria
+		CLIC, AIC, BIC, qAIC, qBIC,
 		# Optimization
 		optimizeparameters∇!, optimizerootplacement,
 		optimizetparameters∇!, optimizetrootplacement

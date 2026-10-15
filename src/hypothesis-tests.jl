@@ -1,24 +1,4 @@
 
-####### CLICstatistic code
-function CLICstatistic(varmat::Matrix{Float64}, sensmat::Matrix{Float64}, logfval::Float64; verbose=false)
-	J = varmat
-	H = .-sensmat
-	
-	# Fix singularity issues
-    F = qr(H, ColumnNorm())
-    r = rank(H)
-    keep = sort(F.p[1:r])
-	J = J[keep, keep]
-	H = H[keep, keep]
-
-	#adder = tr(inv(H) * inv(H * inv(J) * H))
-	adder = tr(J * inv(H));
-	H1stat = -logfval + adder
-	verbose &&
-		printstyled("\t$(round(H1stat, digits=2)) = $(-round(logfval, digits=2)) + $(round(adder, digits=2))\n", color=:red)
-	return H1stat
-end
-
 ####### cw code
 function cw(H1_variability::Matrix{Float64}, H1_sensitivity::Matrix{Float64}, H1_logf::Float64, H0_logf::Float64)
 	cwP = 2 * (H1_logf - H0_logf)

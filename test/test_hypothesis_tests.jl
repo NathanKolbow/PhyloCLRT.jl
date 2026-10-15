@@ -9,13 +9,6 @@ sens = -A
 logf1, logf0 = -100.0, -103.0
 stat = 2 * (logf1 - logf0)
 
-@testset "CLICstatistic" begin
-    @test PhyloCLRT.CLICstatistic(A, sens, logf1) ≈ -logf1 + p
-    # A rank-deficient sensitivity matrix: the null direction is dropped
-    Asing = Matrix(Diagonal([2.0, 3.0, 0.0]))
-    @test PhyloCLRT.CLICstatistic(Asing, -Asing, logf1) ≈ -logf1 + 2
-end
-
 @testset "cLRI" begin
     grad = [0.3, -0.2, 0.5]
     res = cLRI(A, sens, grad, logf1, logf0)

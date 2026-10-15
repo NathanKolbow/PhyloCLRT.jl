@@ -1,6 +1,6 @@
 using Test
 using PhyloNetworks, PhyloCoalSimulations, SNaQ, PhyloCLRT
-using Random, LinearAlgebra, Distributions
+using Random, LinearAlgebra, Distributions, Distributed
 
 include("helpers.jl")
 
@@ -26,6 +26,7 @@ println("Starting PhyloCLRT test suite")
         "Smoothed densities (generated code)" => "test_smoothing_split.jl",
         "In-place derivatives" => "test_inplace_derivatives.jl",
         "Gene tree t-distributions" => "test_gene_tree_t_distributions.jl",
+        "Parametric bootstrap" => "test_parametric_bootstrap.jl",
     ]
         run_testfile(name, file)
     end

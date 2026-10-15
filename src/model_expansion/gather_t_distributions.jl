@@ -1,7 +1,8 @@
 
-function observedtdistribution(gts::Vector{HybridNetwork})::Matrix{Vector{Float64}}
-	uqtax = sort(unique(reduce(vcat, [tiplabels(gt) for gt in gts])))
-	tmat = Matrix{Vector{Float64}}(undef, binomial(length(uqtax), 4), 3)
+# `taxa` must be sorted. Rows of the result correspond to the quartets of `taxa`.
+function observedtdistribution(gts::Vector{HybridNetwork}; taxa::Vector{String}=alltaxa(gts))::Matrix{Vector{Float64}}
+	uqtax = taxa
+	tmat =Matrix{Vector{Float64}}(undef, binomial(length(uqtax), 4), 3)
 	for i in eachindex(tmat)
 		tmat[i] = Float64[]
 	end
@@ -12,8 +13,11 @@ function observedtdistribution(gts::Vector{HybridNetwork})::Matrix{Vector{Float6
 	return tmat
 end
 
-genetreeobservedtdistributions(gts::Vector{HybridNetwork})::Vector{Matrix{Vector{Float64}}} =
-	[observedtdistribution(HybridNetwork[gt]) for gt in gts]
+# All gene trees use the same `taxa` so that their rows line up even when some are missing taxa
+genetreeobservedtdistributions(gts::Vector{HybridNetwork}; taxa::Vector{String}=alltaxa(gts))::Vector{Matrix{Vector{Float64}}} =
+	[observedtdistribution(HybridNetwork[gt]; taxa=taxa) for gt in gts]
+
+alltaxa(gts::Vector{HybridNetwork})::Vector{String} = sort(unique(reduce(vcat, [tiplabels(gt) for gt in gts])))
 
 function marginalizetD(tD::Matrix{Vector{Float64}})::Matrix{Float64}
 	ngt = length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3])

@@ -576,8 +576,8 @@ function optimizerootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, 
 			continue
 		end
 		for E in curr.edge
-			E.length = getchild(E).leaf ? -1 : max(E.length, 1.0)
-			E.gamma = E.hybrid ? max(0.1, min(0.9, E.gamma)) : 1.0
+			E.length = getchild(E).leaf ? -1 : (E.length < 0.0 ? 1.0 : E.length)	# keep fitted parameters as the start
+			E.gamma = E.hybrid ? (E.gamma < 0.0 ? 0.5 : E.gamma) : 1.0
 		end
 		try
 			LL = optimizeparameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)
@@ -590,10 +590,6 @@ function optimizerootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, 
 			rethrow(e)
 		end
 	end
-	for E in bestnet.edge
-		E.length = getchild(E).leaf ? -1 : max(E.length, 1.0)
-	end
-
 	return bestnet
 end
 

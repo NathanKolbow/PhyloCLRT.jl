@@ -1,6 +1,6 @@
 module PhyloCLRT
 
-	using PhyloNetworks, SNaQ, PhyloCoalSimulations, Random, StatsBase, LinearAlgebra, Distributions, Zygote, DataFrames,
+	using PhyloNetworks, SNaQ, PhyloCoalSimulations, Random, Distributed, StatsBase, LinearAlgebra, Distributions, Zygote, DataFrames,
 		CSV, RCall, DataFramesMeta, Plots, StatsPlots, Printf, InPhyNet, NLopt
 
 	import PhyloNetworks: Node, Edge, displayedtrees!, isTree, displayednetworks!
@@ -40,8 +40,7 @@ module PhyloCLRT
 	include("model_expansion/formulas/smoothing/smooth_memo.jl")
 	include("model_expansion/formulas/smoothing/smooth_workspace.jl")
 	include("model_expansion/formulas/smoothing/smooth_sens_var.jl")
-	include("bootstrapping/bootstrapping.jl")
-	include("bootstrapping/bootstrapping-simple.jl")
+	include("hypothesis-tests/parametric-bootstrap.jl")
 	include("deprecated.jl")
 
 	export # Densities and such
@@ -56,6 +55,8 @@ module PhyloCLRT
 		cwP, cw, cLRI, cLR, cLR1, cLR2,
 		# Information criteria
 		CLIC, AIC, BIC, qAIC, qBIC,
+		# Parametric bootstrap
+		parametricbootstrap, parametricbootstrapall, BootstrapStatistic,
 		# Optimization
 		optimizeparameters∇!, optimizerootplacement,
 		optimizetparameters∇!, optimizetrootplacement

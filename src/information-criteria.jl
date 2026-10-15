@@ -37,7 +37,7 @@ qAIC(net::HybridNetwork)::Float64 = qAIC(SNaQscore(net), findquartetequations(ne
 function qBIC(LL::Float64, eqns::Vector{QuartetData}, ngt::Int)::Float64
 	return BIC(LL, ngt, eqparcount(eqns))
 end
-qBIC(net::HybridNetwork, ngt::Int)::Float64 = qBIC(SNaQscore(net), ngt, findquartetequations(net)[1])
+qBIC(net::HybridNetwork, ngt::Int)::Float64 = qBIC(SNaQscore(net), findquartetequations(net)[1], ngt)
 
 """
 Gets the total number of variables in all of the equations `eqns`, including

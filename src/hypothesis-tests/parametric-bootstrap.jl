@@ -237,6 +237,30 @@ _clusterkey(E::Edge, taxa::Vector{String}) = (PhyloNetworks.hardwiredcluster(E, 
 
 
 """
+Returns `net` if it is already validly rooted. Otherwise returns a copy of `net` rooted on
+the first edge that yields a valid rooting (e.g. quartet-model networks are semi-directed).
+"""
+function _rooted(net::HybridNetwork)::HybridNetwork
+	try
+		directedges!(SNaQ.deepcopynetwork(net))
+		return net
+	catch
+	end
+	for i in eachindex(net.edge)
+		curr = SNaQ.deepcopynetwork(net)
+		try
+			rootonedge!(curr, curr.edge[i])
+			directedges!(curr)
+			return curr
+		catch
+			continue
+		end
+	end
+	throw(ArgumentError("Could not find a valid rooting of the network."))
+end
+
+
+"""
 Simulates one gene tree per gene tree in `gts` under `H0`, pruning each simulated
 gene tree to the taxa in its counterpart in `gts` so that missing data is reproduced.
 `ρ` is the inheritance correlation; the QT model assumes fully dependent inheritance (ρ = 1).
@@ -244,7 +268,7 @@ gene tree to the taxa in its counterpart in `gts` so that missing data is reprod
 function simulatenull(rng::AbstractRNG, H0::HybridNetwork, gts::Vector{HybridNetwork}; ρ::Float64=1.0)::Vector{HybridNetwork}
 	sim = SNaQ.deepcopynetwork(H0)
 	for E in sim.edge E.length = max(E.length, 0.0) end	# external edges are stored as -1
-	simgts = simulatecoalescent(rng, sim, length(gts), 1; inheritancecorrelation=ρ)
+	simgts = simulatecoalescent(rng, _rooted(sim), length(gts), 1; inheritancecorrelation=ρ)
 	for (simgt, gt) in zip(simgts, gts)
 		gttaxa = Set(tiplabels(gt))
 		for name in tiplabels(simgt)

@@ -8,17 +8,24 @@
 
 
 """
-Gene trees along with their observed t-distributions, which are shared by the H0 and H1 fits.
-Per-gene-tree t-distributions (needed for J and H) are only computed when needed.
+Gene trees along with their observed summaries (t-distributions for the QT and T models, concordance
+factors for the Q model), which are shared by the H0 and H1 fits. Each summary is only computed
+the first time it is asked for. Per-gene-tree summaries are needed for J and H.
 """
 mutable struct GeneTreeData
 	gts::Vector{HybridNetwork}
 	taxa::Vector{String}
-	tD::Matrix{Vector{Float64}}
+	tD::Union{Nothing, Matrix{Vector{Float64}}}
 	tDs::Union{Nothing, Vector{Matrix{Vector{Float64}}}}
+	cf::Union{Nothing, Matrix{Float64}}
+	cfs::Union{Nothing, Vector{Matrix{Float64}}}
 end
-GeneTreeData(gts::Vector{HybridNetwork}, taxa::Vector{String}) =
-	GeneTreeData(gts, taxa, observedtdistribution(gts; taxa=taxa), nothing)
+GeneTreeData(gts::Vector{HybridNetwork}, taxa::Vector{String}) = GeneTreeData(gts, taxa, nothing, nothing, nothing, nothing)
+
+function observedtD(data::GeneTreeData)
+	isnothing(data.tD) && (data.tD = observedtdistribution(data.gts; taxa=data.taxa))
+	return data.tD
+end
 
 function genetreetDs(data::GeneTreeData)
 	if isnothing(data.tDs)
@@ -27,65 +34,119 @@ function genetreetDs(data::GeneTreeData)
 	return data.tDs
 end
 
+function observedCFs(data::GeneTreeData)
+	if isnothing(data.cf)
+		cf = gts2CFs(data.gts)
+		size(cf, 1) == binomial(length(data.taxa), 4) ||
+			throw(ArgumentError("The gene trees do not contain every quartet of the taxa, which the Q model requires."))
+		data.cf = cf
+	end
+	return data.cf
+end
+
+genetreeCFs(data::GeneTreeData) = (isnothing(data.cfs) && (data.cfs = [gts2CFs([gt]) for gt in data.gts]); data.cfs)
+
 
 """
-A network fit to `data` under the QT (`model=:QT`) or T (`model=:T`) model with smoothing `ϵ`.
-`loglik` is the maximized objective (for H1 this can be H0's value, see `_fitH1`). The gradient,
-sensitivity, and variability are at `net` and are computed the first time they are asked for.
+A network fit to `data` under the QT (`model=:QT`), T (`model=:T`), or Q (`model=:Q`) model, with
+smoothing `ϵ` for QT and T and inheritance correlation `ρ` for Q. `loglik` is the maximized objective
+(for H1 this can be H0's value, see `_fitH1`). The gradient, sensitivity, and variability are at `net`
+and are computed the first time they are asked for. `dists` is only used by QT and T, and `eqns` by Q.
 """
 mutable struct ModelFit
 	net::HybridNetwork
 	data::GeneTreeData
 	model::Symbol
 	ϵ::Float64
+	ρ::Float64
 	dists::Vector{QTDistribution}
+	eqns::Vector{QuartetData}
 	loglik::Float64
 	grad::Union{Nothing, Vector{Float64}}
 	sens::Union{Nothing, Matrix{Float64}}
 	var::Union{Nothing, Matrix{Float64}}
 end
-function ModelFit(net::HybridNetwork, data::GeneTreeData, model::Symbol, ϵ::Float64)
+function ModelFit(net::HybridNetwork, data::GeneTreeData, model::Symbol, ϵ::Float64, ρ::Float64=1.0)
+	if model == :Q
+		eqns = findquartetequations(net)[1]
+		return ModelFit(net, data, model, ϵ, ρ, QTDistribution[], eqns, _qobjective(eqns, net, data, ρ), nothing, nothing, nothing)
+	end
 	ds = gathermixturedistributions(net)
-	return ModelFit(net, data, model, ϵ, ds, _objective(ds, data, model, ϵ), nothing, nothing, nothing)
+	return ModelFit(net, data, model, ϵ, ρ, ds, QuartetData[], _objective(ds, data, model, ϵ), nothing, nothing, nothing)
 end
 
 function _objective(ds::Vector{QTDistribution}, data::GeneTreeData, model::Symbol, ϵ::Float64)::Float64
+	tD = observedtD(data)
 	if model == :QT
-		return ϵ == 0.0 ? logf(ds, data.tD) : smoothlogf(ds, data.tD, ϵ)
+		return ϵ == 0.0 ? logf(ds, tD) : smoothlogf(ds, tD, ϵ)
 	end
-	mds, mts = TDistribution.(ds), marginalizetD(data.tD)
+	mds, mts = TDistribution.(ds), marginalizetD(tD)
 	return ϵ == 0.0 ? logf(mds, mts) : smoothlogf(mds, mts, ϵ)
 end
 
-npar(fit::ModelFit)::Int = length(fit.dists[1].numbermap)
+# Composite log-likelihood of the observed CFs, n * Σ_q Σ_k ô_qk log e_qk. SNaQ's loss is this less n * Σ ô log ô.
+function _qobjective(eqns::Vector{QuartetData}, net::HybridNetwork, data::GeneTreeData, ρ::Float64)::Float64
+	cf = observedCFs(data)
+	params = SNaQ.gatherparams(net)
+	score = SNaQ.computelossandgradient!(eqns, params, zeros(length(params)), cf, rhotoalpha(ρ))
+	return length(data.gts) * (score + sum(o -> o > 0.0 ? o * log(o) : 0.0, cf))
+end
+
+# The objective at `net` as-is, without any fitting
+_objective(net::HybridNetwork, data::GeneTreeData, model::Symbol, ϵ::Float64, ρ::Float64)::Float64 =
+	model == :Q ? _qobjective(findquartetequations(net)[1], net, data, ρ) : _objective(gathermixturedistributions(net), data, model, ϵ)
+
+npar(fit::ModelFit)::Int = fit.model == :Q ? SNaQ.countoptimizationparams(fit.net) : length(fit.dists[1].numbermap)
 logf(fit::ModelFit)::Float64 = fit.loglik
 
 function ∇logf(fit::ModelFit)::Vector{Float64}
 	if isnothing(fit.grad)
-		fit.grad = if fit.model == :QT
-			fit.ϵ == 0.0 ? ∇logf(fit.dists, fit.data.tD) : smooth∇logf(fit.dists, fit.data.tD, fit.ϵ)
+		fit.grad = if fit.model == :Q
+			params = SNaQ.gatherparams(fit.net)
+			grad = zeros(length(params))
+			SNaQ.computelossandgradient!(fit.eqns, params, grad, observedCFs(fit.data), rhotoalpha(fit.ρ))
+			length(fit.data.gts) .* grad
+		elseif fit.model == :QT
+			tD = observedtD(fit.data)
+			fit.ϵ == 0.0 ? ∇logf(fit.dists, tD) : smooth∇logf(fit.dists, tD, fit.ϵ)
 		else
-			mds, mts = TDistribution.(fit.dists), marginalizetD(fit.data.tD)
+			mds, mts = TDistribution.(fit.dists), marginalizetD(observedtD(fit.data))
 			fit.ϵ == 0.0 ? ∇logf(mds, mts) : smooth∇logf(mds, mts, fit.ϵ)
 		end
 	end
 	return fit.grad
 end
 
+# For Q, `computeHessian` and `compute_Jacobian_1gt` both divide by the number of quartets,
+# so J and H have the same scale, which is all that the tests and ICs depend on.
 function sensitivity(fit::ModelFit)::Matrix{Float64}
 	if isnothing(fit.sens)
-		ds = fit.model == :QT ? fit.dists : TDistribution.(fit.dists)
-		tDs = genetreetDs(fit.data)
-		fit.sens = fit.ϵ == 0.0 ? sensitivity(ds, tDs) : smoothsensitivity(ds, tDs, fit.ϵ)
+		if fit.model == :Q
+			fit.sens = computeHessian(fit.net, fit.eqns, observedCFs(fit.data), fit.ρ)
+		else
+			ds = fit.model == :QT ? fit.dists : TDistribution.(fit.dists)
+			tDs = genetreetDs(fit.data)
+			fit.sens = fit.ϵ == 0.0 ? sensitivity(ds, tDs) : smoothsensitivity(ds, tDs, fit.ϵ)
+		end
 	end
 	return fit.sens
 end
 
 function variability(fit::ModelFit)::Matrix{Float64}
 	if isnothing(fit.var)
-		ds = fit.model == :QT ? fit.dists : TDistribution.(fit.dists)
-		tDs = genetreetDs(fit.data)
-		fit.var = fit.ϵ == 0.0 ? variability(ds, tDs) : smoothvariability(ds, tDs, fit.ϵ)
+		if fit.model == :Q
+			cfs = genetreeCFs(fit.data)
+			np = SNaQ.countoptimizationparams(fit.net)
+			J = zeros(np, np)
+			for cf in cfs
+				J .+= compute_Jacobian_1gt(fit.net, fit.eqns, cf, fit.ρ)
+			end
+			fit.var = J ./ (length(cfs) - 1)
+		else
+			ds = fit.model == :QT ? fit.dists : TDistribution.(fit.dists)
+			tDs = genetreetDs(fit.data)
+			fit.var = fit.ϵ == 0.0 ? variability(ds, tDs) : smoothvariability(ds, tDs, fit.ϵ)
+		end
 	end
 	return fit.var
 end
@@ -95,16 +156,18 @@ end
 Fits the numerical parameters of a copy of each network in `starts` to `data` and
 returns the `ModelFit` with the highest objective. The root and topology are never changed.
 """
-function fitmodel(starts::Vector{HybridNetwork}, data::GeneTreeData; model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000)::ModelFit
+function fitmodel(starts::Vector{HybridNetwork}, data::GeneTreeData; model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0)::ModelFit
 	best::Union{Nothing, ModelFit} = nothing
 	for start in starts
 		net = SNaQ.deepcopynetwork(start)
-		if model == :QT
-			optimizeparameters∇!(net, data.tD, ϵ; maxeval=maxeval, verbose=false)
+		if model == :Q
+			SNaQ.fitnumericalparameters!(net, findquartetequations(net)[1], observedCFs(data), ρ; maxeval=maxeval)
+		elseif model == :QT
+			optimizeparameters∇!(net, observedtD(data), ϵ; maxeval=maxeval, verbose=false)
 		else
-			optimizetparameters∇!(net, data.tD, ϵ; maxeval=maxeval, verbose=false)
+			optimizetparameters∇!(net, observedtD(data), ϵ; maxeval=maxeval, verbose=false)
 		end
-		fit = ModelFit(net, data, model, ϵ)
+		fit = ModelFit(net, data, model, ϵ, ρ)
 		if isnothing(best) || fit.loglik > best.loglik
 			best = fit
 		end
@@ -243,13 +306,13 @@ _isinterrupt(e) = e isa InterruptException || (e isa TaskFailedException && e.ta
 # H1 is fit from both `H1start` and from H0's fit placed into H1. The optimizer keeps γ above
 # a small lower bound, so if H0's fit (γ = 0, which is in H1's parameter space) is better, then
 # `loglik` is set to its value. `net` is left at the optimizer's γ, where J and H are defined.
-function _fitH1(fit0::ModelFit, H1start::HybridNetwork, data::GeneTreeData, nested::Bool; model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000)::ModelFit
+function _fitH1(fit0::ModelFit, H1start::HybridNetwork, data::GeneTreeData, nested::Bool; model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0)::ModelFit
 	embedded = nested ? embednull(fit0.net, H1start) : nothing
 	if isnothing(embedded)
-		return fitmodel(HybridNetwork[H1start], data; model=model, ϵ=ϵ, maxeval=maxeval)
+		return fitmodel(HybridNetwork[H1start], data; model=model, ϵ=ϵ, maxeval=maxeval, ρ=ρ)
 	end
-	fit = fitmodel(HybridNetwork[H1start, embedded], data; model=model, ϵ=ϵ, maxeval=maxeval)
-	fit.loglik = max(fit.loglik, _objective(gathermixturedistributions(embedded), data, model, ϵ))
+	fit = fitmodel(HybridNetwork[H1start, embedded], data; model=model, ϵ=ϵ, maxeval=maxeval, ρ=ρ)
+	fit.loglik = max(fit.loglik, _objective(embedded, data, model, ϵ, ρ))
 	return fit
 end
 
@@ -273,14 +336,15 @@ end
 function _bootstrapcore(stats::Vector{BootstrapStatistic}, H0::HybridNetwork, H1::HybridNetwork, gts::Vector{HybridNetwork};
 	B::Int=999, model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0, α::Float64=0.05, rng::AbstractRNG=Random.default_rng(), verbose::Bool=false)
 
-	model in (:QT, :T) || throw(ArgumentError("`model` must be :QT or :T (got :$model)."))
+	model in (:QT, :T, :Q) || throw(ArgumentError("`model` must be :QT, :T, or :Q (got :$model)."))
+	model == :Q && ϵ != 0.0 && throw(ArgumentError("`ϵ` smooths the QT and T densities, so model=:Q requires ϵ=0."))
 	B >= 1 || throw(ArgumentError("`B` must be at least 1."))
 	taxa = sort(tiplabels(H1))
 	sort(tiplabels(H0)) == taxa || throw(ArgumentError("H0 and H1 must have the same taxa."))
 	all(gt -> issubset(tiplabels(gt), taxa), gts) || throw(ArgumentError("Gene trees have taxa that are not in H0 and H1."))
-	model == :T && any(gt -> length(tiplabels(gt)) != length(taxa), gts) &&
-		throw(ArgumentError("model=:T requires every gene tree to have every taxon."))
-	fitargs = (model=model, ϵ=ϵ, maxeval=maxeval)
+	model in (:T, :Q) && any(gt -> length(tiplabels(gt)) != length(taxa), gts) &&
+		throw(ArgumentError("model=:$model requires every gene tree to have every taxon."))
+	fitargs = (model=model, ϵ=ϵ, maxeval=maxeval, ρ=ρ)
 
 	# Fit both models to the observed data in the same way they are fit to each replicate
 	verbose && print("Fitting H0 and H1 to the observed data...  ")
@@ -288,7 +352,7 @@ function _bootstrapcore(stats::Vector{BootstrapStatistic}, H0::HybridNetwork, H1
 	fit0 = fitmodel(HybridNetwork[H0], data; fitargs...)
 	embedded = embednull(fit0.net, H1)
 	nested = !isnothing(embedded) &&
-		isapprox(_objective(gathermixturedistributions(embedded), data, model, ϵ), fit0.loglik; rtol=1e-8, atol=1e-8)
+		isapprox(_objective(embedded, data, model, ϵ, ρ), fit0.loglik; rtol=1e-8, atol=1e-8)
 	nested || @warn "H0 could not be embedded in H1 (same root, H1 with some hybrids removed). " *
 		"H1 will only be fit from its own starting values, so 2Δℓ may be negative."
 	fit1 = _fitH1(fit0, H1, data, nested; fitargs...)
@@ -343,6 +407,10 @@ Parametric bootstrap test of `H0` against `H1` with gene trees `gts`. `H0` and `
 rooted the same way, and `H0` should be `H1` with some hybrids removed. Both are refit to `gts`
 (starting from their current parameters), then `B` sets of gene trees are simulated under the
 fitted `H0` and both models are refit to each.
+
+`model` is `:QT` (joint), `:T` (marginal), or `:Q` (quartet CFs only, as in SNaQ). `:T` and `:Q`
+need every gene tree to have every taxon, and `:Q` needs `ϵ=0`. `ρ` is the inheritance
+correlation used to simulate gene trees, and also in the expected CFs of the Q model.
 
 Replicates are run with `pmap`, so they are spread across any workers added with `addprocs`
 (which need `@everywhere using PhyloCLRT`, and custom statistics defined `@everywhere`).

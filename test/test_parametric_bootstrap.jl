@@ -109,6 +109,39 @@ end
 	@test_throws ArgumentError parametricbootstrap(:notastatistic, PB_H0, PB_H1, PB_GTS; B=1)
 end
 
+@testset "Q model" begin
+	data = PB.GeneTreeData(PB_GTS, PB_TAXA)
+	fit0 = PB.fitmodel(HybridNetwork[PB_H0], data; model=:Q, maxeval=200)
+
+	# Matches SNaQ's composite log-likelihood of the fitted tree
+	cf = gts2CFs(PB_GTS)
+	ecf = SNaQ.computeexpectedCFs(fit0.net)
+	@test fit0.loglik ≈ length(PB_GTS) * sum(cf[i] > 0 ? cf[i] * log(ecf[i]) : 0.0 for i in eachindex(cf)) rtol=1e-6
+	@test PB.npar(fit0) == length(SNaQ.gatherparams(fit0.net))
+
+	embedded = PB.embednull(fit0.net, PB_H1)
+	@test PB._objective(embedded, data, :Q, 0.0, 1.0) ≈ fit0.loglik rtol=1e-8
+	fit1 = PB._fitH1(fit0, PB_H1, data, true; model=:Q, maxeval=200)
+	@test fit1.loglik >= fit0.loglik - 1e-6
+
+	# Sensitivity is negative semidefinite at an interior maximum, and J is a sum of outer products
+	@test length(PB.∇logf(fit1)) == PB.npar(fit1)
+	@test size(PB.sensitivity(fit1)) == size(PB.variability(fit1)) == (PB.npar(fit1), PB.npar(fit1))
+	@test maximum(eigvals(Symmetric(PB.sensitivity(fit0)))) < 1e-8
+	@test all(eigvals(Symmetric(PB.variability(fit1))) .> -1e-8)
+
+	res = parametricbootstrapall(PB_H0, PB_H1, PB_GTS; model=:Q, B=4, maxeval=200, rng=MersenneTwister(7))
+	@test res.nested
+	@test all(0.0 .< res.table.pvalue .<= 1.0)
+	@test all(res.bootstrap_statistics[:cLR] .> -1e-6)
+	res2 = parametricbootstrapall(PB_H0, PB_H1, PB_GTS; model=:Q, B=4, maxeval=200, rng=MersenneTwister(7))
+	@test isequal(res.table, res2.table)
+
+	@test_throws ArgumentError parametricbootstrap(:cLR, PB_H0, PB_H1, PB_GTS; B=1, model=:Q, ϵ=0.01)
+	gts = deepcopy(PB_GTS[1:10]); deleteleaf!(gts[1], "t1")
+	@test_throws ArgumentError parametricbootstrap(:cLR, PB_H0, PB_H1, gts; B=1, model=:Q)
+end
+
 @testset "pmap over workers" begin
 	stats = BootstrapStatistic[PB._getstatistic(:cLR), PB._getstatistic(:cLR_pvalue)]
 	serial = parametricbootstrapall(PB_H0, PB_H1, PB_GTS; statistics=stats, B=4, maxeval=200, rng=MersenneTwister(6))

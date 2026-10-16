@@ -237,13 +237,15 @@ _clusterkey(E::Edge, taxa::Vector{String}) = (PhyloNetworks.hardwiredcluster(E, 
 
 
 """
-Returns `net` if it is already validly rooted. Otherwise returns a copy of `net` rooted on
-the first edge that yields a valid rooting (e.g. quartet-model networks are semi-directed).
+Returns a copy of `net` with its edges directed from its current root if that root is valid,
+otherwise rooted on the first edge that yields a valid rooting (e.g. quartet-model networks
+are semi-directed). The copy is always marked as rooted, which `net` may not be (SNaQ output).
 """
 function _rooted(net::HybridNetwork)::HybridNetwork
 	try
-		directedges!(SNaQ.deepcopynetwork(net))
-		return net
+		curr = SNaQ.deepcopynetwork(net)
+		directedges!(curr)
+		return curr
 	catch
 	end
 	for i in eachindex(net.edge)

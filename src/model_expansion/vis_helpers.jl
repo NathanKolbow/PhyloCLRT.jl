@@ -286,7 +286,7 @@ function plotydd2_sep(x::AV, y::AV, dy::AV, d2y::AV, ptitle=""; dydiscont=true, 
 	return plot(plots...)
 end
 
-function gather_ydyd2y_1var(distn, data, xx::AV, paramidx::Int64; smooth=false, ϵ=0.001, verbose=true)
+function gather_ydyd2y_1var(distn, data, xx::AV, paramidx::Int64; smooth=false, ϵ=0.001, verbose=false)
 	smooth = smooth && ϵ != 0.0
 	nmap = if typeof(distn) <: Vector{QTDistribution}
 		distn[1].numbermap
@@ -313,7 +313,7 @@ function gather_ydyd2y_1var(distn, data, xx::AV, paramidx::Int64; smooth=false, 
 	end
 
 	for (i, x) in enumerate(xx)
-		verbose && print("\rGathering... ($(i) / $(length(xx)))")
+		verbose && print("\rEvaluating grid point $(i) of $(length(xx))...   ")
 		setX!(x)
 
 		logfs[i] = smooth ? smoothlogf(distn, data, ϵ) : logf(distn, data)

@@ -373,7 +373,7 @@ function _bootstrapcore(stats::Vector{BootstrapStatistic}, H0::HybridNetwork, H1
 	fitargs = (model=model, ϵ=ϵ, maxeval=maxeval, ρ=ρ)
 
 	# Fit both models to the observed data in the same way they are fit to each replicate
-	verbose && print("Fitting H0 and H1 to the observed data...  ")
+	verbose && print("Fitting H0 and H1 to the observed data...")
 	data = GeneTreeData(gts, taxa)
 	fit0 = fitmodel(HybridNetwork[H0], data; fitargs...)
 	embedded = embednull(fit0.net, H1)
@@ -383,15 +383,15 @@ function _bootstrapcore(stats::Vector{BootstrapStatistic}, H0::HybridNetwork, H1
 		"H1 will only be fit from its own starting values, so 2Δℓ may be negative."
 	fit1 = _fitH1(fit0, H1, data, nested; fitargs...)
 	tobs = [_evaluate(s, fit0, fit1, rand(rng, UInt64)) for s in stats]
-	verbose && println("done.")
+	verbose && println(" done.")
 
 	# Each replicate gets its own seed, so results don't depend on the number of workers
-	verbose && print("Running $B bootstrap replicates on $(nworkers()) worker(s)...  ")
+	verbose && print("Running $B bootstrap replicates on $(nworkers()) worker$(nworkers() == 1 ? "" : "s")...")
 	H0net, H1net = fit0.net, fit1.net
 	reps = pmap(CachingPool(workers()), rand(rng, UInt64, B)) do seed
 		_replicate(seed, stats, H0net, H1net, gts, taxa, nested, fitargs, ρ)
 	end
-	verbose && println("done.")
+	verbose && println(" done.")
 
 	tB = stack(first.(reps); dims=1)
 	nnegative = count(r -> r[2], reps)

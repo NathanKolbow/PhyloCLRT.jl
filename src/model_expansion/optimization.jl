@@ -1,5 +1,12 @@
 
-function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDistribution}, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+# Overwrites the current terminal line with the optimizer's progress
+function printoptimizationprogress(iter::Int, Δ::Float64, telapsed::Float64)
+	elapsed = telapsed > 180 ? string(round(telapsed / 60, digits=1), " min") : string(round(telapsed, digits=1), " s")
+	gain = Δ >= 0 ? "+$(round(Δ, digits=2))" : string(round(Δ, digits=4))
+	print("\r  Iteration $(iter) | elapsed $(elapsed) | Δlog-likelihood $(gain)        ")
+end
+
+function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDistribution}, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
 	length(qtdists) == size(tD, 1) || error("length(qtdists) := $(length(qtdists)) != $(size(tD, 1)) =: size(tD, 1)")
 	length(qtdists) > 0 || error("length(qtdists) == 0")
 	
@@ -9,7 +16,7 @@ function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDi
 	rel_iEnums = findall([any(qtdist -> any(md -> Enums[i] in md.t1_edges || Enums[i] in md.t2_edges, qtdist.dists), qtdists) for i in eachindex(Enums)])
 	relevant_Enums = Enums[rel_iEnums];
 
-	@info "Only optimizing edge indices $(rel_iEnums)"
+	verbose && @info "Optimizing only edge indices $(rel_iEnums)"
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
 	relobjs = [idxobjmap[k] for k in sort(collect(keys(idxobjmap))) if idxobjmap[k].number in relevant_Enums]
@@ -36,7 +43,7 @@ function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDi
 
 	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> subset_loglik∇!(qtdists, g, idxobjmap, rel_iEnums, x, tD, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
-	verbose && println(" [$(ret)]")
+	verbose && println()
 
 	# Set the values
 	for i in eachindex(xmax)
@@ -52,7 +59,7 @@ function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDi
 	return logf(qtdists, tD)
 end
 
-function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
 	qtdists = gathermixturedistributions(net);
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
@@ -79,7 +86,7 @@ function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}};
 	t0 = Float64[time()];
 	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> loglik∇!(qtdists, g, idxobjmap, x, tD, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
-	verbose && println(" [$(ret)]")
+	verbose && println()
 
 	# Set the values
 	for i in eachindex(xmax)
@@ -116,18 +123,7 @@ function subset_loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64
 
 	itercount[1] += 1
 	if verbose
-		diffstring::String = Lmax[1] >= L0[1] ? "+$(round(Lmax[1] - L0[1], digits=2))" : "$(round(Lmax[1] - L0[1], digits=4))"
-		telap = time() - t0[1];
-		if telap > 180
-			telap = string(round(telap / 180.0, digits=1), " minutes")
-		else
-			telap = string(round(telap, digits=1), " seconds")
-		end
-
-		printstyled(
-			"\r$(itercount[1]) iterations passed, \t$(telap) passed, \tmax[Δlog(f)] = $(diffstring) (higher is better)        ",
-			color=:red
-		)
+		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
 	if length(grad) > 0
@@ -152,18 +148,7 @@ function loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64}, idxo
 
 	itercount[1] += 1
 	if verbose
-		diffstring::String = Lmax[1] >= L0[1] ? "+$(round(Lmax[1] - L0[1], digits=2))" : "$(round(Lmax[1] - L0[1], digits=4))"
-		telap = time() - t0[1];
-		if telap > 180
-			telap = string(round(telap / 180.0, digits=1), " minutes")
-		else
-			telap = string(round(telap, digits=1), " seconds")
-		end
-
-		printstyled(
-			"\r$(itercount[1]) iterations passed, \t$(telap) passed, \tmax[Δlog(f)] = $(diffstring) (higher is better)        ",
-			color=:red
-		)
+		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
 	if length(grad) > 0
@@ -225,7 +210,7 @@ function smooth_faster_logf_∇logf(qtdists::Vector{QTDistribution}, tD::Matrix{
 	return LL, ∇LL
 end
 
-function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.1, maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.1, maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
 	qtdists = gathermixturedistributions(net);
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
@@ -253,7 +238,7 @@ function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Fl
 	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> smooth_loglik∇!(qtdists, g, idxobjmap, x, tD, eps, itercount, L0, Lmax, t0, verbose)
 	loglik∇!(qtdists, zeros(length(x0)), idxobjmap, x0, tD, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
-	verbose && println(" [$(ret)]")
+	verbose && println()
 
 	# Set the values
 	for i in eachindex(xmax)
@@ -284,18 +269,7 @@ function smooth_loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64
 
 	itercount[1] += 1
 	if verbose
-		diffstring::String = Lmax[1] >= L0[1] ? "+$(round(Lmax[1] - L0[1], digits=2))" : "$(round(Lmax[1] - L0[1], digits=4))"
-		telap = time() - t0[1];
-		if telap > 180
-			telap = string(round(telap / 180.0, digits=1), " minutes")
-		else
-			telap = string(round(telap, digits=1), " seconds")
-		end
-
-		printstyled(
-			"\r$(itercount[1]) iterations passed, \t$(telap) passed, \tmax[Δlog(f)] = $(diffstring) (higher is better)        ",
-			color=:red
-		)
+		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
 	if length(grad) > 0
@@ -304,7 +278,7 @@ function smooth_loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64
 	return logfval
 end
 
-function optimize_pooled_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+function optimize_pooled_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
 	qtdists = gathermixturedistributions(net);
 	ptdist = PooledTDistribution([TDistribution(d) for d in qtdists]);
 	ts = reduce(vcat, tD)
@@ -333,7 +307,7 @@ function optimize_pooled_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{
 	t0 = Float64[time()];
 	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> pooled_t_loglik∇!(ptdist, g, idxobjmap, x, ts, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
-	verbose && println(" [$(ret)]")
+	verbose && println()
 
 	# Set the values
 	for i in eachindex(xmax)
@@ -365,25 +339,14 @@ function pooled_t_loglik∇!(ptdist::PooledTDistribution, grad::Vector{Float64},
 
 	itercount[1] += 1
 	if verbose
-		diffstring::String = Lmax[1] >= L0[1] ? "+$(round(Lmax[1] - L0[1], digits=2))" : "$(round(Lmax[1] - L0[1], digits=4))"
-		telap = time() - t0[1];
-		if telap > 180
-			telap = string(round(telap / 180.0, digits=1), " minutes")
-		else
-			telap = string(round(telap, digits=1), " seconds")
-		end
-
-		printstyled(
-			"\r$(itercount[1]) iterations passed, \t$(telap) passed, \tmax[Δlog(f)] = $(diffstring) (higher is better)        ",
-			color=:red
-		)
+		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
 	grad .= g
 	return logfval
 end
 
-function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
 	qtdists = gathermixturedistributions(net);
 	tdists = [TDistribution(d) for d in qtdists];
 	mts = marginalizetD(tD);
@@ -412,7 +375,7 @@ function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 	t0 = Float64[time()];
 	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> t_loglik∇!(tdists, g, idxobjmap, x, mts, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
-	verbose && println(" [$(ret)]")
+	verbose && println()
 
 	# Set the values
 	for i in eachindex(xmax)
@@ -448,25 +411,14 @@ function t_loglik∇!(tdists::Vector{TDistribution}, grad::Vector{Float64}, idxo
 
 	itercount[1] += 1
 	if verbose
-		diffstring::String = Lmax[1] >= L0[1] ? "+$(round(Lmax[1] - L0[1], digits=2))" : "$(round(Lmax[1] - L0[1], digits=4))"
-		telap = time() - t0[1];
-		if telap > 180
-			telap = string(round(telap / 180.0, digits=1), " minutes")
-		else
-			telap = string(round(telap, digits=1), " seconds")
-		end
-
-		printstyled(
-			"\r$(itercount[1]) iterations passed, \t$(telap) passed, \tmax[Δlog(f)] = $(diffstring) (higher is better)        ",
-			color=:red
-		)
+		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
 	grad .= g
 	return logfval
 end
 
-function smooth_optimize_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.001, maxeval::Int64=100, verbose::Bool=true, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+function smooth_optimize_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.001, maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
 	qtdists = gathermixturedistributions(net);
 	tdists = [TDistribution(d) for d in qtdists];
 	mts = marginalizetD(tD);
@@ -495,7 +447,7 @@ function smooth_optimize_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{
 	t0 = Float64[time()];
 	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> smooth_t_loglik∇!(tdists, g, idxobjmap, x, mts, eps, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
-	verbose && println(" [$(ret)]")
+	verbose && println()
 
 	# Set the values
 	for i in eachindex(xmax)
@@ -527,18 +479,7 @@ function smooth_t_loglik∇!(tdists::Vector{TDistribution}, grad::Vector{Float64
 
 	itercount[1] += 1
 	if verbose
-		diffstring::String = Lmax[1] >= L0[1] ? "+$(round(Lmax[1] - L0[1], digits=2))" : "$(round(Lmax[1] - L0[1], digits=4))"
-		telap = time() - t0[1];
-		if telap > 180
-			telap = string(round(telap / 180.0, digits=1), " minutes")
-		else
-			telap = string(round(telap, digits=1), " seconds")
-		end
-
-		printstyled(
-			"\r$(itercount[1]) iterations passed, \t$(telap) passed, \tmax[Δlog(f)] = $(diffstring) (higher is better)        ",
-			color=:red
-		)
+		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
 	grad .= g
@@ -562,16 +503,15 @@ end
 optimizerootplacement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
 	optimizerootplacement(net, observedtdistribution(gts), ϵ; kwargs...)
 
-function optimizerootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
+function optimizerootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=false, maxeval::Int64=100)::HybridNetwork
 	bestLL::Float64 = -Inf
 	bestnet::HybridNetwork = SNaQ.deepcopynetwork(net)
 	
 	for i in eachindex(net.edge)
-		verbose && print("\rFinding best root placement ($(i)/$(length(net.edge)))...   ")
+		verbose && print("\rOptimizing root placement: edge $(i) of $(length(net.edge))...   ")
 		curr = SNaQ.deepcopynetwork(net)
 		try
 			rootonedge!(curr, curr.edge[i])
-			verbose && println()
 		catch e
 			continue
 		end
@@ -580,35 +520,36 @@ function optimizerootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, 
 			E.gamma = E.hybrid ? (E.gamma < 0.0 ? 0.5 : E.gamma) : 1.0
 		end
 		try
-			LL = optimizeparameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)
+			LL = optimizeparameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=false)
 			if LL > bestLL
 				bestLL = LL
 				bestnet = curr
 			end
 		catch e
-			@show writenewick(curr; round=true)
+			@error "Parameter optimization failed for network $(writenewick(curr; round=true))"
 			rethrow(e)
 		end
 	end
+	verbose && println("done.")
 	return bestnet
 end
 
 optimizetrootplacement(net::HybridNetwork, gts::Vector{HybridNetwork}, ϵ::Float64=0.0; kwargs...)::HybridNetwork =
 	optimizetrootplacement(net, observedtdistribution(gts), ϵ; kwargs...)
 
-function optimizetrootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=true, maxeval::Int64=100)::HybridNetwork
+function optimizetrootplacement(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64=0.0; verbose::Bool=false, maxeval::Int64=100)::HybridNetwork
 	bestLL::Float64 = -Inf
 	bestnet::HybridNetwork = net
 	
 	for i in eachindex(net.edge)
-		verbose && print("\rFinding best root placement ($(i)/$(length(net.edge)))...   ")
+		verbose && print("\rOptimizing root placement: edge $(i) of $(length(net.edge))...   ")
 		curr = SNaQ.deepcopynetwork(net)
 		try
 			rootonedge!(curr, curr.edge[i])
 		catch e
 			continue
 		end
-		LL = optimizetparameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=verbose)
+		LL = optimizetparameters∇!(curr, tD, ϵ; maxeval=maxeval, verbose=false)
 		if LL > bestLL
 			bestLL = LL
 			bestnet = curr

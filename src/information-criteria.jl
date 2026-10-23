@@ -15,7 +15,7 @@ function CLICstatistic(varmat::Matrix{Float64}, sensmat::Matrix{Float64}, logfva
 	adder = tr(J * inv(H));
 	H1stat = -logfval + adder
 	verbose &&
-		printstyled("\t$(round(H1stat, digits=2)) = $(-round(logfval, digits=2)) + $(round(adder, digits=2))\n", color=:red)
+		println("CLIC statistic = $(round(H1stat, digits=2)) (-log-likelihood $(-round(logfval, digits=2)) + penalty $(round(adder, digits=2)))")
 	return H1stat
 end
 

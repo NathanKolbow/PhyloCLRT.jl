@@ -124,7 +124,7 @@ function hyptestdata(truthspace::String, inferH1space::String, inferH0space::Str
     end
     
     if verbose
-        @info "Generating data."
+        @info "Generating gene tree data."
     end
 
     H1net = generateNetRestricted(ntaxa, nhyb, truthrestrictions, seed; mint=mint)
@@ -135,7 +135,7 @@ function hyptestdata(truthspace::String, inferH1space::String, inferH0space::Str
     if τ > 0.0
         τ < 1.0 || error("τ must be in [0, 1] (τ = $τ)")
         nremove = Int64(floor(ntaxa * τ))
-        verbose && println("\tτ=$τ, ntaxa=$ntaxa, so removing $(nremove) tips from each gene tree.")
+        verbose && @info "Removing $(nremove) of $(ntaxa) tips from each gene tree (τ = $τ)."
         for gt in gts
             toremove = sample(tiplabels(gt), nremove, replace=false)
             for L in toremove

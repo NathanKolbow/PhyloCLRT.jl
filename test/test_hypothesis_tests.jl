@@ -17,12 +17,9 @@ stat = 2 * (logf1 - logf0)
     @test res.adjusted_test_statistic ≈ stat / p
 end
 
-@testset "cw" begin
+@testset "cLR" begin
     Random.seed!(4)
-    res = cw(A, sens, logf1, logf0)
-    @test res.test_statistic ≈ stat
-    @test res.ν ≈ ones(p)
-    @test res.pvalue ≈ ccdf(Chisq(p), stat) atol=0.005
+    @test cLR(A, sens, logf1, logf0) ≈ ccdf(Chisq(p), stat) atol=0.005
 end
 
 @testset "cLR, cLR1, cLR2 reduce to χ²_p when J = H" begin

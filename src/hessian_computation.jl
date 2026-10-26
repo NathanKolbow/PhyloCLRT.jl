@@ -91,7 +91,6 @@ Recursive computation of the Hessian of the composite log-likelihood over a
 
         eqn_eCF1::Float64 = 0.0
         eqn_eCF2::Float64 = 0.0
-        before = copy(params_seen)
 
         early_coal_exp_sum::Float64 = exp(-SNaQ.coalbranchsum(eqn, params))
         if eqn.can_coalesce_here
@@ -121,7 +120,6 @@ Recursive computation of the Hessian of the composite log-likelihood over a
         end
 
         running_hessian .*= early_coal_exp_sum
-        !params_seen[eqn.division_H] || error("Already seen this param??")
         params_seen[eqn.division_H] = true
         γ::Float64 = params[eqn.division_H]
         @inbounds @simd for division_idx = 1:4
@@ -174,15 +172,11 @@ Recursive computation of the Hessian of the composite log-likelihood over a
             params_seen[e] = false
         end
         params_seen[eqn.division_H] = false
-        if !all(params_seen .== before)
-            error("params_seen changed")
-        end
 
         return eqn_eCF1, eqn_eCF2
 
     else
 
-        !eqn.can_coalesce_here || error("Can coalesce w/ 1 taxa splitting at a single hybrid??")
 
         γ = params[eqn.division_H]
         params_seen[eqn.division_H] = true

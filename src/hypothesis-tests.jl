@@ -1,39 +1,6 @@
 
-####### cw code
-function cw(H1_variability::Matrix{Float64}, H1_sensitivity::Matrix{Float64}, H1_logf::Float64, H0_logf::Float64)
-	cwP = 2 * (H1_logf - H0_logf)
-	J = H1_variability
-	H = .-H1_sensitivity
-	
-	# Fix singularity issues
-    F = qr(H, ColumnNorm())
-    r = rank(H)
-    keep = sort(F.p[1:r])
-	J = J[keep, keep]
-	H = H[keep, keep]
-
-	try
-		size(H, 1), rank(H)
-	catch e
-		@show H
-		rethrow(e)
-	end
-	ν_a = if size(H, 1) != rank(H)
-		real.(eigen(J * (inv(H'*H)*H')).values)
-	else
-		real.(eigen(J * inv(H)).values)
-	end
-
-	count = 0;
-	pvalue_sim = 1_000_000;
-	for _ = 1:pvalue_sim
-		count += sum(ν * randn()^2 for ν in ν_a; init=0.0) >= cwP
-	end
-	return (test_statistic = cwP, pvalue = count / pvalue_sim, ν = ν_a)
-end
-
-####### cwP code
-function cwP(net::HybridNetwork, H1_variability::Matrix{Float64}, H1_sensitivity::Matrix{Float64}, H1_logf::Float64, H0_logf::Float64)
+####### cLRP code
+function cLRP(net::HybridNetwork, H1_variability::Matrix{Float64}, H1_sensitivity::Matrix{Float64}, H1_logf::Float64, H0_logf::Float64)
 	cwP = 2 * (H1_logf - H0_logf)
 	J = H1_variability
 	H = .-H1_sensitivity

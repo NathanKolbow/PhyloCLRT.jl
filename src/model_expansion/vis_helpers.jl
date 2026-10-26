@@ -222,7 +222,6 @@ function plotydd2_sep(x::AV, y::AV, dy::AV, d2y::AV, ptitle=""; dydiscont=true, 
 		numd2x = x[numd2i[1:end-1]] .+ diff(x[numd2i]) ./ 2.0
 		numd2y = diff(dy[numd2i]) ./ diff(x[numd2i])
 		pl = plot(numd2x, numd2y, label="≈d2log(f(x)) / dx2", color=:orange)
-		display(pl)
 		push!(plots, pl)
 	end
 

@@ -388,10 +388,7 @@ function draw(tgqdist::TGivenQDistribution; atol::Float64=1e-8)::Float64
 	try
 		return find_zero(root_equation, (0., 100.); atol=atol)
 	catch e
-		@show tgqdist
-		@show root_equation(0.0)
-		@show root_equation(100.0)
-		@show rcrit
+		@error "Failed to draw from $(tgqdist): root equation is $(root_equation(0.0)) at 0 and $(root_equation(100.0)) at 100 (u = $rcrit)"
 		rethrow(e)
 	end
 end

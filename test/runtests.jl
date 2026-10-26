@@ -27,6 +27,7 @@ println("Starting PhyloCLRT test suite")
         "In-place derivatives" => "test_inplace_derivatives.jl",
         "Gene tree t-distributions" => "test_gene_tree_t_distributions.jl",
         "Parametric bootstrap" => "test_parametric_bootstrap.jl",
+        "Model selection" => "test_model_selection.jl",
     ]
         run_testfile(name, file)
     end

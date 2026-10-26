@@ -23,8 +23,6 @@ module PhyloCLRT
 	include("hypothesis-tests.jl")
 	include("information-criteria.jl")
 	include("hypothesis-tests/capushe.jl")
-	include("hypothesis-tests/universal.jl")
-	include("hypothesis-tests/vuong.jl")
 
 	include("model_expansion/formulas/distributions.jl")
 	include("model_expansion/gather_t_distributions.jl")
@@ -41,6 +39,7 @@ module PhyloCLRT
 	include("model_expansion/formulas/smoothing/smooth_workspace.jl")
 	include("model_expansion/formulas/smoothing/smooth_sens_var.jl")
 	include("hypothesis-tests/parametric-bootstrap.jl")
+	include("model-selection.jl")
 	include("deprecated.jl")
 
 	export # Densities and such
@@ -52,11 +51,13 @@ module PhyloCLRT
 		gts2DCF, gts2CFs, observedtdistribution, genetreeobservedtdistributions, marginalizetD,
 		gathermixturedistributions,
 		# Hypothesis test functions
-		cwP, cw, cLRI, cLR, cLR1, cLR2,
+		cLRP, cLRI, cLR, cLR1, cLR2,
 		# Information criteria
 		CLIC, AIC, BIC, qAIC, qBIC,
 		# Parametric bootstrap
 		parametricbootstrap, parametricbootstrapall, BootstrapStatistic,
+		# Model comparison and selection
+		clrtest, icscore, sequentialselection, icselection,
 		# Optimization
 		optimizeparameters∇!, optimizerootplacement,
 		optimizetparameters∇!, optimizetrootplacement

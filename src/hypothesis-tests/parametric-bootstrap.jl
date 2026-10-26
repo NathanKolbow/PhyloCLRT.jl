@@ -299,8 +299,7 @@ const BOOTSTRAP_STATISTICS = BootstrapStatistic[
 	BootstrapStatistic(:cLR_pvalue, (f0, f1) -> cLR(variability(f1), sensitivity(f1), f1.loglik, f0.loglik), :pvalue),
 	BootstrapStatistic(:cLR1, (f0, f1) -> cLR1(variability(f1), sensitivity(f1), f1.loglik, f0.loglik), :pvalue),
 	BootstrapStatistic(:cLR2, (f0, f1) -> cLR2(variability(f1), sensitivity(f1), f1.loglik, f0.loglik), :pvalue),
-	BootstrapStatistic(:cw, (f0, f1) -> cw(variability(f1), sensitivity(f1), f1.loglik, f0.loglik).pvalue, :pvalue),
-	BootstrapStatistic(:cwP, (f0, f1) -> cwP(f1.net, variability(f1), sensitivity(f1), f1.loglik, f0.loglik).pvalue, :pvalue),
+	BootstrapStatistic(:cLRP, (f0, f1) -> cLRP(f1.net, variability(f1), sensitivity(f1), f1.loglik, f0.loglik).pvalue, :pvalue),
 	BootstrapStatistic(:cLRI, (f0, f1) -> cLRI(variability(f1), sensitivity(f1), ∇logf(f1), f1.loglik, f0.loglik).pvalue, :pvalue),
 	BootstrapStatistic(:CLIC, (f0, f1) ->
 		CLICstatistic(variability(f0), sensitivity(f0), f0.loglik) - CLICstatistic(variability(f1), sensitivity(f1), f1.loglik), :ic),
@@ -316,7 +315,7 @@ function _getstatistic(stat::Symbol)::BootstrapStatistic
 	return BOOTSTRAP_STATISTICS[i]
 end
 
-# Some statistics (cLR, cw, cwP) draw from the global RNG, so each evaluation gets its
+# Some statistics (cLR_pvalue, cLRP) draw from the global RNG, so each evaluation gets its
 # own task with a seed taken from `rng` to keep results reproducible.
 function _evaluate(s::BootstrapStatistic, fit0::ModelFit, fit1::ModelFit, seed::UInt64)::Float64
 	try
@@ -362,26 +361,15 @@ end
 function _bootstrapcore(stats::Vector{BootstrapStatistic}, H0::HybridNetwork, H1::HybridNetwork, gts::Vector{HybridNetwork};
 	B::Int=999, model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0, α::Float64=0.05, rng::AbstractRNG=Random.default_rng(), verbose::Bool=false)
 
-	model in (:QT, :T, :Q) || throw(ArgumentError("`model` must be :QT, :T, or :Q (got :$model)."))
-	model == :Q && ϵ != 0.0 && throw(ArgumentError("`ϵ` smooths the QT and T densities, so model=:Q requires ϵ=0."))
 	B >= 1 || throw(ArgumentError("`B` must be at least 1."))
-	taxa = sort(tiplabels(H1))
-	sort(tiplabels(H0)) == taxa || throw(ArgumentError("H0 and H1 must have the same taxa."))
-	all(gt -> issubset(tiplabels(gt), taxa), gts) || throw(ArgumentError("Gene trees have taxa that are not in H0 and H1."))
-	model in (:T, :Q) && any(gt -> length(tiplabels(gt)) != length(taxa), gts) &&
-		throw(ArgumentError("model=:$model requires every gene tree to have every taxon."))
+	taxa = _checkinputs([H0, H1], gts, model, ϵ)
 	fitargs = (model=model, ϵ=ϵ, maxeval=maxeval, ρ=ρ)
 
 	# Fit both models to the observed data in the same way they are fit to each replicate
 	verbose && print("Fitting H0 and H1 to the observed data...")
 	data = GeneTreeData(gts, taxa)
 	fit0 = fitmodel(HybridNetwork[H0], data; fitargs...)
-	embedded = embednull(fit0.net, H1)
-	nested = !isnothing(embedded) &&
-		isapprox(_objective(embedded, data, model, ϵ, ρ), fit0.loglik; rtol=1e-8, atol=1e-8)
-	nested || @warn "H0 could not be embedded in H1 (same root, H1 with some hybrids removed). " *
-		"H1 will only be fit from its own starting values, so 2Δℓ may be negative."
-	fit1 = _fitH1(fit0, H1, data, nested; fitargs...)
+	fit1, nested = _fitalternative(fit0, H1, data; fitargs...)
 	tobs = [_evaluate(s, fit0, fit1, rand(rng, UInt64)) for s in stats]
 	verbose && println(" done.")
 
@@ -461,7 +449,7 @@ Same as [`parametricbootstrap`](@ref) but for every statistic in `statistics`, a
 computed on the same bootstrap replicates. Returns a `DataFrame` with one row per statistic.
 
 Since AIC and BIC differences are 2Δℓ shifted by a constant, their p-values are the same
-as that of `:cLR`, and `:cw` and `:cLR_pvalue` are the same test.
+as that of `:cLR`.
 """
 function parametricbootstrapall(H0::HybridNetwork, H1::HybridNetwork, gts::Vector{HybridNetwork};
 	statistics::Vector{BootstrapStatistic}=BOOTSTRAP_STATISTICS, kwargs...)

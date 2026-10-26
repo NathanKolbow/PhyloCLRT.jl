@@ -20,6 +20,10 @@ Base.@deprecate_binding MyDistMarginalizedAllQuartets PooledTDistribution
 @deprecate marginalize_tD marginalizetD
 @deprecate gather_mixture_distributions gathermixturedistributions
 
+# Hypothesis tests
+@deprecate cw cLR
+@deprecate cwP cLRP
+
 # Optimization
 @deprecate optimize_parameters∇! optimizeparameters∇!
 @deprecate optimize_root_placement optimizerootplacement

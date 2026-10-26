@@ -47,7 +47,6 @@ the sigmoid `γ = 1/(1+exp(-x))` is applied at the two-division hybrid node.
 
         eqn_eCF1::Float64 = 0.0
         eqn_eCF2::Float64 = 0.0
-        before = copy(params_seen)
 
         early_coal_exp_sum::Float64 = exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]))
         if eqn.can_coalesce_here
@@ -62,7 +61,6 @@ the sigmoid `γ = 1/(1+exp(-x))` is applied at the two-division hybrid node.
             @inbounds @simd for param_idx = 1:length(params)
                 if eqn.coal_mask[param_idx]
                     # calculate the derivative
-                    !params_seen[param_idx] || error("Already seen this param??")
                     gradient_storage[param_idx, eqn.which_coal] += running_gradient[param_idx, eqn.which_coal] .* early_coal_exp_sum
                     params_seen[param_idx] = true
                 elseif params_seen[param_idx]
@@ -72,7 +70,6 @@ the sigmoid `γ = 1/(1+exp(-x))` is applied at the two-division hybrid node.
         end
 
         running_gradient .*= early_coal_exp_sum
-        !params_seen[eqn.division_H] || error("Already seen this param??")
         params_seen[eqn.division_H] = true
         γ::Float64 = params[eqn.division_H]
         @inbounds @simd for division_idx = 1:4
@@ -118,14 +115,10 @@ the sigmoid `γ = 1/(1+exp(-x))` is applied at the two-division hybrid node.
             params_seen[e] = false
         end
         params_seen[eqn.division_H] = false
-        if !all(params_seen .== before)
-            error("params_seen changed")
-        end
 
         return eqn_eCF1, eqn_eCF2
 
     else
-        !eqn.can_coalesce_here || error("Can coalesce w/ 1 taxa splitting at a single hybrid??")
 
         γ = 1 / (1 + exp(-params[eqn.division_H]))
         params_seen[eqn.division_H] = true
@@ -239,7 +232,6 @@ Jacobian is folded into the chain-rule product at each two-division hybrid node.
 
         eqn_eCF1::Float64 = 0.0
         eqn_eCF2::Float64 = 0.0
-        before = copy(params_seen)
 
         early_coal_exp_sum::Float64 = exp(-sum(params[j] for j = 1:length(params_seen) if eqn.coal_mask[j]))
         if eqn.can_coalesce_here
@@ -269,7 +261,6 @@ Jacobian is folded into the chain-rule product at each two-division hybrid node.
         end
 
         running_hessian .*= early_coal_exp_sum
-        !params_seen[eqn.division_H] || error("Already seen this param??")
         params_seen[eqn.division_H] = true
         γ::Float64 = params[eqn.division_H]
         @inbounds @simd for division_idx = 1:4
@@ -318,15 +309,11 @@ Jacobian is folded into the chain-rule product at each two-division hybrid node.
             params_seen[e] = false
         end
         params_seen[eqn.division_H] = false
-        if !all(params_seen .== before)
-            error("params_seen changed")
-        end
 
         return eqn_eCF1, eqn_eCF2
 
     else
 
-        !eqn.can_coalesce_here || error("Can coalesce w/ 1 taxa splitting at a single hybrid??")
 
         x = params[eqn.division_H]
         γ = 1 / (1 + exp(-x))

@@ -22,7 +22,10 @@ Base.@deprecate_binding MyDistMarginalizedAllQuartets PooledTDistribution
 
 # Hypothesis tests
 @deprecate cw cLR
-@deprecate cwP cLRP
+@deprecate cwP cLRγ
+@deprecate cLRP cLRγ
+@deprecate qAIC AICΨ
+@deprecate qBIC BICΨ
 
 # Optimization
 @deprecate optimize_parameters∇! optimizeparameters∇!

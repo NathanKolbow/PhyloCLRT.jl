@@ -62,8 +62,8 @@ icscore(:all, :AIC, net2, gts)    # (quartet = ..., marginal = ..., joint = ...)
 **Single tests and scores** are also available:
 
 ```julia
-clrtest(:joint, :cLR, net1, net2, gts)    # also :cLRP, :cLR1, :cLR2, :cLRI
-icscore(:joint, :AIC, net2, gts)          # also :BIC, :CLIC, :qAIC, :qBIC
+clrtest(:joint, :cLR, net1, net2, gts)    # also :cLRγ, :cLR1, :cLR2, :cLRI
+icscore(:joint, :AIC, net2, gts)          # also :BIC, :CLIC, :AICΨ, :BICΨ
 ```
 
 For p-values from a parametric bootstrap instead, see `parametricbootstrap`.

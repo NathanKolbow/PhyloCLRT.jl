@@ -29,15 +29,15 @@ function BIC(LL::Float64, ngt::Int, npar::Int)::Float64
 end
 BIC(net::HybridNetwork, ngt::Int)::Float64 = BIC(SNaQscore(net), ngt, length(gatherparams(net)))
 
-function qAIC(LL::Float64, eqns::Vector{QuartetData})::Float64
+function AICΨ(LL::Float64, eqns::Vector{QuartetData})::Float64
 	return AIC(LL, eqparcount(eqns))
 end
-qAIC(net::HybridNetwork)::Float64 = qAIC(SNaQscore(net), findquartetequations(net)[1])
+AICΨ(net::HybridNetwork)::Float64 = AICΨ(SNaQscore(net), findquartetequations(net)[1])
 
-function qBIC(LL::Float64, eqns::Vector{QuartetData}, ngt::Int)::Float64
+function BICΨ(LL::Float64, eqns::Vector{QuartetData}, ngt::Int)::Float64
 	return BIC(LL, ngt, eqparcount(eqns))
 end
-qBIC(net::HybridNetwork, ngt::Int)::Float64 = qBIC(SNaQscore(net), findquartetequations(net)[1], ngt)
+BICΨ(net::HybridNetwork, ngt::Int)::Float64 = BICΨ(SNaQscore(net), findquartetequations(net)[1], ngt)
 
 """
 Gets the total number of variables in all of the equations `eqns`, including

@@ -51,9 +51,9 @@ module PhyloCLRT
 		gts2DCF, gts2CFs, observedtdistribution, genetreeobservedtdistributions, marginalizetD,
 		gathermixturedistributions,
 		# Hypothesis test functions
-		cLRP, cLRI, cLR, cLR1, cLR2,
+		cLRγ, cLRI, cLR, cLR1, cLR2,
 		# Information criteria
-		CLIC, AIC, BIC, qAIC, qBIC,
+		CLIC, AIC, BIC, AICΨ, BICΨ,
 		# Parametric bootstrap
 		parametricbootstrap, parametricbootstrapall, BootstrapStatistic,
 		# Model comparison and selection

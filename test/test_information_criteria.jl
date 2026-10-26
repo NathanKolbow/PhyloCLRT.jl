@@ -17,7 +17,7 @@ stat = 2 * (logf1 - logf0)
 end
 
 
-# --- AIC / BIC / qAIC / qBIC --------------------------------------------------
+# --- AIC / BIC / AICΨ / BICΨ --------------------------------------------------
 
 @testset "AIC and BIC" begin
     LL = -100.0
@@ -33,7 +33,7 @@ end
     @test PhyloCLRT.AIC(-90.0, 5) < PhyloCLRT.AIC(LL, 5)
 end
 
-@testset "qAIC and qBIC" begin
+@testset "AICΨ and BICΨ" begin
     for nhyb in 0:2
         Random.seed!(50 + nhyb)
         net = generate_network(6, nhyb, 1.0, 0.3)
@@ -42,8 +42,8 @@ end
         @test k == PhyloCLRT.eqparcount(net) == PhyloCLRT.Ψ(net)
         @test k == length(PhyloCLRT.eqpars(eqns))
         LL = -250.0
-        @test PhyloCLRT.qAIC(LL, eqns) ≈ PhyloCLRT.AIC(LL, k)
-        @test PhyloCLRT.qBIC(LL, eqns, 200) ≈ PhyloCLRT.BIC(LL, 200, k)
+        @test PhyloCLRT.AICΨ(LL, eqns) ≈ PhyloCLRT.AIC(LL, k)
+        @test PhyloCLRT.BICΨ(LL, eqns, 200) ≈ PhyloCLRT.BIC(LL, 200, k)
     end
     # a hybrid adds parameters
     Random.seed!(50)

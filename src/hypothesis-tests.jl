@@ -1,6 +1,6 @@
 
-####### cLRP code
-function cLRP(net::HybridNetwork, H1_variability::Matrix{Float64}, H1_sensitivity::Matrix{Float64}, H1_logf::Float64, H0_logf::Float64)
+####### cLRγ code
+function cLRγ(net::HybridNetwork, H1_variability::Matrix{Float64}, H1_sensitivity::Matrix{Float64}, H1_logf::Float64, H0_logf::Float64)
 	cwP = 2 * (H1_logf - H0_logf)
 	J = H1_variability
 	H = .-H1_sensitivity

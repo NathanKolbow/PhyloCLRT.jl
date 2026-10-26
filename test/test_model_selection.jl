@@ -41,9 +41,9 @@ end
 
 @testset "model selection wrappers" begin
 	nets = [MS_H0, MS_H1]
-	seq = sequentialselection(:joint, nets, MS_GTS; tests=[:cLR, :cLRP], labels=["h=0", "h=1"], maxeval=200, verbose=false)
+	seq = sequentialselection(:joint, nets, MS_GTS; tests=[:cLR, :cLRγ], labels=["h=0", "h=1"], maxeval=200, verbose=false)
 	@test size(seq.table) == (1, 8)
-	@test keys(seq.selected) == (:cLR, :cLRP)
+	@test keys(seq.selected) == (:cLR, :cLRγ)
 	@test all(i -> i in 1:2, values(seq.selected))
 	@test_throws ArgumentError sequentialselection(:joint, nets[1:1], MS_GTS)
 

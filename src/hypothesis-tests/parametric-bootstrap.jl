@@ -299,14 +299,14 @@ const BOOTSTRAP_STATISTICS = BootstrapStatistic[
 	BootstrapStatistic(:cLR_pvalue, (f0, f1) -> cLR(variability(f1), sensitivity(f1), f1.loglik, f0.loglik), :pvalue),
 	BootstrapStatistic(:cLR1, (f0, f1) -> cLR1(variability(f1), sensitivity(f1), f1.loglik, f0.loglik), :pvalue),
 	BootstrapStatistic(:cLR2, (f0, f1) -> cLR2(variability(f1), sensitivity(f1), f1.loglik, f0.loglik), :pvalue),
-	BootstrapStatistic(:cLRP, (f0, f1) -> cLRP(f1.net, variability(f1), sensitivity(f1), f1.loglik, f0.loglik).pvalue, :pvalue),
+	BootstrapStatistic(:cLRγ, (f0, f1) -> cLRγ(f1.net, variability(f1), sensitivity(f1), f1.loglik, f0.loglik).pvalue, :pvalue),
 	BootstrapStatistic(:cLRI, (f0, f1) -> cLRI(variability(f1), sensitivity(f1), ∇logf(f1), f1.loglik, f0.loglik).pvalue, :pvalue),
 	BootstrapStatistic(:CLIC, (f0, f1) ->
 		CLICstatistic(variability(f0), sensitivity(f0), f0.loglik) - CLICstatistic(variability(f1), sensitivity(f1), f1.loglik), :ic),
 	BootstrapStatistic(:AIC, (f0, f1) -> AIC(f0.loglik, npar(f0)) - AIC(f1.loglik, npar(f1)), :ic),
 	BootstrapStatistic(:BIC, (f0, f1) -> BIC(f0.loglik, length(f0.data.gts), npar(f0)) - BIC(f1.loglik, length(f1.data.gts), npar(f1)), :ic),
-	BootstrapStatistic(:qAIC, (f0, f1) -> qAIC(f0.loglik, findquartetequations(f0.net)[1]) - qAIC(f1.loglik, findquartetequations(f1.net)[1]), :ic),
-	BootstrapStatistic(:qBIC, (f0, f1) -> qBIC(f0.loglik, findquartetequations(f0.net)[1], length(f0.data.gts)) - qBIC(f1.loglik, findquartetequations(f1.net)[1], length(f1.data.gts)), :ic)
+	BootstrapStatistic(:AICΨ, (f0, f1) -> AICΨ(f0.loglik, findquartetequations(f0.net)[1]) - AICΨ(f1.loglik, findquartetequations(f1.net)[1]), :ic),
+	BootstrapStatistic(:BICΨ, (f0, f1) -> BICΨ(f0.loglik, findquartetequations(f0.net)[1], length(f0.data.gts)) - BICΨ(f1.loglik, findquartetequations(f1.net)[1], length(f1.data.gts)), :ic)
 ]
 
 function _getstatistic(stat::Symbol)::BootstrapStatistic
@@ -315,7 +315,7 @@ function _getstatistic(stat::Symbol)::BootstrapStatistic
 	return BOOTSTRAP_STATISTICS[i]
 end
 
-# Some statistics (cLR_pvalue, cLRP) draw from the global RNG, so each evaluation gets its
+# Some statistics (cLR_pvalue, cLRγ) draw from the global RNG, so each evaluation gets its
 # own task with a seed taken from `rng` to keep results reproducible.
 function _evaluate(s::BootstrapStatistic, fit0::ModelFit, fit1::ModelFit, seed::UInt64)::Float64
 	try

@@ -3,13 +3,13 @@
 # refit numerically (their topologies and roots are never changed).
 
 "Composite likelihood ratio tests available in [`clrtest`](@ref)."
-const CL_TESTS = (:cLR, :cLRP, :cLR1, :cLR2, :cLRI)
+const CL_TESTS = (:cLR, :cLRγ, :cLR1, :cLR2, :cLRI)
 
 "Tests run by default in [`sequentialselection`](@ref)."
-const DEFAULT_TESTS = (:cLR, :cLRP)
+const DEFAULT_TESTS = (:cLR, :cLRγ)
 
 "Information criteria available in [`icscore`](@ref)."
-const INFORMATION_CRITERIA = (:AIC, :BIC, :CLIC, :qAIC, :qBIC)
+const INFORMATION_CRITERIA = (:AIC, :BIC, :CLIC, :AICΨ, :BICΨ)
 
 
 # Internal model names: :Q (quartet), :T (marginal), :QT (joint)
@@ -62,8 +62,8 @@ function _cltest(test::Symbol, fit0::ModelFit, fit1::ModelFit)
 		pvalue = cLR1(J, H, ℓ1, ℓ0)
 	elseif test == :cLR2
 		pvalue = cLR2(J, H, ℓ1, ℓ0)
-	elseif test == :cLRP
-		r = cLRP(fit1.net, J, H, ℓ1, ℓ0)
+	elseif test == :cLRγ
+		r = cLRγ(fit1.net, J, H, ℓ1, ℓ0)
 		statistic, pvalue = r.test_statistic, r.pvalue
 	elseif test == :cLRI
 		r = cLRI(J, H, ∇logf(fit1), ℓ1, ℓ0)
@@ -82,10 +82,10 @@ function _icvalue(ic::Symbol, fit::ModelFit)::Float64
 		return BIC(fit.loglik, n, npar(fit))
 	elseif ic == :CLIC
 		return 2 * CLICstatistic(variability(fit), sensitivity(fit), fit.loglik)
-	elseif ic == :qAIC
-		return qAIC(fit.loglik, findquartetequations(fit.net)[1])
-	elseif ic == :qBIC
-		return qBIC(fit.loglik, findquartetequations(fit.net)[1], n)
+	elseif ic == :AICΨ
+		return AICΨ(fit.loglik, findquartetequations(fit.net)[1])
+	elseif ic == :BICΨ
+		return BICΨ(fit.loglik, findquartetequations(fit.net)[1], n)
 	end
 	throw(ArgumentError("Unknown information criterion :$ic. Options: $(join(INFORMATION_CRITERIA, ", "))."))
 end
@@ -101,7 +101,7 @@ networks' numerical parameters are fit to `gts` first.
 `model` is the composite likelihood used: `:quartet` (quartet concordance factors only, as in SNaQ),
 `:marginal` (branch lengths only), `:joint` (concordance factors and branch lengths), or `:all` to
 run the test under all three. `:quartet` and `:marginal` need every gene tree to have every taxon.
-`test` is one of `:cLR`, `:cLRP`, `:cLR1`, `:cLR2`, or `:cLRI`. `ϵ` smooths the marginal and joint
+`test` is one of `:cLR`, `:cLRγ`, `:cLR1`, `:cLR2`, or `:cLRI`. `ϵ` smooths the marginal and joint
 densities, and `ρ` is the inheritance correlation of the quartet model.
 
 Returns a named tuple with the `test`, its `statistic` (2Δℓ for `:cLR`, `:cLR1`, and `:cLR2`),
@@ -132,7 +132,7 @@ end
 Information criterion score of the rooted network `net` for gene trees `gts`; lower is better.
 The numerical parameters of `net` are fit to `gts` first (`net` itself is not modified).
 
-`ic` is one of `:AIC`, `:BIC`, `:CLIC`, `:qAIC`, or `:qBIC`. `:CLIC` is `-2ℓ + 2 tr(J H⁻¹)` for composite
+`ic` is one of `:AIC`, `:BIC`, `:CLIC`, `:AICΨ`, or `:BICΨ`. `:CLIC` is `-2ℓ + 2 tr(J H⁻¹)` for composite
 log-likelihood `ℓ`, so it is on the same scale as `:AIC`. `model` is `:quartet`, `:marginal`,
 `:joint`, or `:all`, as in [`clrtest`](@ref); with `:all`, a named tuple of scores with fields
 `quartet`, `marginal`, and `joint`.

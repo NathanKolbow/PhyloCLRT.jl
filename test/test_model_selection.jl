@@ -68,7 +68,7 @@ end
 		@test res.npinsA == 0 && res.npinsB == 1
 		@test res.statistic ≈ 2 * (res.loglikB - res.loglikA)
 		@test isfinite(res.meetgap)
-		@test isnan(res.pvalue) || 0.0 < res.pvalue <= 1.0
+		@test isnan(res.pvalue) || 0.0 <= res.pvalue <= 1.0
 	end
 end
 

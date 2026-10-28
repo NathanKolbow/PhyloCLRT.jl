@@ -23,7 +23,7 @@ parameter values: `(:segment, k)` if the two CFs other than `k` are always equal
 3-cycle quartets) and `(:wedge, k)` otherwise, where `k` is then the CF index that is always
 smallest (the topology displayed by neither tree of the 4-cycle).
 """
-function _imageclass(eqn::QuartetData, iom, rng::AbstractRNG, ρ::Float64; nrand::Int=4)
+function _imageclass(eqn::QuartetData, iom, rng::AbstractRNG, ρ::Float64; nrand::Int=5)
 	np = length(iom)
 	issegment = true
 	majors, smallest = Int[], Int[]
@@ -405,7 +405,7 @@ compares edges by rooted clade, and their `strata` are those of the CF equations
 joint and marginal densities as in `fitmodel`; the meet check uses the unsmoothed densities.
 """
 function stratifiedclrt(model::Symbol, A::HybridNetwork, B::HybridNetwork, gts::Vector{HybridNetwork};
-	ρ::Float64=1.0, ϵ::Float64=0.0, nsim::Int=20_000, maxeval::Int=1000, meettol::Union{Nothing, Float64}=nothing, rng::AbstractRNG=Random.default_rng())
+	ρ::Float64=1.0, ϵ::Float64=0.0, nsim::Int=100_000, maxeval::Int=1000, meettol::Float64=1.0, rng::AbstractRNG=Random.default_rng())
 
 	return _bymodel(model, ϵ) do m, ϵm
 		taxa = _checkinputs([A, B], gts, m, ϵm)
@@ -418,8 +418,8 @@ end
 stratifiedclrt(A::HybridNetwork, B::HybridNetwork, gts::Vector{HybridNetwork}; kwargs...) =
 	stratifiedclrt(:quartet, A, B, gts; kwargs...)
 
-function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=20_000, maxeval::Int=1000,
-	meettol::Union{Nothing, Float64}=nothing, rng::AbstractRNG=Random.default_rng())
+function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=100_000, maxeval::Int=1000,
+	meettol::Float64=1.0, rng::AbstractRNG=Random.default_rng())
 
 	model = fitA.model
 	model == fitB.model || throw(ArgumentError("Both fits must use the same model."))
@@ -430,7 +430,6 @@ function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=20_000, maxeva
 	counts = (concordant = count(==(:concordant), strata), nested = count(==(:nested), strata), crossing = count(==(:crossing), strata))
 
 	rooted = model != :Q
-	isnothing(meettol) && (meettol = !rooted ? 1e-3 : fitA.ϵ == 0.0 ? 1e-2 : 5e-2)
 	iom(net) = rooted ? _paramobjects(net) : findquartetequations(net)[4]
 	pinsA = _meetpins(fitA.net, fitB.net, iom(fitA.net); rooted=rooted)
 	pinsB = _meetpins(fitB.net, fitA.net, iom(fitB.net); rooted=rooted)
@@ -469,8 +468,8 @@ function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=20_000, maxeva
 		z = root * randn(rng, size(W, 2))
 		ref[s] = _conequad(view(z, (a + 1):length(z)), MB) - _conequad(view(z, 1:a), MA)
 	end
-	pvalue = (1 + count(>=(statistic), ref)) / (1 + nsim)
-	pvalue_reverse = (1 + count(<=(statistic), ref)) / (1 + nsim)
+	pvalue = count(>=(statistic), ref) / nsim
+	pvalue_reverse = count(<=(statistic), ref) / nsim
 	return (statistic = statistic, pvalue = pvalue, pvalue_reverse = pvalue_reverse, meetgap = meetgap,
 		npinsA = length(pinsA), npinsB = length(pinsB), strata = counts, loglikA = fitA.loglik, loglikB = fitB.loglik)
 end

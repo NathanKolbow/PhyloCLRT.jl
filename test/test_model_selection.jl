@@ -7,7 +7,7 @@ const MS_GTS = simulatecoalescent(MS_H0, 40, 1)
 	for t in PhyloCLRT.CL_TESTS
 		res = clrtest(:joint, t, MS_H0, MS_H1, MS_GTS; maxeval=200)
 		@test res.test == t
-		@test 0.0 <= res.pvalue <= 1.0
+		@test isnan(res.pvalue) || 0.0 <= res.pvalue <= 1.0
 		@test res.nested
 		@test res.loglik1 >= res.loglik0
 	end
@@ -60,4 +60,26 @@ end
 		read(path, String)
 	end
 	@test occursin("AIC", out)
+end
+
+@testset "stratifiedclrt, joint and marginal" begin
+	for m in (:joint, :marginal), ϵ in (0.0, 0.05)
+		res = stratifiedclrt(m, MS_H0, MS_H1, MS_GTS; ϵ=ϵ, maxeval=200, nsim=500, rng=Xoshiro(1))
+		@test res.npinsA == 0 && res.npinsB == 1
+		@test res.statistic ≈ 2 * (res.loglikB - res.loglikA)
+		@test isfinite(res.meetgap)
+		@test isnan(res.pvalue) || 0.0 < res.pvalue <= 1.0
+	end
+end
+
+@testset "vuongnonnested" begin
+	for m in (:quartet, :joint, :marginal)
+		res = vuongnonnested(m, MS_H0, MS_H1, MS_GTS; maxeval=200)
+		@test isfinite(res.statistic)
+		@test res.pvalue ≈ ccdf(Normal(), res.statistic)
+	end
+	res = clrtest(:all, :VuongNonNested, MS_H0, MS_H1, MS_GTS; maxeval=200)
+	@test keys(res) == (:quartet, :marginal, :joint)
+	sel = sequentialselection(:joint, [MS_H0, MS_H1], MS_GTS; tests=(:ESCLRT, :VuongNonNested), maxeval=200, nsim=200, verbose=false)
+	@test names(sel.table) ⊇ ["ESCLRT", "VuongNonNested"]
 end

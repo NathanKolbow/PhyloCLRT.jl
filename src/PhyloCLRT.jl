@@ -40,6 +40,8 @@ module PhyloCLRT
 	include("model_expansion/formulas/smoothing/smooth_sens_var.jl")
 	include("hypothesis-tests/parametric-bootstrap.jl")
 	include("model-selection.jl")
+	include("stratified-clrt.jl")
+	include("vuong.jl")
 	include("deprecated.jl")
 
 	export # Densities and such
@@ -58,6 +60,10 @@ module PhyloCLRT
 		parametricbootstrap, parametricbootstrapall, BootstrapStatistic,
 		# Model comparison and selection
 		clrtest, icscore, sequentialselection, icselection,
+		# Equation-stratified CLRT (quartet model, non-nested networks)
+		stratifiedclrt, quartetstrata,
+		# Vuong's non-nested test
+		vuongnonnested,
 		# Optimization
 		optimizeparameters∇!, optimizerootplacement,
 		optimizetparameters∇!, optimizetrootplacement

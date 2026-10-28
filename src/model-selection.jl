@@ -2,8 +2,11 @@
 # over several networks. All networks must be rooted, have the same taxa, and are only
 # refit numerically (their topologies and roots are never changed).
 
-"Composite likelihood ratio tests available in [`clrtest`](@ref)."
-const CL_TESTS = (:cLR, :cLRγ, :cLR1, :cLR2, :cLRI)
+"Tests available in [`clrtest`](@ref)."
+const CL_TESTS = (:cLR, :cLRγ, :cLR1, :cLR2, :cLRI, :ESCLRT, :VuongNonNested)
+
+"Tests in [`CL_TESTS`](@ref) that do not need `H0` to be nested in `H1`."
+const NONNESTED_TESTS = (:ESCLRT, :VuongNonNested)
 
 "Tests run by default in [`sequentialselection`](@ref)."
 const DEFAULT_TESTS = (:cLR, :cLRγ)
@@ -43,16 +46,16 @@ function _checkinputs(nets::Vector{HybridNetwork}, gts::Vector{HybridNetwork}, m
 end
 
 # Fits H1 given H0's fit, starting from H0's parameters when H0 is nested in H1
-function _fitalternative(fit0::ModelFit, H1::HybridNetwork, data::GeneTreeData; fitargs...)
+function _fitalternative(fit0::ModelFit, H1::HybridNetwork, data::GeneTreeData; warn::Bool=true, fitargs...)
 	embedded = embednull(fit0.net, H1)
 	nested = !isnothing(embedded) &&
 		isapprox(_objective(embedded, data, fit0.model, fit0.ϵ, fit0.ρ), fit0.loglik; rtol=1e-8, atol=1e-8)
-	nested || @warn "H0 could not be embedded in H1 (same root, H1 with some hybrids removed). " *
+	(nested || !warn) || @warn "H0 could not be embedded in H1 (same root, H1 with some hybrids removed). " *
 		"H1 will only be fit from its own starting values, so 2Δℓ may be negative."
 	return _fitH1(fit0, H1, data, nested; fitargs...), nested
 end
 
-function _cltest(test::Symbol, fit0::ModelFit, fit1::ModelFit)
+function _cltest(test::Symbol, fit0::ModelFit, fit1::ModelFit; nsim::Int=20_000, rng::AbstractRNG=Random.default_rng())
 	J, H = variability(fit1), sensitivity(fit1)
 	ℓ1, ℓ0 = fit1.loglik, fit0.loglik
 	statistic = 2 * (ℓ1 - ℓ0)
@@ -68,6 +71,12 @@ function _cltest(test::Symbol, fit0::ModelFit, fit1::ModelFit)
 	elseif test == :cLRI
 		r = cLRI(J, H, ∇logf(fit1), ℓ1, ℓ0)
 		statistic, pvalue = r.test_statistic, r.pvalue
+	elseif test == :ESCLRT
+		r = stratifiedclrt(fit0, fit1; nsim=nsim, rng=rng)
+		pvalue = r.pvalue
+	elseif test == :VuongNonNested
+		r = vuongnonnested(fit0, fit1)
+		statistic, pvalue = r.statistic, r.pvalue
 	else
 		throw(ArgumentError("Unknown test :$test. Options: $(join(CL_TESTS, ", "))."))
 	end
@@ -101,10 +110,12 @@ networks' numerical parameters are fit to `gts` first.
 `model` is the composite likelihood used: `:quartet` (quartet concordance factors only, as in SNaQ),
 `:marginal` (branch lengths only), `:joint` (concordance factors and branch lengths), or `:all` to
 run the test under all three. `:quartet` and `:marginal` need every gene tree to have every taxon.
-`test` is one of `:cLR`, `:cLRγ`, `:cLR1`, `:cLR2`, or `:cLRI`. `ϵ` smooths the marginal and joint
-densities, and `ρ` is the inheritance correlation of the quartet model.
+`test` is one of `:cLR`, `:cLRγ`, `:cLR1`, `:cLR2`, `:cLRI`, `:ESCLRT` (equation-stratified CLRT, see
+[`stratifiedclrt`](@ref)), or `:VuongNonNested` (see [`vuongnonnested`](@ref)); the last two do not need
+`H0` to be nested in `H1`. `ϵ` smooths the marginal and joint densities, `ρ` is the inheritance correlation
+of the quartet model, and `nsim` and `rng` are the simulation size and generator of `:ESCLRT`.
 
-Returns a named tuple with the `test`, its `statistic` (2Δℓ for `:cLR`, `:cLR1`, and `:cLR2`),
+Returns a named tuple with the `test`, its `statistic` (2Δℓ for `:cLR`, `:cLR1`, `:cLR2`, and `:ESCLRT`),
 `pvalue`, the maximized composite log-likelihoods `loglik0` and `loglik1`, and whether `nested`
 (`H0` could be embedded in `H1`). With `model=:all`, a named tuple of these with fields
 `quartet`, `marginal`, and `joint`.
@@ -114,15 +125,15 @@ clrtest(model::Symbol, test::Symbol, H0::HybridNetwork, H1::HybridNetwork, gts::
 	_bymodel((m, e) -> _clrtest(test, H0, H1, gts; model=m, ϵ=e, kwargs...), model, ϵ)
 
 function _clrtest(test::Symbol, H0::HybridNetwork, H1::HybridNetwork, gts::Vector{HybridNetwork};
-	model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0)
+	model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0, nsim::Int=20_000, rng::AbstractRNG=Random.default_rng())
 
 	test in CL_TESTS || throw(ArgumentError("Unknown test :$test. Options: $(join(CL_TESTS, ", "))."))
 	taxa = _checkinputs([H0, H1], gts, model, ϵ)
 	data = GeneTreeData(gts, taxa)
 	fitargs = (model=model, ϵ=ϵ, maxeval=maxeval, ρ=ρ)
 	fit0 = fitmodel(HybridNetwork[H0], data; fitargs...)
-	fit1, nested = _fitalternative(fit0, H1, data; fitargs...)
-	return merge(_cltest(test, fit0, fit1), (loglik0 = fit0.loglik, loglik1 = fit1.loglik, nested = nested))
+	fit1, nested = _fitalternative(fit0, H1, data; warn=!(test in NONNESTED_TESTS), fitargs...)
+	return merge(_cltest(test, fit0, fit1; nsim=nsim, rng=rng), (loglik0 = fit0.loglik, loglik1 = fit1.loglik, nested = nested))
 end
 
 
@@ -174,7 +185,7 @@ _modelname(model::Symbol) = string(first(k for (k, v) in pairs(MODEL_LABELS) if 
 
 
 """
-	sequentialselection(model, nets, gts; tests=DEFAULT_TESTS, α=0.05, labels=nothing, ϵ=0.0, maxeval=1000, ρ=1.0, verbose=true)
+	sequentialselection(model, nets, gts; tests=DEFAULT_TESTS, α=0.05, labels=nothing, ϵ=0.0, maxeval=1000, ρ=1.0, nsim=20_000, rng=Random.default_rng(), verbose=true)
 
 Sequential model selection with composite likelihood ratio tests. `nets` are rooted networks of
 increasing complexity, each (ideally) nested in the next. Each network is tested against the next one
@@ -194,7 +205,8 @@ sequentialselection(model::Symbol, nets::Vector{HybridNetwork}, gts::Vector{Hybr
 
 function _sequentialselection(nets::Vector{HybridNetwork}, gts::Vector{HybridNetwork};
 	tests=DEFAULT_TESTS, α::Float64=0.05, labels::Union{Nothing, Vector{String}}=nothing,
-	model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0, verbose::Bool=true)
+	model::Symbol=:QT, ϵ::Float64=0.0, maxeval::Int=1000, ρ::Float64=1.0, nsim::Int=20_000,
+	rng::AbstractRNG=Random.default_rng(), verbose::Bool=true)
 
 	n = length(nets)
 	n >= 2 || throw(ArgumentError("At least two networks are required."))
@@ -210,10 +222,10 @@ function _sequentialselection(nets::Vector{HybridNetwork}, gts::Vector{HybridNet
 	nested = Vector{Bool}(undef, n - 1)
 	pvalues = fill(NaN, n - 1, length(tests))
 	for i in 1:(n - 1)
-		fits[i + 1], nested[i] = _fitalternative(fits[i], nets[i + 1], data; fitargs...)
+		fits[i + 1], nested[i] = _fitalternative(fits[i], nets[i + 1], data; warn=!all(t -> t in NONNESTED_TESTS, tests), fitargs...)
 		for (j, t) in enumerate(tests)
 			try
-				pvalues[i, j] = _cltest(t, fits[i], fits[i + 1]).pvalue
+				pvalues[i, j] = _cltest(t, fits[i], fits[i + 1]; nsim=nsim, rng=rng).pvalue
 			catch e
 				_isinterrupt(e) && rethrow(e)
 				@warn "Test :$t failed for $(labels[i]) vs $(labels[i + 1]): $(sprint(showerror, e))"

@@ -26,8 +26,8 @@ function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDi
 	opt = Opt(optalgo, length(x0));
 	maxeval!(opt, maxeval);
 
-	opt.lower_bounds = fill(0.0001, length(x0))
-	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999 for o in relobjs]
+	opt.lower_bounds = fill(0.0000001, length(x0))
+	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999999 for o in relobjs]
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 
@@ -70,8 +70,8 @@ function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}};
 	opt = Opt(optalgo, length(x0));
 	maxeval!(opt, maxeval);
 
-	opt.lower_bounds = fill(0.0001, length(x0))
-	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999 for o in relobjs]
+	opt.lower_bounds = fill(0.0000001, length(x0))
+	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999999 for o in relobjs]
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 
@@ -221,8 +221,8 @@ function smooth_optimize_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Fl
 	opt = Opt(optalgo, length(x0));
 	maxeval!(opt, maxeval);
 
-	opt.lower_bounds = fill(0.0001, length(relobjs))
-	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999 for o in relobjs]
+	opt.lower_bounds = fill(0.0000001, length(relobjs))
+	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999999 for o in relobjs]
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 
@@ -291,8 +291,8 @@ function optimize_pooled_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{
 	opt = Opt(optalgo, length(x0));
 	maxeval!(opt, maxeval);
 
-	opt.lower_bounds = fill(0.01, length(x0))
-	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999 for o in relobjs]
+	opt.lower_bounds = fill(0.0000001, length(x0))
+	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999999 for o in relobjs]
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 
@@ -359,8 +359,8 @@ function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 	opt = Opt(optalgo, length(x0));
 	maxeval!(opt, maxeval);
 
-	opt.lower_bounds = fill(0.01, length(x0))
-	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999 for o in relobjs]
+	opt.lower_bounds = fill(0.0000001, length(x0))
+	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999999 for o in relobjs]
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 
@@ -431,8 +431,8 @@ function smooth_optimize_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{
 	opt = Opt(optalgo, length(x0));
 	maxeval!(opt, maxeval);
 
-	opt.lower_bounds = fill(0.01, length(x0))
-	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999 for o in relobjs]
+	opt.lower_bounds = fill(0.0000001, length(x0))
+	opt.upper_bounds = [typeof(o) <: Edge ? 25.0 : 0.9999999 for o in relobjs]
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 

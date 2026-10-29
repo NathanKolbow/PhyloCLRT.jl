@@ -227,7 +227,7 @@ end
 
 """
 Per-gene-tree efficient scores (gene trees × pins) of the parameters `pins` at parameters `x`,
-with the other parameters profiled out using the observed information, and the efficient
+with the other parameters profiled out using the expected information, and the efficient
 information for `pins` per gene tree. Parameters the CFs do not depend on at `x` (e.g. the edges
 of a hybrid with γ = 0) are dropped.
 """
@@ -241,9 +241,29 @@ function _efficientscores(net::HybridNetwork, eqns::Vector{QuartetData}, x::Vect
 		SNaQ.computelossandgradient!(eqns, x, g, cf, α)
 		S[i, :] .= g
 	end
-	# computeHessian is the Hessian per gene tree divided by the number of quartets
-	I = .-computeHessian(net, eqns, observedCFs(data), ρ) .* length(eqns)
-	return _project(S, I, pins)
+	return _project(S, _expectedinformation(eqns, x, ρ), pins)
+end
+
+"""
+Expected information per gene tree at parameters `x`, Σ_q Σ_k ∇e_qk ∇e_qk′ / e_qk: the observed
+information with the observed CFs replaced by their expectations e_qk, so that its Σ_k ∇²e_qk term
+vanishes (Σ_k e_qk = 1). It is positive semidefinite and needs no second derivatives, while the
+observed information (`computeHessian`) can be indefinite near the boundary, where the meet is.
+For one quartet and a one-hot CF row, SNaQ's gradient Σ_k q_k ∇e_qk / e_qk is ∇log e_qk.
+"""
+function _expectedinformation(eqns::Vector{QuartetData}, x::Vector{Float64}, ρ::Float64)::Matrix{Float64}
+	α = rhotoalpha(ρ)
+	e = _expectedcfs(eqns, x, ρ)
+	I = zeros(length(x), length(x))
+	g = zeros(length(x))
+	onehot = zeros(1, 3)
+	for q in eachindex(eqns), k in 1:3
+		fill!(onehot, 0.0)
+		onehot[1, k] = 1.0
+		SNaQ.computelossandgradient!(eqns[q:q], x, g, onehot, α)
+		I .+= e[q, k] .* (g * g')
+	end
+	return I
 end
 
 # Efficient scores and information for `pins` from per-gene-tree scores `S` and information `I`
@@ -448,7 +468,7 @@ end
 
 
 """
-	stratifiedclrt([model,] A, B, gts; ρ=1.0, ϵ=0.0, nsim=20_000, maxeval=1000, meettol=nothing, rng=Random.default_rng())
+	stratifiedclrt([model,] A, B, gts; ρ=1.0, ϵ=0.0, nsim=20_000, maxeval=1000, rng=Random.default_rng())
 
 Equation-stratified composite likelihood ratio test of network `A` against network `B`, where `A`
 and `B` need not be nested. `model` is `:quartet` (the default), `:joint`, `:marginal`, or `:all`.
@@ -460,31 +480,28 @@ over A and `pvalue_reverse` for A over B (swapping the roles of the networks). I
 
 Both networks' numerical parameters are fit to `gts` (with `fitmodel`), and to the meet. `meetgap`
 is the largest difference between the two meet fits' expected CFs (quartet model) or quartet
-densities (joint and marginal models); above `meettol` (default 1e-3 for the quartet model and 1e-2
-for the others, whose fits are less precise, and 5e-2 when `ϵ > 0`, since the smoothed fits are not
-fit to the unsmoothed densities) the networks' common submodel was not found
-and the p-values are `NaN`. They are also `NaN` when the quadratic approximation at the meet breaks
+densities (joint and marginal models). They are also `NaN` when the quadratic approximation at the meet breaks
 down: non-finite efficient scores or information, or efficient information that is not positive
 semidefinite. The joint and marginal models depend on the root, so their meet
 compares edges by rooted clade, and their `strata` are those of the CF equations. `ϵ` smooths the
 joint and marginal densities as in `fitmodel`; the meet check uses the unsmoothed densities.
 """
 function stratifiedclrt(model::Symbol, A::HybridNetwork, B::HybridNetwork, gts::Vector{HybridNetwork};
-	ρ::Float64=1.0, ϵ::Float64=0.0, nsim::Int=100_000, maxeval::Int=1000, meettol::Union{Nothing, Float64}=nothing, rng::AbstractRNG=Random.default_rng())
+	ρ::Float64=1.0, ϵ::Float64=0.0, nsim::Int=100_000, maxeval::Int=1000, rng::AbstractRNG=Random.default_rng())
 
 	return _bymodel(model, ϵ) do m, ϵm
 		taxa = _checkinputs([A, B], gts, m, ϵm)
 		data = GeneTreeData(gts, taxa)
 		fitA = fitmodel(HybridNetwork[A], data; model=m, ϵ=ϵm, maxeval=maxeval, ρ=ρ)
 		fitB = fitmodel(HybridNetwork[B], data; model=m, ϵ=ϵm, maxeval=maxeval, ρ=ρ)
-		stratifiedclrt(fitA, fitB; nsim=nsim, maxeval=maxeval, meettol=meettol, rng=rng)
+		stratifiedclrt(fitA, fitB; nsim=nsim, maxeval=maxeval, rng=rng)
 	end
 end
 stratifiedclrt(A::HybridNetwork, B::HybridNetwork, gts::Vector{HybridNetwork}; kwargs...) =
 	stratifiedclrt(:quartet, A, B, gts; kwargs...)
 
 function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=100_000, maxeval::Int=1000,
-	meettol::Union{Nothing, Float64}=nothing, rng::AbstractRNG=Random.default_rng())
+	rng::AbstractRNG=Random.default_rng())
 
 	model = fitA.model
 	model == fitB.model || throw(ArgumentError("Both fits must use the same model."))
@@ -512,8 +529,6 @@ function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=100_000, maxev
 	meetgap = rooted ? _densitygap(eqA.dists, eqB.dists, model) : maximum(abs.(_expectedcfs(eqA, xA, ρ) .- _expectedcfs(eqB, xB, ρ)))
 	failed = (statistic = statistic, pvalue = NaN, pvalue_reverse = NaN, meetgap = meetgap,
 		npinsA = length(pinsA), npinsB = length(pinsB), strata = counts, loglikA = fitA.loglik, loglikB = fitB.loglik)
-	isnothing(meettol) && (meettol = model == :Q ? 1e-3 : fitA.ϵ > 0.0 ? 5e-2 : 1e-2)
-	meetgap > meettol && return failed
 
 	if rooted
 		UA, IA = _informative(_efficientscorestd(eqA, pinsA)...)

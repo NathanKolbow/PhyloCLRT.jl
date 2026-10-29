@@ -5,11 +5,11 @@
 "Tests available in [`clrtest`](@ref)."
 const CL_TESTS = (:cLR, :cLRγ, :cLR1, :cLR2, :cLRI, :ESCLRT, :VuongNonNested)
 
-"Tests in [`CL_TESTS`](@ref) that do not need `H0` to be nested in `H1`."
+"Tests in [`CL_TESTS`](@ref) that do not assume `H0` is nested in `H1`."
 const NONNESTED_TESTS = (:ESCLRT, :VuongNonNested)
 
 "Tests run by default in [`sequentialselection`](@ref)."
-const DEFAULT_TESTS = (:cLR, :cLRγ)
+const DEFAULT_TESTS = (:cLR, :cLRγ, :VuongNonNested, :ESCLRT)
 
 "Information criteria available in [`icscore`](@ref)."
 const INFORMATION_CRITERIA = (:AIC, :BIC, :CLIC, :AICΨ, :BICΨ)

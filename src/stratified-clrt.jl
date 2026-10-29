@@ -268,17 +268,20 @@ end
 
 """
 Joint (`:QT`) and marginal (`:T`) analogue of `_fitpinned`: fits a copy of `fit.net` with the
-parameters in `pins` fixed at 0. Lengths are bounded below by 1e-4 (the marginal fit's usual 0.01 would
-constrain the sum of the edges that a hybrid splits). Returns the
-network, a `ModelFit` of it (for its densities), its parameter vector, and its log-likelihood.
+parameters in `pins` fixed at their boundary, the lower bound 1e-4 of the free parameters. Lengths are bounded below by 1e-4 (the marginal fit's usual 0.01 would
+constrain the sum of the edges that a hybrid splits). With `startfrom` (the other network's meet),
+the fit starts only from that network's parameters, matched by rooted clade (`_transferparams`).
+Returns the network, a `ModelFit` of it (for its densities), its parameter vector, and its log-likelihood.
 """
-function _fitpinnedtd(fit::ModelFit, pins::Vector{Int}; maxeval::Int=1000)
+function _fitpinnedtd(fit::ModelFit, pins::Vector{Int}; maxeval::Int=1000, startfrom::Union{Nothing, HybridNetwork}=nothing)
 	net = SNaQ.deepcopynetwork(fit.net)
 	objs = _paramobjects(net)
 	np = length(objs)
 	ϵ = fit.ϵ
 	x = [o isa Edge ? o.length : getparentedgeminor(o).gamma for o in objs]
-	x[pins] .= 0.0
+	# Pinned parameters sit at the lower bound of the free ones: the densities' derivatives are NaN at 0
+	lb = 1e-4
+	x[pins] .= lb
 	free = setdiff(1:np, pins)
 	function setparams!(y)
 		for (o, v) in zip(objs, y)
@@ -295,7 +298,6 @@ function _fitpinnedtd(fit::ModelFit, pins::Vector{Int}; maxeval::Int=1000)
 		tds = TDistribution.(ds)
 		tD = observedtD(fit.data)
 		mts = marginalizetD(tD)
-		lb = 1e-4
 		ub = [o isa Edge ? 25.0 : 0.9999 for o in objs]
 		full(xf) = (y = copy(x); y[free] .= xf; y)
 		opt = NLopt.Opt(NLopt.LD_LBFGS, length(free))
@@ -314,7 +316,8 @@ function _fitpinnedtd(fit::ModelFit, pins::Vector{Int}; maxeval::Int=1000)
 			v
 		end)
 		# The smoothed objectives have local optima, so also start from unit lengths and keep the better fit
-		starts = [clamp.(x[free], lb, ub[free]), [objs[j] isa Edge ? 1.0 : 0.1 for j in free]]
+		starts = isnothing(startfrom) ? [clamp.(x[free], lb, ub[free]), [objs[j] isa Edge ? 1.0 : 0.1 for j in free]] :
+			[clamp.(_transferparams(objs, net, startfrom)[free], lb, ub[free])]
 		best = -Inf
 		for x0 in starts
 			v, xf, _ = NLopt.optimize(opt, x0)
@@ -324,6 +327,34 @@ function _fitpinnedtd(fit::ModelFit, pins::Vector{Int}; maxeval::Int=1000)
 	setparams!(x)
 	pfit = ModelFit(net, fit.data, fit.model, ϵ, fit.ρ)
 	return net, pfit, x, pfit.loglik
+end
+
+"""
+Parameters for the objects `objs` of `net` taken from network `from` by rooted clade: an edge gets the
+total length of the edges of `from` with its clade (`_clusterkey`), shared equally by the edges of
+`net` with that clade, and a hybrid gets the γ of the hybrid of `from` whose minor parent edge has
+the clade of its own. Parameters with no counterpart keep their values in `net`.
+"""
+function _transferparams(objs, net::HybridNetwork, from::HybridNetwork)::Vector{Float64}
+	taxa = sort(tiplabels(net))
+	total, nwith = Dict{Any, Float64}(), Dict{Any, Int}()
+	for E in from.edge
+		k = _clusterkey(E, taxa)
+		total[k] = get(total, k, 0.0) + E.length
+	end
+	for E in net.edge
+		k = _clusterkey(E, taxa)
+		nwith[k] = get(nwith, k, 0) + 1
+	end
+	minorγ = Dict(_clusterkey(getparentedgeminor(H), taxa) => getparentedgeminor(H).gamma for H in from.hybrid)
+	return map(objs) do o
+		if o isa Edge
+			k = _clusterkey(o, taxa)
+			haskey(total, k) ? total[k] / nwith[k] : o.length
+		else
+			get(minorγ, _clusterkey(getparentedgeminor(o), taxa), getparentedgeminor(o).gamma)
+		end
+	end
 end
 
 # Largest difference between the quartet densities of two fits on a grid of gene tree branch lengths
@@ -352,7 +383,36 @@ function _efficientscorestd(pfit::ModelFit, pins::Vector{Int})
 		ϵ == 0.0 ? ∇logf(tds, marginalizetD(tD)) : smooth∇logf(tds, marginalizetD(tD), ϵ)
 	end
 	S = reduce(vcat, [permutedims(score(tD)) for tD in tDs])
-	return _project(S, -sensitivity(pfit), pins)
+	return _project(S, _bartlettsensitivity(pfit), pins)
+end
+
+"""
+Per-gene-tree sensitivity (information) of the joint or marginal composite likelihood at `pfit`,
+from the second Bartlett identity applied to each quartet's density f_q: f_q integrates to 1 for
+every parameter value, so E[-∇²log f_q] = E[∇log f_q ∇log f_q'] where the model is correct, as at
+the meet. Its estimate, the per-quartet scores' outer products averaged over gene trees, is positive
+semidefinite and needs no second derivatives. The observed Hessian (`sensitivity`) is not: at the
+boundary, where pinned lengths are near 0, its ∇²f_q / f_q term makes it indefinite.
+"""
+function _bartlettsensitivity(pfit::ModelFit)::Matrix{Float64}
+	ϵ = pfit.ϵ
+	tds = TDistribution.(pfit.dists)
+	nq = length(pfit.dists)
+	score(q, tD, mt) = if pfit.model == :QT
+		ϵ == 0.0 ? ∇logf(pfit.dists[q:q], tD[q:q, :]) : smooth∇logf(pfit.dists[q:q], tD[q:q, :], ϵ)
+	else
+		ϵ == 0.0 ? ∇logf(tds[q:q], mt[q:q, :]) : smooth∇logf(tds[q:q], mt[q:q, :], ϵ)
+	end
+	tDs = genetreetDs(pfit.data)
+	I = zeros(length(pfit.dists[1].numbermap), length(pfit.dists[1].numbermap))
+	for tD in tDs
+		mt = pfit.model == :QT ? nothing : marginalizetD(tD)
+		for q in 1:nq
+			g = score(q, tD, mt)
+			I .+= g * g'
+		end
+	end
+	return I ./ length(tDs)
 end
 
 """
@@ -375,6 +435,9 @@ function _conequad(z::AbstractVector{Float64}, M::Matrix{Float64}; iters::Int=20
 	end
 	return 2 * dot(δ, z) - dot(δ, M * δ)
 end
+
+# Whether the efficient information `I` is positive semidefinite (up to rounding)
+_ispsd(I::Matrix{Float64}) = isempty(I) || minimum(eigvals(Symmetric(I))) >= -1e-8 * maximum(abs, I)
 
 # Keeps the pinned directions with non-negligible efficient information
 function _informative(U::Matrix{Float64}, I::Matrix{Float64})
@@ -400,12 +463,14 @@ is the largest difference between the two meet fits' expected CFs (quartet model
 densities (joint and marginal models); above `meettol` (default 1e-3 for the quartet model and 1e-2
 for the others, whose fits are less precise, and 5e-2 when `ϵ > 0`, since the smoothed fits are not
 fit to the unsmoothed densities) the networks' common submodel was not found
-and the p-values are `NaN`. The joint and marginal models depend on the root, so their meet
+and the p-values are `NaN`. They are also `NaN` when the quadratic approximation at the meet breaks
+down: non-finite efficient scores or information, or efficient information that is not positive
+semidefinite. The joint and marginal models depend on the root, so their meet
 compares edges by rooted clade, and their `strata` are those of the CF equations. `ϵ` smooths the
 joint and marginal densities as in `fitmodel`; the meet check uses the unsmoothed densities.
 """
 function stratifiedclrt(model::Symbol, A::HybridNetwork, B::HybridNetwork, gts::Vector{HybridNetwork};
-	ρ::Float64=1.0, ϵ::Float64=0.0, nsim::Int=100_000, maxeval::Int=1000, meettol::Float64=1.0, rng::AbstractRNG=Random.default_rng())
+	ρ::Float64=1.0, ϵ::Float64=0.0, nsim::Int=100_000, maxeval::Int=1000, meettol::Union{Nothing, Float64}=nothing, rng::AbstractRNG=Random.default_rng())
 
 	return _bymodel(model, ϵ) do m, ϵm
 		taxa = _checkinputs([A, B], gts, m, ϵm)
@@ -419,7 +484,7 @@ stratifiedclrt(A::HybridNetwork, B::HybridNetwork, gts::Vector{HybridNetwork}; k
 	stratifiedclrt(:quartet, A, B, gts; kwargs...)
 
 function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=100_000, maxeval::Int=1000,
-	meettol::Float64=1.0, rng::AbstractRNG=Random.default_rng())
+	meettol::Union{Nothing, Float64}=nothing, rng::AbstractRNG=Random.default_rng())
 
 	model = fitA.model
 	model == fitB.model || throw(ArgumentError("Both fits must use the same model."))
@@ -436,9 +501,18 @@ function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=100_000, maxev
 	fitpinned = rooted ? _fitpinnedtd : _fitpinned
 	netA, eqA, xA, llA = fitpinned(fitA, pinsA; maxeval=maxeval)
 	netB, eqB, xB, llB = fitpinned(fitB, pinsB; maxeval=maxeval)
+	if rooted
+		# Both pinned fits should reach the same submodel, but the joint and marginal objectives have
+		# local optima: also start each from the other's meet and keep the better fit
+		retryA = _fitpinnedtd(fitA, pinsA; maxeval=maxeval, startfrom=netB)
+		retryB = _fitpinnedtd(fitB, pinsB; maxeval=maxeval, startfrom=netA)
+		retryA[4] > llA && ((netA, eqA, xA, llA) = retryA)
+		retryB[4] > llB && ((netB, eqB, xB, llB) = retryB)
+	end
 	meetgap = rooted ? _densitygap(eqA.dists, eqB.dists, model) : maximum(abs.(_expectedcfs(eqA, xA, ρ) .- _expectedcfs(eqB, xB, ρ)))
 	failed = (statistic = statistic, pvalue = NaN, pvalue_reverse = NaN, meetgap = meetgap,
 		npinsA = length(pinsA), npinsB = length(pinsB), strata = counts, loglikA = fitA.loglik, loglikB = fitB.loglik)
+	isnothing(meettol) && (meettol = model == :Q ? 1e-3 : fitA.ϵ > 0.0 ? 5e-2 : 1e-2)
 	meetgap > meettol && return failed
 
 	if rooted
@@ -455,6 +529,9 @@ function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=100_000, maxev
 		UB, IB = _informative(_efficientscores(netB, eqB, xB, pinsB, fitA.data, ρ)...)
 	end
 
+	all(isfinite, UA) && all(isfinite, UB) && all(isfinite, IA) && all(isfinite, IB) || return failed
+	_ispsd(IA) && _ispsd(IB) || return failed
+
 	n = size(UA, 1)
 	W = hcat(UA, UB)
 	W .-= sum(W; dims=1) ./ n
@@ -468,8 +545,12 @@ function stratifiedclrt(fitA::ModelFit, fitB::ModelFit; nsim::Int=100_000, maxev
 		z = root * randn(rng, size(W, 2))
 		ref[s] = _conequad(view(z, (a + 1):length(z)), MB) - _conequad(view(z, 1:a), MA)
 	end
-	pvalue = count(>=(statistic), ref) / nsim
-	pvalue_reverse = count(<=(statistic), ref) / nsim
+	all(isfinite, ref) || return failed
+	# Ties: much of the reference sits exactly at 0, where the fitted 2(ℓB - ℓA) is only 0 up to the
+	# optimizers' precision, which is relative to the log-likelihood
+	tol = 1e-6 * max(1.0, abs(fitA.loglik), abs(fitB.loglik))
+	pvalue = count(>=(statistic - tol), ref) / nsim
+	pvalue_reverse = count(<=(statistic + tol), ref) / nsim
 	return (statistic = statistic, pvalue = pvalue, pvalue_reverse = pvalue_reverse, meetgap = meetgap,
 		npinsA = length(pinsA), npinsB = length(pinsB), strata = counts, loglikA = fitA.loglik, loglikB = fitB.loglik)
 end

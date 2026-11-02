@@ -59,7 +59,7 @@ function subset_optimize_parameters∇!(net::HybridNetwork, qtdists::Vector{QTDi
 	return logf(qtdists, tD)
 end
 
-function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_SLSQP)::Float64
 	qtdists = gathermixturedistributions(net);
 
 	idxobjmap = SNaQ.gatheroptimizationinfo(net)[3];
@@ -75,16 +75,19 @@ function optimizeparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}};
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 
-	ftol_abs!(opt, 1e-8)
-	ftol_rel!(opt, 1e-8)
-	xtol_abs!(opt, 1e-5)
-	xtol_rel!(opt, 1e-5)
+	ftol_abs!(opt, 0.0)
+	ftol_rel!(opt, 1e-12)
+	xtol_abs!(opt, 0.0)
+	xtol_rel!(opt, 1e-10)
 
 	itercount = Int64[0]
 	L0 = Float64[logf(qtdists, tD)];
 	Lmax = Float64[L0[1]];
 	t0 = Float64[time()];
-	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> loglik∇!(qtdists, g, idxobjmap, x, tD, itercount, L0, Lmax, t0, verbose)
+	cqt = CompiledQT(qtdists, tD)
+	ws = CompiledQTWorkspace(cqt)
+	gradbuf = zeros(length(x0))
+	opt.max_objective = (x::Vector{Float64}, g::Vector{Float64}) -> compiled_loglik∇!(cqt, ws, gradbuf, g, x, tD, itercount, L0, Lmax, t0, verbose)
 	fmax, xmax, ret = optimize(opt, x0)
 	verbose && println()
 
@@ -143,7 +146,6 @@ function loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64}, idxo
 		end
 	end
 	logfval, g = faster_logf_∇logf(qtdists, tD)
-	g ./= (length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3]))
 	Lmax[1] = max(Lmax[1], logfval)
 
 	itercount[1] += 1
@@ -151,10 +153,30 @@ function loglik∇!(qtdists::Vector{QTDistribution}, grad::Vector{Float64}, idxo
 		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
+	# NLopt is given the mean log-likelihood per gene tree, which converges in fewer evaluations
+	ngt = length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3])
 	if length(grad) > 0
-		grad .= g
+		grad .= g ./ ngt
 	end
-	return logfval
+	return logfval / ngt
+end
+
+# `loglik∇!` with `compiled_logf_∇logf!`, which reads the parameters from `xs` instead of the network
+function compiled_loglik∇!(cqt::CompiledQT, ws::CompiledQTWorkspace, gradbuf::Vector{Float64}, grad::Vector{Float64}, xs::Vector{Float64}, tD::Matrix{Vector{Float64}}, itercount::Vector{Int64}, L0::Vector{Float64}, Lmax::Vector{Float64}, t0::Vector{Float64}, verbose::Bool)::Float64
+	logfval = compiled_logf_∇logf!(gradbuf, ws, cqt, xs)
+	Lmax[1] = max(Lmax[1], logfval)
+
+	itercount[1] += 1
+	if verbose
+		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
+	end
+
+	# NLopt is given the mean log-likelihood per gene tree, which converges in fewer evaluations
+	ngt = length(tD[1, 1]) + length(tD[1, 2]) + length(tD[1, 3])
+	if length(grad) > 0
+		grad .= gradbuf ./ ngt
+	end
+	return logfval / ngt
 end
 
 function faster_logf_∇logf(qtdists::Vector{QTDistribution}, tD::Matrix{Vector{Float64}})::Tuple{Float64, Vector{Float64}}
@@ -346,7 +368,7 @@ function pooled_t_loglik∇!(ptdist::PooledTDistribution, grad::Vector{Float64},
 	return logfval
 end
 
-function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64
+function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_SLSQP)::Float64
 	qtdists = gathermixturedistributions(net);
 	tdists = [TDistribution(d) for d in qtdists];
 	mts = marginalizetD(tD);
@@ -364,10 +386,10 @@ function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 	x0 = max.(x0, opt.lower_bounds)
 	x0 = min.(x0, opt.upper_bounds)
 
-	ftol_abs!(opt, 1e-20)
-	ftol_rel!(opt, 1e-20)
-	xtol_abs!(opt, 1e-20)
-	xtol_rel!(opt, 1e-20)
+	ftol_abs!(opt, 0.0)
+	ftol_rel!(opt, 1e-12)
+	xtol_abs!(opt, 0.0)
+	xtol_rel!(opt, 1e-10)
 
 	itercount = Int64[0]
 	L0 = Float64[logf(tdists, mts)];
@@ -388,7 +410,7 @@ function optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}
 		end
 	end
 
-	return fmax
+	return logf(tdists, mts)
 end
 optimizetparameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}, ϵ::Float64; kwargs...) =
 	ϵ == 0.0 ?
@@ -414,8 +436,10 @@ function t_loglik∇!(tdists::Vector{TDistribution}, grad::Vector{Float64}, idxo
 		printoptimizationprogress(itercount[1], Lmax[1] - L0[1], time() - t0[1])
 	end
 
-	grad .= g
-	return logfval
+	# NLopt is given the mean log-likelihood per gene tree, which converges in fewer evaluations
+	ngt = size(ts, 2)
+	length(grad) > 0 && (grad .= g ./ ngt)
+	return logfval / ngt
 end
 
 function smooth_optimize_t_parameters∇!(net::HybridNetwork, tD::Matrix{Vector{Float64}}; eps::Float64=0.001, maxeval::Int64=100, verbose::Bool=false, optalgo::NLopt.Algorithm=NLopt.LD_LBFGS)::Float64

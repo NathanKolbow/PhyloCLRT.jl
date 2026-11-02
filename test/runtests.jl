@@ -25,6 +25,7 @@ println("Starting PhyloCLRT test suite")
         "Information criteria" => "test_information_criteria.jl",
         "Smoothed densities (generated code)" => "test_smoothing_split.jl",
         "In-place derivatives" => "test_inplace_derivatives.jl",
+        "Compiled QT likelihood" => "test_compiled_qt.jl",
         "Gene tree t-distributions" => "test_gene_tree_t_distributions.jl",
         "Parametric bootstrap" => "test_parametric_bootstrap.jl",
         "Model selection" => "test_model_selection.jl",

@@ -1,0 +1,6 @@
+julia = "1.13.3"
+commit = "67d36a3"
+date = "2026-11-02T12:50:25.383"
+totalseconds = 24.622999906539917
+threads = 8
+workers = 1

@@ -25,6 +25,7 @@ module PhyloCLRT
 	include("hypothesis-tests/capushe.jl")
 
 	include("model_expansion/formulas/distributions.jl")
+	include("model_expansion/compiled_qt.jl")
 	include("model_expansion/gather_t_distributions.jl")
 	include("model_expansion/random_variables.jl")
 	include("model_expansion/simulate_bls.jl")

@@ -1,6 +1,0 @@
-julia = "1.13.3"
-commit = "5f8e537"
-date = "2026-11-02T13:00:01.667"
-totalseconds = 45.59699988365173
-threads = 1
-workers = 1
